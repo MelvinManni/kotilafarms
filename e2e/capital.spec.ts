@@ -17,8 +17,11 @@ test("owner records capital and a loan, then repays it", async ({ page }) => {
   await expect(sheet).toHaveCount(0);
   await expect(page.getByRole("row", { name: /^Emeka/ })).toContainText("120,173");
 
-  // Correct the share count
+  // Correct the share count from Emeka's own page
   await page.getByRole("row", { name: /^Emeka/ }).click();
+  await expect(page).toHaveURL(/\/finance\/capital\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Emeka" })).toBeVisible();
+  await page.getByRole("button", { name: "Change details" }).click();
   sheet = page.getByRole("dialog");
   await sheet.getByRole("textbox", { name: "Shares held" }).fill("120174");
   await sheet.getByRole("button", { name: "Save changes" }).click();
@@ -26,6 +29,9 @@ test("owner records capital and a loan, then repays it", async ({ page }) => {
   await sheet.getByRole("textbox", { name: "Why it changed" }).fill("One share transferred");
   await sheet.getByRole("button", { name: "Save changes" }).click();
   await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Activity" })).toContainText("changed shares on Emeka from 120,173 to 120,174");
+  await expect(page.getByRole("region", { name: "Activity" })).toContainText("One share transferred");
+  await page.getByRole("link", { name: "All shareholders" }).click();
   await expect(page.getByRole("row", { name: /^Emeka/ })).toContainText("120,174");
 
   await page.getByRole("button", { name: "Record a contribution" }).click();
@@ -36,6 +42,11 @@ test("owner records capital and a loan, then repays it", async ({ page }) => {
   await sheet.getByRole("button", { name: "Save" }).click();
   await expect(sheet).toHaveCount(0);
   await expect(page.getByRole("row", { name: /^Emeka/ })).toContainText("₦360,000");
+  // The contribution is on Emeka's page, with who entered it
+  await page.getByRole("row", { name: /^Emeka/ }).click();
+  await expect(page.getByRole("table", { name: "Money Emeka put in or took out" })).toContainText("₦360,000");
+  await expect(page.getByRole("region", { name: "Activity" })).toContainText(/added Emeka's contribution of ₦360,000/);
+  await page.getByRole("link", { name: "All shareholders" }).click();
 
   await page.getByRole("button", { name: "Record a loan" }).click();
   sheet = page.getByRole("dialog");
@@ -54,10 +65,12 @@ test("owner records capital and a loan, then repays it", async ({ page }) => {
   // Remove Emeka, then pay them out: only money taken out is possible
   const register = page.getByRole("table", { name: "Shareholders, their shares and their money in the company" });
   await register.getByRole("row", { name: /^Emeka/ }).click();
+  await page.getByRole("button", { name: "Change details" }).click();
   sheet = page.getByRole("dialog");
   await sheet.getByRole("textbox", { name: "Why it changed" }).fill("Sold his shares");
   await sheet.getByRole("button", { name: "Remove from the register" }).click();
   await expect(sheet).toHaveCount(0);
+  await page.getByRole("link", { name: "All shareholders" }).click();
   await expect(register.getByRole("row", { name: /Emeka \(removed/ })).toContainText("Removed");
 
   await page.getByRole("button", { name: "Record a withdrawal" }).click();

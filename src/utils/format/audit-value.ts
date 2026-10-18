@@ -2,6 +2,7 @@
 import { tagLabel } from "@/constants/observation-tags";
 import { count } from "@/utils/format/count";
 import { naira } from "@/utils/format/naira";
+import { shortDate } from "@/utils/format/dates";
 
 const FIELDS: Record<string, string> = {
   deaths: "deaths",
@@ -32,12 +33,13 @@ const FIELDS: Record<string, string> = {
   removedAt: "register",
   givenOn: "day given",
   dueAgeDays: "due day",
-  repaidOn: "repaid on",
+  repaidOn: "repaid day",
   categoryId: "category",
   setId: "Set",
   buyerId: "buyer",
   overhead: "overhead",
   password: "password",
+  points: "points",
   brand: "brand",
   kind: "stage",
   kgPerBag: "bag size",
@@ -58,6 +60,10 @@ export function auditValue(field: string, value: unknown): string {
   if (MONEY.has(field) && typeof value === "number") return naira(value);
   if (field === "kgPerBag" && typeof value === "number") return `${value} kg`;
   if (typeof value === "number" && Number.isInteger(value) && Math.abs(value) >= 1000) return count(value);
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return shortDate(value);
   if (typeof value === "boolean") return value ? "yes" : "no";
+  // Lists of rows (the breed curve) and other shapes: say how many, never "[object Object]"
+  if (Array.isArray(value)) return value.every((v) => typeof v !== "object") ? value.join(", ") : `${value.length} ${value.length === 1 ? "row" : "rows"}`;
+  if (typeof value === "object") return "details";
   return String(value);
 }

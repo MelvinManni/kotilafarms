@@ -24,5 +24,8 @@ export function describeActivity(row: ActivitySource, context?: string): string 
   if (field === "deletedAt") return row.newValue ? `removed ${thing}` : `brought back ${thing}`;
   // Ids mean nothing to people: say what changed, not the values
   if (field.endsWith("Id")) return `changed the ${auditFieldLabel(field)} on ${thing}`;
+  // Lists and records (the breed curve's points) are too big to read inline
+  const shaped = (v: unknown) => typeof v === "object" && v !== null && !(Array.isArray(v) && v.every((x) => typeof x !== "object"));
+  if (shaped(row.oldValue) || shaped(row.newValue)) return `changed the ${auditFieldLabel(field)} on ${thing}`;
   return `changed ${auditFieldLabel(field)} on ${thing} from ${auditValue(field, row.oldValue)} to ${auditValue(field, row.newValue)}`;
 }

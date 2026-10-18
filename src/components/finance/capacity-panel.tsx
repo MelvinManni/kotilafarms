@@ -19,9 +19,9 @@ export function CapacityPanel({ c }: { c: CapitalPayload }) {
         <div className="h-3 overflow-hidden rounded-full bg-surface-sunken" role="img" aria-label={`${pct(used, 0)} of the cap used`}>
           <div className={cn("h-full rounded-full", k.overCap ? "bg-alert" : "bg-green-600")} style={{ width: `${used * 100}%` }} />
         </div>
-        <div className="flex justify-between text-caption text-ink-muted"><span>{naira(0)}</span><span>{pct(used, 0)} used</span><span>Cap {naira(k.cap)}</span></div>
+        <div className="flex justify-between gap-3 text-caption text-ink-muted"><span>{naira(0)}</span><span>{pct(used, 0)} used</span><span>Cap {naira(k.cap)}</span></div>
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Figure label="Loans outstanding" value={naira(k.outstanding)} sub={sub} />
         <Figure label="Cap" value={naira(k.cap)} sub={`${pct(k.capPct, 0)} of equity`} />
         <Figure label="Room left" value={naira(Math.max(0, k.headroom))} sub="before the cap" tone={k.overCap ? "alert" : undefined} />

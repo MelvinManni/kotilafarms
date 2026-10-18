@@ -43,9 +43,9 @@ export function Notice({ tone = "neutral", icon, title, compact, action, childre
       <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", compact && "size-7", t.icon)}>
         <Icon name={icon ?? t.glyph} size={compact ? 16 : 20} strokeWidth={2.2} />
       </span>
-      <div className="flex min-w-0 grow flex-col gap-1">
+      <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1">
         {title ? <strong className={cn("text-base leading-5.5 font-bold", t.title)}>{title}</strong> : null}
-        {children ? <div className={cn("text-body", t.text)}>{children}</div> : null}
+        {children ? <div className={cn("text-body text-pretty", t.text, compact && "pt-0.5")}>{children}</div> : null}
       </div>
       {/* On phones the action drops under the text so the words keep their width */}
       {actionNode ? <div className="shrink-0 self-center max-sm:basis-full max-sm:pl-13.5 max-sm:*:w-full">{actionNode}</div> : null}

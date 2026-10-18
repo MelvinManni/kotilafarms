@@ -10,10 +10,10 @@ export function MissedDays({ setId, setNumber, days, limit = 3 }: { setId: strin
     <>
       {recent.map((d) => (
         <Notice key={d} tone="warning" icon="calendar-x" title={`Set ${setNumber} has no log for ${weekday(d)}, ${farmDay(d).slice(4)}`} action={{ label: `Fill in ${weekday(d)}`, href: `/log/${setId}/${d}`, variant: "outline" }}>
-          Fill it in now so the week has no gap. Guess if you must — a count is better than nothing.
+          Fill it in now so the week has no gap. A guess is better than nothing.
         </Notice>
       ))}
-      {days.length > recent.length ? <p className="m-0 text-caption text-ink-muted">{days.length - recent.length} more missed {days.length - recent.length === 1 ? "day" : "days"} earlier — see the Set’s daily log.</p> : null}
+      {days.length > recent.length ? <p className="m-0 text-caption text-ink-muted">{days.length - recent.length} more missed {days.length - recent.length === 1 ? "day" : "days"} earlier. See the Set’s daily log.</p> : null}
     </>
   );
 }

@@ -1,5 +1,8 @@
-// "Needs doing today" / "Coming up": one row per task, linking where it can be done
+"use client";
+// "Needs doing today" / "Coming up": one row per task, linking where it can be done; long lists show the first few
 import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/kotila/button";
 import { Icon } from "@/svgs/icon";
 import type { IconName } from "@/svgs/icon-paths";
 import type { TodayTask } from "@/types/today";
@@ -8,11 +11,17 @@ import { cn } from "@/utils/cn";
 const ICONS: Record<TodayTask["kind"], IconName> = { log: "log", missed: "calendar-x", vaccine: "syringe", feed: "bag", weigh: "scale", tag: "alert" };
 const TONES = { alert: "bg-alert-bg text-alert", warning: "bg-warning-icon text-warning-ink", neutral: "bg-green-50 text-green-700" };
 
+// Tasks come worst first, so the first few are the ones that matter
+const FIRST = 6;
+
 export function TaskList({ tasks }: { tasks: TodayTask[] }) {
+  const [all, setAll] = useState(false);
   if (!tasks.length) return <p className="m-0 text-body text-ink-2">Nothing to worry about today.</p>;
+  const shown = all ? tasks : tasks.slice(0, FIRST);
   return (
+    <div className="flex flex-col gap-2">
     <ul className="m-0 flex list-none flex-col p-0">
-      {tasks.map((t) => {
+      {shown.map((t) => {
         const body = (
           <>
             <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", TONES[t.tone])}>
@@ -36,5 +45,11 @@ export function TaskList({ tasks }: { tasks: TodayTask[] }) {
         );
       })}
     </ul>
+      {tasks.length > FIRST ? (
+        <Button variant="quiet" className="self-start" onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show all ${tasks.length}`}
+        </Button>
+      ) : null}
+    </div>
   );
 }

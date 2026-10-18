@@ -12,7 +12,8 @@ test("recorder's Today names the missed day and leads to logging @phone", async 
   await manager.close();
 
   await signIn(page, E2E.recorder.email, E2E.recorder.password);
-  await expect(page.getByText(new RegExp(`${setName} has no log for`)).first()).toBeVisible();
+  // One notice per Set when few are behind, one grouped notice when many are
+  await expect(page.getByText(new RegExp(`${setName} has no log for`)).or(page.getByRole("link", { name: new RegExp(`${setName}, no log for`) })).first()).toBeVisible();
   await page.getByRole("link", { name: new RegExp(`${setName} · day 2`) }).click();
   await expect(page).toHaveURL(new RegExp(`/log/${setId}/`));
 });

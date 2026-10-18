@@ -32,4 +32,11 @@ describe("describeActivity", () => {
     expect(describeActivity({ source: "auth", kind: "sign_in", email: "k@example.com", known: true })).toBe("signed in");
     expect(describeActivity({ source: "auth", kind: "sign_in_failed", email: "x@example.com", known: false })).toBe("Someone tried to sign in as x@example.com");
   });
+
+  it("never prints lists of rows, and reads dates and big counts", () => {
+    const points = [{ day: 7, grams: 180 }];
+    expect(describeActivity(audit({ table: "breed_curves", field: "points", oldValue: points, newValue: points }))).toBe("changed the points on the breed standard");
+    expect(describeActivity(audit({ table: "loans", field: "repaidOn", oldValue: null, newValue: "2026-10-18" }), "Emeka's loan")).toBe("changed repaid day on Emeka's loan from nothing to 18 Oct 2026");
+    expect(describeActivity(audit({ table: "shareholders", field: "shares", oldValue: 120173, newValue: 120174 }), "Emeka")).toBe("changed shares on Emeka from 120,173 to 120,174");
+  });
 });
