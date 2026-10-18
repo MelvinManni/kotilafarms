@@ -1,5 +1,6 @@
 // Sets (a group of birds raised together), their stock type and breed standard curve
-import { integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { commonColumns } from "@/db/schema/_common";
 import { farmDay, money } from "@/db/schema/_columns";
 import { setStatusEnum } from "@/db/schema/enums";
@@ -36,4 +37,4 @@ export const sets = pgTable("sets", {
     .notNull()
     .references(() => breedCurves.id),
   closedOn: farmDay(),
-});
+}, (t) => [check("sets_number_positive", sql`${t.number} >= 1`)]);

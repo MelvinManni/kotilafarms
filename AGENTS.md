@@ -170,6 +170,14 @@ Append a new entry at the **top** of the list below after every change (feature,
 
 ## Change log
 
+### 2026-10-18 — Change a Set's number in Settings
+- **Agent:** Claude Code (Opus 5.5) · **Task:** follow-up (P1.3)
+- **Summary:** Melvin asked to edit Set numbers from Settings. New **Settings › Set numbers** (owners and managers): pick a Set and type its new number. The number must be a whole number, 1 or more, and not used by another Set (removed Sets included); the form says so before saving and the API refuses it too (422, or 409 for a taken number). The change is audited ("changed Set number on Set 7 from 4 to 7"). After a change the number sequence moves past the highest number, so the next new Set never clashes. The database also refuses a number below 1.
+- **Files:** `src/server/services/sets/renumber.ts`, `src/app/api/sets/[id]/number/{route.ts,number.db.test.ts}`, `src/components/settings/{set-numbers-screen,set-number-sheet}.tsx`, `src/app/(app)/settings/sets/page.tsx`, `src/schemas/set.ts`, `src/hooks/queries/use-sets.ts`, `src/constants/settings-tabs.ts`, `src/db/schema/sets.ts`, `src/utils/format/audit-value.ts`, `docs/04-api.md`
+- **Packages:** none
+- **Migrations:** `0003_set_number_positive.sql`
+- **Follow-ups:** Not checked by screenshot or e2e. Highest number allowed is 9999.
+
 ### 2026-10-18 — Phone layout sweep: header band, grouped missed days, readable activity
 - **Agent:** Claude Code (Opus 5.5) · **Task:** follow-up (P0.5, P1.7)
 - **Summary:** I screenshotted every page at 390px and 1280px and fixed what overlapped. On phones the green band now grows with the page header, and two or more header buttons stack full width with the main one on top (they used to sit half on the band). Notices keep their text beside the icon. Big figures are a step smaller on phones and end in "…" with a tooltip if still too wide. Today groups missing logs into one notice when more than two Sets are behind, and shows the first 6 tasks with "Show all". Activity lines are now one sentence with when, role and why underneath, the same on phone and desktop. Dates read "18 Oct 2026", big counts get commas, and lists (the breed curve) no longer print "[object Object]". Vaccine rows show small labels on phones.

@@ -18,6 +18,7 @@ const FIELDS: Record<string, string> = {
   role: "role",
   active: "access",
   status: "stage",
+  number: "Set number",
   closedOn: "closing day",
   deletedAt: "removed",
   amount: "amount",

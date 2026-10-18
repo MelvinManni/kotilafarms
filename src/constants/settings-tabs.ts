@@ -8,4 +8,5 @@ export const SETTINGS_TABS: { value: string; label: string; href: string; roles:
   { value: "feed", label: "Feed types", href: "/settings/feed", roles: ["owner", "manager"] },
   { value: "vaccines", label: "Vaccine schedule", href: "/settings/vaccines", roles: ["owner", "manager"] },
   { value: "categories", label: "Expense categories", href: "/settings/categories", roles: ["owner", "manager"] },
+  { value: "sets", label: "Set numbers", href: "/settings/sets", roles: ["owner", "manager"] },
 ];

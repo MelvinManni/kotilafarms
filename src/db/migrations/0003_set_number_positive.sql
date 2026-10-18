@@ -1,0 +1,1 @@
+ALTER TABLE "sets" ADD CONSTRAINT "sets_number_positive" CHECK ("sets"."number" >= 1);

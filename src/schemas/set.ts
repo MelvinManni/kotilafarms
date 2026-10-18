@@ -19,5 +19,15 @@ export const setStatusSchema = z.object({
   closedOn: z.optional(farmDateSchema),
 });
 
+// Highest Set number allowed; keeps the number sequence far from its limit
+export const MAX_SET_NUMBER = 9999;
+
+export const setNumberSchema = z.object({
+  number: z
+    .number({ error: "Enter the Set number." })
+    .check(whole(), z.gte(1, "A Set number can't be below 1."), z.lte(MAX_SET_NUMBER, `A Set number can't be above ${MAX_SET_NUMBER}.`)),
+});
+
 export type SetCreateInput = z.infer<typeof setCreateSchema>;
 export type SetStatusInput = z.infer<typeof setStatusSchema>;
+export type SetNumberInput = z.infer<typeof setNumberSchema>;
