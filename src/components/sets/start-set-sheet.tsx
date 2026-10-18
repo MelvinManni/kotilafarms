@@ -7,6 +7,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/kotila/button";
 import { ChipGroup } from "@/components/kotila/chip-group";
 import { MoneyInput } from "@/components/kotila/fields/money-input";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { TextInput } from "@/components/kotila/fields/text-input";
 import { Notice } from "@/components/kotila/notice";
 import { Sheet } from "@/components/kotila/sheet";
@@ -48,7 +49,7 @@ export function StartSetSheet({ onClose }: { onClose: () => void }) {
             <ChipGroup multiple={false} size="sm" options={PENS} value={PENS.includes(field.value) ? field.value : null} onChange={(v) => field.onChange(typeof v === "string" ? v : "")} />
           </div>
         )} />
-        <Controller control={form.control} name="startDate" render={({ field, fieldState }) => <TextInput label="Day-olds arrived" type="date" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />} />
+        <Controller control={form.control} name="startDate" render={({ field, fieldState }) => <DateInput label="Day-olds arrived" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />} />
         <Controller control={form.control} name="intake" render={({ field, fieldState }) => (
           <TextInput label="Day-olds" inputMode="numeric" suffix="birds" value={field.value?.toString() ?? ""} onChange={(t) => field.onChange(parseNumber(t) ?? undefined)} error={fieldState.error?.message} />
         )} />

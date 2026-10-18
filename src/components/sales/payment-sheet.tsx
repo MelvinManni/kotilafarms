@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/kotila/button";
 import { MoneyInput } from "@/components/kotila/fields/money-input";
 import { Select } from "@/components/kotila/fields/select";
-import { TextInput } from "@/components/kotila/fields/text-input";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { Notice } from "@/components/kotila/notice";
 import { Segmented } from "@/components/kotila/segmented";
 import { Sheet } from "@/components/kotila/sheet";
@@ -42,7 +42,7 @@ export function PaymentSheet({ owed, sale, onClose }: { owed: SaleRow[]; sale?: 
       )}
       <MoneyInput label="Amount paid" required value={amount} onChange={setAmount} hint={chosen && amount && amount < chosen.balance ? `${naira(chosen.balance - amount)} will still be owed` : undefined} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextInput label="Paid on" type="date" value={date} onChange={setDate} />
+        <DateInput label="Paid on" value={date} onChange={setDate} />
         <Segmented label="How" options={[...PAYMENT_METHODS]} value={method} onChange={(m) => setMethod(m as PaymentMethod)} />
       </div>
     </Sheet>

@@ -2,7 +2,7 @@
 // Settings › Activity: who did what on the farm records, newest first
 import { useState } from "react";
 import { ActivityFilters } from "@/components/settings/activity-filters";
-import { ActivityList } from "@/components/settings/activity-list";
+import { ActivityList } from "@/components/audit/activity-list";
 import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { Button } from "@/components/kotila/button";
 import { Notice } from "@/components/kotila/notice";

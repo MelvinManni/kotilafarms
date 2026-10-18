@@ -13,9 +13,10 @@ const when = (iso: string) => `${farmDay(todayInZone("Africa/Lagos", new Date(is
 
 const ACTIONS = { create: "entered this", update: "changed", delete: "removed this", resolve: "settled a conflict on this" };
 
-type HistorySheetProps = { table: string; rowId: string; title: string; description?: string; onClose: () => void };
+// `note`: the closing line; null for records with no day-after rule
+type HistorySheetProps = { table: string; rowId: string; title: string; description?: string; note?: string | null; onClose: () => void };
 
-export function HistorySheet({ table, rowId, title, description, onClose }: HistorySheetProps) {
+export function HistorySheet({ table, rowId, title, description, note = "Changing a count after the day needs a reason. The old value is kept here.", onClose }: HistorySheetProps) {
   const trail = useAuditTrail(table, rowId);
   const entries = (trail.data ?? []).map((e) => ({
     who: e.who,
@@ -33,7 +34,7 @@ export function HistorySheet({ table, rowId, title, description, onClose }: Hist
       {trail.isPending ? <p className="m-0 text-body text-ink-muted">Loading the history…</p> : null}
       {trail.isError ? <Notice tone="alert" compact>{trail.error.message}</Notice> : null}
       {trail.data ? <AuditTrail entries={entries} /> : null}
-      <Notice compact>Changing a count after the day needs a reason. The old value is kept here.</Notice>
+      {note ? <Notice compact>{note}</Notice> : null}
     </Sheet>
   );
 }

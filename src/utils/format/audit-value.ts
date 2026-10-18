@@ -1,5 +1,6 @@
 // Field names and values in the edit history, in the farm's words
 import { tagLabel } from "@/constants/observation-tags";
+import { count } from "@/utils/format/count";
 import { naira } from "@/utils/format/naira";
 
 const FIELDS: Record<string, string> = {
@@ -37,6 +38,10 @@ const FIELDS: Record<string, string> = {
   buyerId: "buyer",
   overhead: "overhead",
   password: "password",
+  brand: "brand",
+  kind: "stage",
+  kgPerBag: "bag size",
+  isCapitalEligible: "capital item",
 };
 
 // Money fields show as naira
@@ -51,6 +56,8 @@ export function auditValue(field: string, value: unknown): string {
   if (field === "tempC") return `${value}°C`;
   if (field === "removedAt") return value ? "removed" : "on the register";
   if (MONEY.has(field) && typeof value === "number") return naira(value);
+  if (field === "kgPerBag" && typeof value === "number") return `${value} kg`;
+  if (typeof value === "number" && Number.isInteger(value) && Math.abs(value) >= 1000) return count(value);
   if (typeof value === "boolean") return value ? "yes" : "no";
   return String(value);
 }

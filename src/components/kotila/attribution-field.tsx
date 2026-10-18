@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@/components/ui/radio-group";
-import { Tooltip } from "@/components/kotila/tooltip";
+import { Hint } from "@/components/kotila/hint";
 import { useControlled } from "@/hooks/use-controlled";
 import { Icon } from "@/svgs/icon";
 import { cn } from "@/utils/cn";
@@ -34,11 +34,7 @@ export function AttributionField({ sets, value, defaultValue, onChange, showErro
           {label ?? "Which Set is this for?"}
           <span className="ml-0.5 text-alert" aria-hidden>{" *"}</span>
         </span>
-        <Tooltip label="Every expense belongs to one Set, or to the farm as a whole. This is what makes profit per Set real.">
-          <button type="button" aria-label="Why this is required" className="inline-flex text-ink-muted">
-            <Icon name="info" size={18} />
-          </button>
-        </Tooltip>
+        <Hint label="Why this is required" message="Every cost belongs to one Set or to the whole farm. That is how profit per Set is worked out." />
       </div>
       <RadioGroup
         value={current ?? null}

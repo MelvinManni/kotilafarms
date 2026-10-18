@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/kotila/button";
 import { MoneyInput } from "@/components/kotila/fields/money-input";
 import { Select } from "@/components/kotila/fields/select";
-import { TextInput } from "@/components/kotila/fields/text-input";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { Notice } from "@/components/kotila/notice";
 import { Sheet } from "@/components/kotila/sheet";
 import { FARM_TIMEZONE } from "@/constants/farm";
@@ -28,7 +28,7 @@ export function ManureSheet({ onClose }: { onClose: () => void }) {
     >
       {add.error ? <Notice tone="alert" compact>{add.error.message}</Notice> : null}
       <Select label="Set" required placeholder="Choose the Set" options={(sets.data ?? []).map((s) => ({ value: s.id, label: `Set ${s.number}` }))} value={setId || undefined} onChange={setSetId} />
-      <TextInput label="Sold on" type="date" value={date} onChange={setDate} />
+      <DateInput label="Sold on" value={date} onChange={setDate} />
       <MoneyInput label="Amount" required value={amount} onChange={setAmount} />
     </Sheet>
   );

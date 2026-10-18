@@ -1,5 +1,6 @@
 "use client";
 // /finance/capital (owners): the share register, money in and out, borrowing capacity and shareholder loans
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapacityPanel } from "@/components/finance/capacity-panel";
 import { ContributionSheet } from "@/components/finance/contribution-sheet";
@@ -30,6 +31,7 @@ type Open =
 
 export function CapitalScreen() {
   const role = useCurrentUser().role;
+  const router = useRouter();
   const online = useOnline();
   const capital = useCapital();
   const [open, setOpen] = useState<Open>(null);
@@ -83,9 +85,7 @@ export function CapitalScreen() {
           <OwnershipPanel
             c={c}
             onAdd={() => setOpen({ kind: "shareholder" })}
-            onOpen={(shareholder) =>
-              setOpen({ kind: "shareholder", shareholder })
-            }
+            onOpen={(shareholder) => router.push(`/finance/capital/${shareholder.id}`)}
           />
           <LoansPanel
             loans={c.loans}

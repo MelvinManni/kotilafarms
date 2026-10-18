@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/kotila/button";
 import { MoneyInput } from "@/components/kotila/fields/money-input";
 import { Select } from "@/components/kotila/fields/select";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { TextInput } from "@/components/kotila/fields/text-input";
 import { Notice } from "@/components/kotila/notice";
 import { Segmented } from "@/components/kotila/segmented";
@@ -18,13 +19,13 @@ import { naira } from "@/utils/format/naira";
 
 const IN_OUT = [{ value: "contributed", label: "Put in" }, { value: "withdrawn", label: "Taken out" }];
 
-type Props = { shareholders: ShareholderRow[]; removed: ShareholderRow[]; initialKind?: "contributed" | "withdrawn"; onClose: () => void };
+type Props = { shareholders: ShareholderRow[]; removed: ShareholderRow[]; initialKind?: "contributed" | "withdrawn"; shareholderId?: string; onClose: () => void };
 
-export function ContributionSheet({ shareholders, removed, initialKind = "contributed", onClose }: Props) {
+export function ContributionSheet({ shareholders, removed, initialKind = "contributed", shareholderId: preset, onClose }: Props) {
   const add = useAddCapitalEntry();
   const [clientId] = useState(() => crypto.randomUUID());
-  const [shareholderId, setShareholderId] = useState("");
-  const [kind, setKind] = useState<string>(initialKind);
+  const [shareholderId, setShareholderId] = useState(preset ?? "");
+  const [kind, setKind] = useState<string>(preset && removed.some((s) => s.id === preset) ? "withdrawn" : initialKind);
   const [amount, setAmount] = useState<number | null>(null);
   const [date, setDate] = useState(() => todayInZone(FARM_TIMEZONE));
   const [note, setNote] = useState("");
@@ -52,7 +53,7 @@ export function ContributionSheet({ shareholders, removed, initialKind = "contri
         <Segmented label="Money" options={IN_OUT} value={kind} onChange={setKind} />
       )}
       <MoneyInput label="Amount" required value={amount} onChange={setAmount} error={errors.amount} />
-      <TextInput label="Date" type="date" value={date} onChange={setDate} error={errors.date} />
+      <DateInput label="Date" value={date} onChange={setDate} error={errors.date} />
       <TextInput label="Note" optional value={note} onChange={setNote} />
     </Sheet>
   );

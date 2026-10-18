@@ -4,10 +4,15 @@ import { apiFetch } from "@/lib/query/fetcher";
 import { FINANCE_QUERY } from "@/lib/query/query-client";
 import { qk } from "@/lib/query/query-keys";
 import type { CapitalEntryCreate, LoanCreate, LoanRepay, ShareholderCreate, ShareholderUpdate } from "@/schemas/capital";
-import type { CapitalPayload } from "@/types/capital";
+import type { CapitalPayload, ShareholderDetail } from "@/types/capital";
 
 export function useCapital() {
   return useQuery({ ...FINANCE_QUERY, queryKey: qk.finance.capital(), queryFn: ({ signal }) => apiFetch<CapitalPayload>("/api/finance/capital", { signal }) });
+}
+
+// One shareholder's page
+export function useShareholder(id: string) {
+  return useQuery({ ...FINANCE_QUERY, queryKey: qk.finance.shareholder(id), queryFn: ({ signal }) => apiFetch<ShareholderDetail>(`/api/finance/shareholders/${id}`, { signal }) });
 }
 
 // Capital and loans move cash too

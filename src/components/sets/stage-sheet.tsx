@@ -2,7 +2,7 @@
 // Change a Set's stage; closing asks for the closing date
 import { useState } from "react";
 import { Button } from "@/components/kotila/button";
-import { TextInput } from "@/components/kotila/fields/text-input";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { Notice } from "@/components/kotila/notice";
 import { Segmented } from "@/components/kotila/segmented";
 import { Sheet } from "@/components/kotila/sheet";
@@ -40,7 +40,7 @@ export function StageSheet({ set, onClose }: { set: SetDetail; onClose: () => vo
     >
       {change.error ? <Notice tone="alert" compact>{change.error.message}</Notice> : null}
       <Segmented label="Stage" options={STAGES} value={status} onChange={(v) => setStatus(v as SetStatus)} />
-      {status === "closed" ? <TextInput label="Closed on" type="date" value={closedOn} onChange={setClosedOn} hint="The day the last birds left." /> : null}
+      {status === "closed" ? <DateInput label="Closed on" value={closedOn} onChange={setClosedOn} hint="The day the last birds left." /> : null}
     </Sheet>
   );
 }

@@ -6,6 +6,7 @@ import { AttributionField } from "@/components/kotila/attribution-field";
 import { Checkbox } from "@/components/kotila/fields/checkbox";
 import { MoneyInput } from "@/components/kotila/fields/money-input";
 import { Select } from "@/components/kotila/fields/select";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { TextInput } from "@/components/kotila/fields/text-input";
 import type { ExpenseFormValues } from "@/components/expenses/expense-form-schema";
 import type { ExpenseCategory } from "@/types/expense";
@@ -28,7 +29,7 @@ export function ExpenseFields({ categories, sets, askReason, showAttributionErro
       />
       <Controller control={control} name="description" render={({ field, fieldState }) => <TextInput label="What for" placeholder="12 bags of sawdust for Set 4" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />} />
       <Controller control={control} name="attribution" render={({ field }) => <AttributionField sets={sets} value={field.value || undefined} onChange={field.onChange} showError={showAttributionError} />} />
-      <Controller control={control} name="date" render={({ field, fieldState }) => <TextInput label="Paid on" type="date" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />} />
+      <Controller control={control} name="date" render={({ field, fieldState }) => <DateInput label="Paid on" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />} />
       {capitalAllowed ? (
         <Controller control={control} name="capitalItem" render={({ field }) => <Checkbox label="Capital item — lasts more than one Set, kept apart from running costs" checked={field.value} onChange={field.onChange} />} />
       ) : null}

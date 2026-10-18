@@ -6,7 +6,7 @@ import { checkSale, NEW_BUYER, type SaleFormState } from "@/components/sales/sal
 import { Button } from "@/components/kotila/button";
 import { MoneyInput } from "@/components/kotila/fields/money-input";
 import { Select } from "@/components/kotila/fields/select";
-import { TextInput } from "@/components/kotila/fields/text-input";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { LinkedAmounts } from "@/components/kotila/linked-amounts";
 import { Notice } from "@/components/kotila/notice";
 import { Segmented } from "@/components/kotila/segmented";
@@ -49,7 +49,7 @@ export function NewSaleSheet({ onClose, bulkRate, buyerId = "" }: { onClose: () 
       {addSale.error ?? addBuyer.error ? <Notice tone="alert" compact>{(addSale.error ?? addBuyer.error)!.message}</Notice> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Set" required placeholder="Choose the Set" options={(sets.data ?? []).map((s) => ({ value: s.id, label: s.status === "closed" ? `Set ${s.number} · closed ${s.closedOn}` : `Set ${s.number} · ${s.status}, day ${s.dayOfAge}` }))} value={form.setId || undefined} onChange={(setId) => set({ setId })} error={errors.setId} hint={chosenSet ? `${chosenSet.liveBirds} live birds on the books` : undefined} />
-        <TextInput label="Date of sale" type="date" value={form.date} onChange={(date) => set({ date })} error={errors.date} />
+        <DateInput label="Date of sale" value={form.date} onChange={(date) => set({ date })} error={errors.date} />
       </div>
       {chosenSet?.status === "closed" ? <Notice tone="warning" compact title={`You're adding a sale to Set ${chosenSet.number} after it closed.`}>Its profit will be worked out again.</Notice> : null}
       <BuyerPicker buyers={buyers.data ?? []} value={form.buyerId} onChange={(buyerId) => set({ buyerId })} newBuyer={form.newBuyer} onNewBuyer={(newBuyer) => set({ newBuyer })} error={errors.buyerId} />

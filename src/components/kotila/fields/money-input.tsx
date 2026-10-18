@@ -16,6 +16,8 @@ type MoneyInputProps = {
   onChange?: (value: number | null) => void;
   hint?: string;
   error?: string;
+  // One plain line behind an info icon by the label
+  info?: string;
   required?: boolean;
   calculated?: boolean;
   readOnly?: boolean;
@@ -23,7 +25,7 @@ type MoneyInputProps = {
   aside?: ReactNode;
 };
 
-export function MoneyInput({ label, value, defaultValue, onChange, hint, error, required, calculated, readOnly, placeholder = "0", aside }: MoneyInputProps) {
+export function MoneyInput({ info, label, value, defaultValue, onChange, hint, error, required, calculated, readOnly, placeholder = "0", aside }: MoneyInputProps) {
   const id = useId();
   const messageId = `${id}-message`;
   const [current, setCurrent] = useControlled<number | null>(value, defaultValue ?? null, onChange);
@@ -33,7 +35,7 @@ export function MoneyInput({ label, value, defaultValue, onChange, hint, error, 
     setCurrent(n === null ? null : Math.round(Math.abs(n)));
   };
   return (
-    <Field label={label} hint={hint} error={error} required={required} htmlFor={id} messageId={messageId} aside={aside}>
+    <Field label={label} info={info} hint={hint} error={error} required={required} htmlFor={id} messageId={messageId} aside={aside}>
       <div className="relative flex items-center">
         <span className={cn(affixClasses, "left-4")}>₦</span>
         <Input

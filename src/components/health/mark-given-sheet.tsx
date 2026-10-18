@@ -2,6 +2,7 @@
 // Mark a vaccine dose given on a day, or clear a dose marked by mistake
 import { useState } from "react";
 import { Button } from "@/components/kotila/button";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { TextInput } from "@/components/kotila/fields/text-input";
 import { Notice } from "@/components/kotila/notice";
 import { Sheet } from "@/components/kotila/sheet";
@@ -28,7 +29,7 @@ export function MarkGivenSheet({ setId, setNumber, vaccine: v, onClose }: MarkGi
         </>
       }>
       {mark.error ? <Notice tone="alert" compact>{mark.error.message}</Notice> : null}
-      <TextInput label="Given on" type="date" value={date} onChange={setDate} />
+      <DateInput label="Given on" value={date} onChange={setDate} />
       <TextInput label="Note" optional value={note} onChange={setNote} placeholder="e.g. Batch number, or why it was late" />
     </Sheet>
   );

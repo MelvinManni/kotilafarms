@@ -5,6 +5,7 @@ import { Button } from "@/components/kotila/button";
 import { ChipGroup } from "@/components/kotila/chip-group";
 import { MoneyInput } from "@/components/kotila/fields/money-input";
 import { Select } from "@/components/kotila/fields/select";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { TextInput } from "@/components/kotila/fields/text-input";
 import { Notice } from "@/components/kotila/notice";
 import { Sheet } from "@/components/kotila/sheet";
@@ -40,7 +41,7 @@ export function TreatmentSheet({ sets, onClose }: { sets: SetSummary[]; onClose:
       {add.error ? <Notice tone="alert" compact>{add.error.message}</Notice> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Set" required placeholder="Choose the Set" options={sets.map((s) => ({ value: s.id, label: `Set ${s.number} · day ${s.dayOfAge}` }))} value={setId || undefined} onChange={setSetId} error={errors.setId} />
-        <TextInput label="Date" type="date" value={date} onChange={setDate} error={errors.date} />
+        <DateInput label="Date" value={date} onChange={setDate} error={errors.date} />
       </div>
       <ChipGroup label="Usual items" optional size="sm" options={HEALTH_ITEMS} value={HEALTH_ITEMS.includes(item) ? item : undefined} onChange={(v) => setItem(String(v ?? ""))} />
       <TextInput label="What was given" required value={item} onChange={setItem} placeholder="e.g. Oxytetracycline" error={errors.item} />

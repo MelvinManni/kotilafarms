@@ -5,10 +5,10 @@ import type { Executor } from "@/db";
 import { buyers, dailyLogs, expenses, loans, sales, sets, shareholders, users, weightSamples } from "@/db/schema";
 import { naira } from "@/utils/format/naira";
 import { shortDate } from "@/utils/format/dates";
-
-type Lookup = (db: Executor, ids: string[]) => Promise<[string, string][]>;
+import { MONEY_LOOKUPS, type Lookup } from "@/server/services/activity/money-lookups";
 
 const LOOKUPS: Record<string, Lookup> = {
+  ...MONEY_LOOKUPS,
   sets: async (db, ids) => (await db.select({ id: sets.id, n: sets.number }).from(sets).where(inArray(sets.id, ids))).map((r) => [r.id, `Set ${r.n}`]),
   daily_logs: async (db, ids) =>
     (await db.select({ id: dailyLogs.id, n: sets.number, day: dailyLogs.date }).from(dailyLogs).innerJoin(sets, eq(sets.id, dailyLogs.setId)).where(inArray(dailyLogs.id, ids))).map((r) => [

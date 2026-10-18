@@ -26,7 +26,7 @@ export function OwnershipPanel({ c, onAdd, onOpen }: { c: CapitalPayload; onAdd:
   const everyone = [...c.shareholders, ...c.removed];
   const t = c.totals;
   return (
-    <Panel flush title="Ownership" subtitle="Ownership comes from the share register; select a shareholder to correct, remove or restore them. Contributions and withdrawals change each person's money in the company, not their shares." action={{ label: "Add a shareholder", onClick: onAdd }}>
+    <Panel flush title="Ownership" subtitle="Select a shareholder to see all their money, loans and changes." info="Ownership comes from the share register. Money put in or taken out does not change anyone's shares." action={{ label: "Add a shareholder", onClick: onAdd }}>
       {rows.length ? (
         <LedgerTable caption="Shareholders, their shares and their money in the company" columns={columns} rows={rows} filters={[{ key: "state", label: "Shareholders" }]} onRowClick={(r) => onOpen(everyone.find((s) => s.id === r.id)!)} footer={{ who: "Total", shares: count(t.shares), pct: t.shares ? "100.00%" : "—", in: naira(t.contributed), out: naira(t.withdrawn), net: naira(t.net) }} />
       ) : (

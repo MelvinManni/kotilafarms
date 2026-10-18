@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AttributionField } from "@/components/kotila/attribution-field";
 import { Button } from "@/components/kotila/button";
 import { Segmented } from "@/components/kotila/segmented";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { TextInput } from "@/components/kotila/fields/text-input";
 import { LinkedAmounts } from "@/components/kotila/linked-amounts";
 import { Notice } from "@/components/kotila/notice";
@@ -52,7 +53,7 @@ export function IngredientSheet({ onClose }: { onClose: () => void }) {
       {errors.quantity ?? errors.unitCost ?? errors.total ? <Notice tone="alert" compact>{errors.quantity ?? errors.unitCost ?? errors.total}</Notice> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextInput label="Where from" optional value={supplier} onChange={setSupplier} placeholder="e.g. Ogige market" />
-        <TextInput label="Date" type="date" value={date} onChange={setDate} error={errors.date} />
+        <DateInput label="Date" value={date} onChange={setDate} error={errors.date} />
       </div>
       <AttributionField label="Which Set does it feed?" sets={choices} value={setId || undefined} onChange={setSetId} showError={Boolean(errors.setId)} allowOverhead={false} />
     </Sheet>

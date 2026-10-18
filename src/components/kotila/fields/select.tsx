@@ -16,16 +16,18 @@ type SelectProps = {
   onChange?: (value: string) => void;
   hint?: string;
   error?: string;
+  // One plain line behind an info icon by the label
+  info?: string;
   required?: boolean;
   optional?: boolean;
 };
 
-export function Select({ label, options, value, defaultValue, placeholder, onChange, hint, error, required, optional }: SelectProps) {
+export function Select({ info, label, options, value, defaultValue, placeholder, onChange, hint, error, required, optional }: SelectProps) {
   const labelId = useId();
   const messageId = `${labelId}-message`;
   const items = options.map(toOption);
   return (
-    <Field label={label} hint={hint} error={error} required={required} optional={optional} labelId={labelId} messageId={messageId}>
+    <Field label={label} info={info} hint={hint} error={error} required={required} optional={optional} labelId={labelId} messageId={messageId}>
       <SelectRoot
         items={items}
         value={value}

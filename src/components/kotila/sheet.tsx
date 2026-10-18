@@ -1,9 +1,10 @@
 "use client";
-// Glass modal on desktop, bottom sheet on phone; closes on Escape or the backdrop
+// Glass modal on desktop, bottom sheet on phones (unless `variant` says otherwise); closes on Escape or the backdrop
 import { useRef, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Dialog, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { IconButton } from "@/components/kotila/icon-button";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/utils/cn";
 
 type SheetProps = {
@@ -17,8 +18,9 @@ type SheetProps = {
   children?: ReactNode;
 };
 
-export function Sheet({ title, description, open = true, variant = "modal", wide, onClose, footer, children }: SheetProps) {
-  const sheet = variant === "sheet";
+export function Sheet({ title, description, open = true, variant, wide, onClose, footer, children }: SheetProps) {
+  const phone = useMediaQuery("(max-width: 639px)");
+  const sheet = (variant ?? (phone ? "sheet" : "modal")) === "sheet";
   // Focus the sheet itself on open, so the close button's tooltip doesn't pop up
   const popupRef = useRef<HTMLDivElement>(null);
   return (
@@ -38,16 +40,16 @@ export function Sheet({ title, description, open = true, variant = "modal", wide
           )}
         >
           {sheet ? <span className="mt-2.5 h-1.25 w-10 self-center rounded-full bg-line-strong" aria-hidden /> : null}
-          <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-2">
-            <div>
+          <div className={cn("flex items-start justify-between gap-4 px-6 pt-6 pb-2", sheet && "px-5 pt-3")}>
+            <div className="min-w-0">
               <DialogTitle className="m-0 font-display text-title-lg font-semibold">{title}</DialogTitle>
               {description ? <DialogDescription className="mt-1.5 text-body text-ink-muted">{description}</DialogDescription> : null}
             </div>
             <IconButton icon="x" label="Close" variant="ghost" onClick={onClose} tooltipPlacement="below" />
           </div>
-          <div className="flex flex-col gap-5 px-6 py-4">{children}</div>
+          <div className={cn("flex flex-col gap-5 px-6 py-4", sheet && "px-5")}>{children}</div>
           {footer ? (
-            <div className={cn("flex justify-end gap-3 border-t border-line-soft px-6 pt-4 pb-6", sheet && "flex-col-reverse pb-[max(1.5rem,env(safe-area-inset-bottom))] *:w-full")}>
+            <div className={cn("flex flex-wrap justify-end gap-3 border-t border-line-soft px-6 pt-4 pb-6", sheet && "sticky bottom-0 flex-col-reverse flex-nowrap bg-white/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] *:w-full")}>
               {footer}
             </div>
           ) : null}

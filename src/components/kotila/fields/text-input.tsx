@@ -2,6 +2,7 @@
 // Text input (or multi-line) inside a Field, with an optional unit suffix
 import { useId, type HTMLAttributes, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/kotila/fields/field";
 import { affixClasses, inputClasses } from "@/components/kotila/fields/input-classes";
 import { cn } from "@/utils/cn";
@@ -14,6 +15,8 @@ type TextInputProps = {
   placeholder?: string;
   hint?: string;
   error?: string;
+  // One plain line behind an info icon by the label
+  info?: string;
   required?: boolean;
   optional?: boolean;
   readOnly?: boolean;
@@ -26,7 +29,7 @@ type TextInputProps = {
   aside?: ReactNode;
 };
 
-export function TextInput({ label, hint, error, required, optional, multiline, suffix, onChange, aside, type = "text", ...rest }: TextInputProps) {
+export function TextInput({ info, label, hint, error, required, optional, multiline, suffix, onChange, aside, type = "text", ...rest }: TextInputProps) {
   const id = useId();
   const messageId = `${id}-message`;
   const shared = {
@@ -37,7 +40,7 @@ export function TextInput({ label, hint, error, required, optional, multiline, s
     ...rest,
   };
   const control = multiline ? (
-    <textarea
+    <Textarea
       {...shared}
       onChange={onChange ? (e) => onChange(e.target.value) : undefined}
       className={cn(inputClasses, "min-h-26 resize-y py-3.5 leading-normal outline-none")}
@@ -51,7 +54,7 @@ export function TextInput({ label, hint, error, required, optional, multiline, s
     />
   );
   return (
-    <Field label={label} hint={hint} error={error} required={required} optional={optional} htmlFor={id} messageId={messageId} aside={aside}>
+    <Field label={label} info={info} hint={hint} error={error} required={required} optional={optional} htmlFor={id} messageId={messageId} aside={aside}>
       {suffix ? (
         <div className="relative flex items-center">
           {control}

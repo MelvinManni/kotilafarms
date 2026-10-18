@@ -2,7 +2,7 @@
 // A loan's interest in three numbers, and marking it repaid
 import { useState } from "react";
 import { Button } from "@/components/kotila/button";
-import { TextInput } from "@/components/kotila/fields/text-input";
+import { DateInput } from "@/components/kotila/fields/date-input";
 import { Notice } from "@/components/kotila/notice";
 import { Sheet } from "@/components/kotila/sheet";
 import { LoanBreakdown } from "@/components/finance/loan-breakdown";
@@ -21,7 +21,7 @@ export function LoanDetailSheet({ loan, onClose }: { loan: LoanRow; onClose: () 
       footer={loan.repaidOn ? <Button onClick={onClose}>Close</Button> : <><Button onClick={onClose}>Cancel</Button><Button variant="primary" icon="check" disabled={repay.isPending} onClick={() => repay.mutate({ id: loan.id, repaidOn: date, baseVersion: loan.version }, { onSuccess: onClose })}>Mark repaid</Button></>}>
       {repay.error ? <Notice tone="alert" compact>{repay.error.message}</Notice> : null}
       <LoanBreakdown loan={loan} />
-      {loan.repaidOn ? null : <TextInput label="Repaid on" type="date" value={date} onChange={setDate} hint="Interest runs to this day" />}
+      {loan.repaidOn ? null : <DateInput label="Repaid on" value={date} onChange={setDate} hint="Interest runs to this day" />}
     </Sheet>
   );
 }

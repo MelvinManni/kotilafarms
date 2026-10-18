@@ -44,7 +44,9 @@ export function LedgerBodyRow<R extends LedgerRow>({ row, columns, dense, faded,
         <TableCell
           key={c.key}
           className={cn(
-            "bg-surface px-4 align-middle whitespace-normal",
+            "bg-surface px-4 align-middle",
+            // Figures never wrap
+            c.align && c.align !== "left" && "whitespace-nowrap",
             dense ? "py-2.5" : "py-3.5",
             EDGE,
             ALIGN[c.align ?? "left"],
@@ -52,7 +54,14 @@ export function LedgerBodyRow<R extends LedgerRow>({ row, columns, dense, faded,
             i === 0 && cn(PINNED, "z-1"),
           )}
         >
-          <LedgerCell cell={row[c.key]} />
+          {(c.align ?? "left") === "left" ? (
+            // Table cells ignore max-width, so the box inside carries it; long text ends in "…"
+            <div className={i === 0 ? "max-w-44 sm:max-w-64" : "max-w-72"}>
+              <LedgerCell cell={row[c.key]} truncate />
+            </div>
+          ) : (
+            <LedgerCell cell={row[c.key]} />
+          )}
           {i === 0 && faded ? <FrozenColumnFade /> : null}
         </TableCell>
       ))}

@@ -19,7 +19,7 @@ export function VaccineScheduleForm({ rows, save }: Props) {
     <form onSubmit={form.handleSubmit((v) => save.mutate(v))} noValidate>
       <Panel variant="raised" title="Vaccine schedule" subtitle="Every new Set gets these doses on these days of age. Sets already running keep their own schedule.">
         <div className="flex flex-col gap-2">
-          <div className="grid grid-cols-[1.4fr_0.7fr_0.8fr_1.4fr_44px] gap-2 text-caption font-semibold text-ink-muted">
+          <div className="hidden grid-cols-[1.4fr_0.7fr_0.8fr_1.4fr_44px] gap-2 text-caption sm:grid font-semibold text-ink-muted">
             <span>Vaccine</span><span>Dose</span><span>Day of age</span><span>How it’s given</span>
           </div>
           {list.fields.map((f, i) => (

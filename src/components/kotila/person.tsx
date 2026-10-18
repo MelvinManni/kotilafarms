@@ -1,5 +1,6 @@
 // Initials avatar with name and role or a meta line
 import { InitialsAvatar } from "@/components/kotila/initials-avatar";
+import { TruncatedText } from "@/components/kotila/truncated-text";
 import { ROLE_LABEL, type Role } from "@/types/role";
 
 type PersonProps = { name: string; role?: Role; meta?: string; size?: "sm" | "md" | "lg"; hideText?: boolean };
@@ -11,8 +12,8 @@ export function Person({ name, role, meta, size = "md", hideText }: PersonProps)
       <InitialsAvatar name={name} size={size} />
       {hideText ? null : (
         <span className="flex min-w-0 flex-col">
-          <span className="text-[15px] leading-5 font-bold text-ink">{name}</span>
-          {line ? <span className="text-caption font-medium text-ink-muted">{line}</span> : null}
+          <TruncatedText className="text-[15px] leading-5 font-bold text-ink">{name}</TruncatedText>
+          {line ? <TruncatedText className="text-caption font-medium text-ink-muted">{line}</TruncatedText> : null}
         </span>
       )}
     </div>
