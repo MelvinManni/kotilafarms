@@ -71,6 +71,10 @@ audit_events     id, table, rowId, action enum(create|update|delete|resolve), fi
 auth_events      id, kind text(sign_in|sign_in_failed|sign_out|password_changed), userId? (null for an unknown email),
                  email, ip?, at timestamptz                        -- for the activity log
 reminder_runs    id, kind text, day date, claimedAt, sentAt?, sets jsonb, recipients jsonb   -- unique (kind, day): one 6pm email a day
+                 -- missed loan repayments use kind "loan_missed:<loanId>:<repayment no>", day = its due day: one email per missed repayment
+farm_loans       id, lender text, amount int, receivedOn date, annualRate numeric(6,4), frequency text (weekly|monthly|quarterly),
+                 installment int, installments int, firstDueOn date, note   -- loans the farm took from outside the register
+farm_loan_payments id, loanId, date, amount int, note   -- each repayment made; they settle the schedule oldest first
 ```
 
 ## Decisions made while building (P0.6)

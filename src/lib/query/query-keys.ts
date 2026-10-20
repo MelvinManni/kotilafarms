@@ -32,6 +32,7 @@ export const qk = {
     capital: () => ["finance", "capital"] as const,
     shareholder: (id: string) => ["finance", "capital", "shareholder", id] as const,
     loans: () => ["finance", "loans"] as const,
+    farmLoans: () => ["finance", "farm-loans"] as const,
   },
   reports: {
     set: (setIds: string[]) => ["reports", "set", [...setIds].sort()] as const,

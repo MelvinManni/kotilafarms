@@ -24,7 +24,7 @@ Everything in `.env.example`, given as environment variables (or an env file). F
 - `S3_BUCKET`, `S3_REGION` — leave `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` empty when the task has an IAM role with access to the bucket
 - `FIRST_OWNER_NAME`, `FIRST_OWNER_EMAIL`, `FIRST_OWNER_PASSWORD` — the first owner, made on the first start. Once you can sign in, remove them (setup is then skipped; the owner stays)
 
-- `RESEND_API_KEY` — turns on email: starting passwords for new people and the 6pm missing-log reminder to owners. Without it no email is sent; the owner sees a new person's password once instead, and the log says "Daily reminders are off"
+- `RESEND_API_KEY` — turns on email: starting passwords for new people, the 6pm missing-log reminder to owners, and the missed-loan-repayment email (from 9am the day after a repayment is due). Without it no email is sent; the owner sees a new person's password once instead, and the log says "Daily reminders are off"
 - `MAIL_FROM` (optional) — defaults to `Kotila Farms <hello@kotilafarms.com>`; the domain must be verified in Resend (`kotilafarms.com` is)
 - `HOW_TO_VIDEO_URL` (optional) — the video linked in the starting-password email; defaults to the staff how-to video in the `kotilafarms` bucket
 

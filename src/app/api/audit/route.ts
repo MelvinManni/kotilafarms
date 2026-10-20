@@ -7,7 +7,7 @@ import { route } from "@/server/http";
 import { auditTrail } from "@/server/services/audit-trail";
 
 // Partner money is for owners only, here as on its pages
-const OWNER_TABLES = new Set(["shareholders", "capital_entries", "loans", "cash_reconciliations"]);
+const OWNER_TABLES = new Set(["shareholders", "capital_entries", "loans", "cash_reconciliations", "farm_loans", "farm_loan_payments"]);
 
 const query = z.object({ table: z.string().check(z.regex(/^[a-z_]+$/)), rowId: z.uuid() });
 

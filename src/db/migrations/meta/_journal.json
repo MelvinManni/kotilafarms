@@ -29,6 +29,13 @@
       "when": 1792346341930,
       "tag": "0003_set_number_positive",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792500212359,
+      "tag": "0004_farm_loans",
+      "breakpoints": true
     }
   ]
 }

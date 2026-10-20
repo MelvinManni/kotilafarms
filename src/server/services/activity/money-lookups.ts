@@ -2,7 +2,7 @@
 import "server-only";
 import { eq, inArray } from "drizzle-orm";
 import type { Executor } from "@/db";
-import { buyers, capitalEntries, cashReconciliations, expenseCategories, feedPurchases, feedTypes, healthRecords, ingredientPurchases, otherSales, salePayments, sales, sets, setVaccines, shareholders } from "@/db/schema";
+import { buyers, capitalEntries, cashReconciliations, expenseCategories, farmLoanPayments, farmLoans, feedPurchases, feedTypes, healthRecords, ingredientPurchases, otherSales, salePayments, sales, sets, setVaccines, shareholders } from "@/db/schema";
 import { feedName } from "@/utils/format/feed-name";
 import { naira } from "@/utils/format/naira";
 import { shortDate } from "@/utils/format/dates";
@@ -16,6 +16,13 @@ export const MONEY_LOOKUPS: Record<string, Lookup> = {
     (await db.select({ id: capitalEntries.id, name: shareholders.name, amount: capitalEntries.amount, date: capitalEntries.date }).from(capitalEntries).innerJoin(shareholders, eq(shareholders.id, capitalEntries.shareholderId)).where(inArray(capitalEntries.id, ids))).map((r) => [
       r.id,
       `${r.name}'s ${r.amount < 0 ? "withdrawal" : "contribution"} of ${naira(Math.abs(r.amount))} on ${day(r.date)}`,
+    ]),
+  farm_loans: async (db, ids) =>
+    (await db.select({ id: farmLoans.id, lender: farmLoans.lender, amount: farmLoans.amount }).from(farmLoans).where(inArray(farmLoans.id, ids))).map((r) => [r.id, `the ${naira(r.amount)} loan from ${r.lender}`]),
+  farm_loan_payments: async (db, ids) =>
+    (await db.select({ id: farmLoanPayments.id, amount: farmLoanPayments.amount, date: farmLoanPayments.date, lender: farmLoans.lender }).from(farmLoanPayments).innerJoin(farmLoans, eq(farmLoans.id, farmLoanPayments.loanId)).where(inArray(farmLoanPayments.id, ids))).map((r) => [
+      r.id,
+      `a repayment of ${naira(r.amount)} to ${r.lender} on ${day(r.date)}`,
     ]),
   sale_payments: async (db, ids) =>
     (await db.select({ id: salePayments.id, amount: salePayments.amount, buyer: buyers.name }).from(salePayments).innerJoin(sales, eq(sales.id, salePayments.saleId)).innerJoin(buyers, eq(buyers.id, sales.buyerId)).where(inArray(salePayments.id, ids))).map((r) => [

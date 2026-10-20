@@ -39,6 +39,8 @@ All JSON. All require a session except `auth/*` and `invites/accept`. Roles: **O
 | `GET /api/finance/pnl?setIds=` | O M | P&L for one or more Sets |
 | `GET/POST /api/finance/capital` | O | Shareholders, entries |
 | `GET/POST /api/finance/loans`, `PATCH /api/finance/loans/:id` | O | Loans with gross / WHT / net interest |
+| `GET/POST /api/finance/farm-loans`, `DELETE /api/finance/farm-loans/:id` | O | Loans the farm took: terms, repayment schedule with each repayment's status, payments. Delete needs `{ reason }` |
+| `POST /api/finance/farm-loans/:id/payments`, `DELETE /api/finance/farm-loan-payments/:id` | O | Record a repayment (never more than is left; once per clientId); remove one with `{ reason }` |
 | `GET /api/reports/set?setIds=` , `GET /api/reports/set/pdf?setIds=` | O M | Set report data / PDF |
 | `GET /api/reports/weekly?week=` | O M | Weekly review per active Set |
 | `GET /api/reports/compare?setIds=` | O M | Comparison (≥2 ids) |

@@ -15,6 +15,7 @@ const ACCESS: [string, Role[]][] = [
   ["/expenses", ["owner", "manager"]],
   ["/finance", ["owner", "manager"]],
   ["/finance/capital", ["owner"]],
+  ["/finance/loans", ["owner"]],
   ["/reports", ["owner", "manager"]],
   ["/print", ["owner", "manager"]],
   ["/settings", ["owner", "manager"]],
