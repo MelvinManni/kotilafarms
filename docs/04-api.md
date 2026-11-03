@@ -16,6 +16,7 @@ All JSON. All require a session except `auth/*` and `invites/accept`. Roles: **O
 | `GET /api/sets`, `POST /api/sets` | O M (R read) | List (with headline metrics) / start a Set (creates vaccine schedule from defaults) |
 | `GET/PATCH /api/sets/:id` | O M (R read) | Detail with metrics; status changes |
 | `PATCH /api/sets/:id/number` | O M | Change the Set number: whole, 1 or more, not used by another Set (409); audited |
+| `GET`, `PATCH /api/sets/next-number` | O M | The number the next new Set gets, and the lowest allowed (one above the highest in use, removed Sets included). PATCH moves it: whole, not onto or below a number in use (409); audited |
 | `GET /api/sets/:id/logs`, `POST /api/sets/:id/logs` | O M R | Daily logs; POST upserts by (setId, date); returns 409 + conflict id if another device already logged that day |
 | `PATCH /api/logs/:id` | O M (R same day, own) | Edit with `reason` when after the day |
 | `GET /api/sets/:id/missing-days` | O M R | Days with no log since start |

@@ -28,3 +28,6 @@ export type SetDetail = SetSummary & {
   deathsByDay: { date: string; deaths: number }[];
   counts: { logs: number; weights: number; sales: number; expenses: number };
 };
+
+// The next new Set's number, and the lowest it may be moved to
+export type NextSetNumber = { next: number; lowest: number };

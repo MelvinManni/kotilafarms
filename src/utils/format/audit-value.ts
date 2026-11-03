@@ -45,6 +45,7 @@ const FIELDS: Record<string, string> = {
   kind: "stage",
   kgPerBag: "bag size",
   isCapitalEligible: "capital item",
+  nextNumber: "the next number",
 };
 
 // Money fields show as naira

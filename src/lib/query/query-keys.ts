@@ -3,6 +3,7 @@ export const qk = {
   today: () => ["today"] as const,
   sets: {
     all: () => ["sets"] as const,
+    nextNumber: () => ["sets", "next-number"] as const,
     detail: (id: string) => ["sets", id] as const,
     logs: (id: string) => ["sets", id, "logs"] as const,
     missingDays: (id: string) => ["sets", id, "missing-days"] as const,

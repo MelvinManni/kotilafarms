@@ -7,7 +7,7 @@ export const ACTIVITY_KINDS = [
   { value: "feed", label: "Feed", tables: ["feed_purchases", "ingredient_purchases", "feed_types"] },
   { value: "health", label: "Health", tables: ["health_records", "set_vaccines", "vaccine_schedule_defaults"] },
   { value: "money", label: "Money and shareholders", tables: ["shareholders", "capital_entries", "loans", "cash_reconciliations", "farm_loans", "farm_loan_payments"] },
-  { value: "sets", label: "Sets", tables: ["sets"] },
+  { value: "sets", label: "Sets", tables: ["sets", "set_number_sequence"] },
   { value: "people", label: "People and settings", tables: ["users", "breed_curves"] },
   { value: "sign_ins", label: "Sign-ins", tables: [] },
 ] as const;
@@ -36,6 +36,7 @@ export const TABLE_NOUN: Record<string, string> = {
   farm_loan_payments: "a loan repayment",
   cash_reconciliations: "a cash count",
   sets: "a Set",
+  set_number_sequence: "Sets",
   users: "a person",
   breed_curves: "the breed standard",
 };

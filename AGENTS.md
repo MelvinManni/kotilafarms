@@ -170,6 +170,14 @@ Append a new entry at the **top** of the list below after every change (feature,
 
 ## Change log
 
+### 2026-11-03 — Choose the next Set's number
+- **Agent:** Claude Code (Opus 5.5) · **Task:** follow-up (P1.3)
+- **Summary:** Melvin started a Set by mistake and deleted it, so the next Set would skip a number. Settings › Set numbers now shows "Next new Set" with a Change button: owners and managers can set the number the next Set gets, as long as it's above every number in use (removed Sets included). The form and the API both refuse a lower one (409). The change is audited ("changed the next number on Sets from 6 to 5"). Setting it locks the Sets table so a Set being started at the same moment can't clash.
+- **Files:** `src/server/services/sets/next-number.ts`, `src/app/api/sets/next-number/{route.ts,next-number.db.test.ts}`, `src/components/settings/{next-set-number-panel,next-set-number-sheet,set-numbers-screen}.tsx`, `src/hooks/queries/use-next-set-number.ts`, `src/lib/query/query-keys.ts`, `src/types/sets.ts`, `src/constants/activity-kinds.ts`, `src/utils/format/audit-value.ts`, `src/utils/activity/describe-activity.test.ts`, `docs/04-api.md`
+- **Packages:** none
+- **Migrations:** none
+- **Follow-ups:** Not checked by screenshot or e2e. There is still no way to delete a Set in the app.
+
 ### 2026-10-20 — Farm loans: repayment schedules, payments and missed-payment emails
 - **Agent:** Claude Code (Opus 5.5) · **Task:** follow-up (P3.3)
 - **Summary:** Melvin asked for a place to record loans the farm took, with how they're repaid. New **Finance › Farm loans** (owners only): lender, amount, date received, interest a year, how often (every week, month or 3 months), number of repayments, first due day and each repayment (the form offers the even repayment that clears the loan at that interest). Each loan has its own page with the schedule (paid, paid late, part paid, due today, missed, upcoming) and every payment; payments settle the oldest repayment first and can't be more than is left. Loans and payments can be removed with a reason. The loan counts as money in and repayments as money out in the cash position. From 9am the day after a repayment is missed, owners get one email per missed repayment (claimed in `reminder_runs`, retried if the send fails); repayments due before the loan was entered are not emailed.

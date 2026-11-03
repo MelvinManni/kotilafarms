@@ -16,6 +16,7 @@ describe("describeActivity", () => {
   it("says what changed, from what to what", () => {
     expect(describeActivity(audit({ field: "deaths", oldValue: 2, newValue: 3 }), "Set 4's log for 26 Sep")).toBe("changed deaths on Set 4's log for 26 Sep from 2 to 3");
     expect(describeActivity(audit({ table: "expenses", field: "amount", oldValue: 12000, newValue: 15000 }))).toBe("changed amount on an expense from ₦12,000 to ₦15,000");
+    expect(describeActivity(audit({ table: "set_number_sequence", field: "nextNumber", oldValue: 6, newValue: 5 }))).toBe("changed the next number on Sets from 6 to 5");
   });
 
   it("covers adds, removals, clashes, ids, passwords and the share register", () => {

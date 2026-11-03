@@ -1,6 +1,7 @@
 "use client";
-// Settings › Set numbers: pick a Set to change its number
+// Settings › Set numbers: the next new Set's number, and pick a Set to change its number
 import { useState } from "react";
+import { NextSetNumberPanel } from "@/components/settings/next-set-number-panel";
 import { SetNumberSheet } from "@/components/settings/set-number-sheet";
 import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { LedgerTable } from "@/components/kotila/ledger-table";
@@ -26,6 +27,7 @@ export function SetNumbersScreen() {
     <div className="flex flex-col gap-6">
       <PageHeader title="Settings" />
       <SettingsTabs active="sets" role={role} />
+      <NextSetNumberPanel />
       {sets.isError ? <Notice tone="alert">{sets.error.message}</Notice> : null}
       <Panel flush title="Set numbers" subtitle="Select a Set to change its number. Every record stays with the Set.">
         <LedgerTable
