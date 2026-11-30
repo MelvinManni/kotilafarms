@@ -1,4 +1,4 @@
-// Expenses API end to end: Set or overhead, duplicates, capital items, late changes, removal, receipts
+// Expenses API end to end: Set or overhead, bills shared by Sets, duplicates, capital items, late changes, removal, receipts
 import { describe, expect, it, vi } from "vitest";
 import { DELETE, PATCH } from "@/app/api/expenses/[id]/route";
 import { GET, POST } from "@/app/api/expenses/route";
@@ -46,6 +46,29 @@ describe("expenses API", () => {
       expect(none.body.error).toMatchObject({ message: "Choose a Set or farm overhead before saving." });
       expect((await call(POST, { method: "POST", body: body({ setId: set.id, overhead: true }) })).status).toBe(422);
       expect((await call(POST, { method: "POST", body: body({ setId: null, overhead: true }) })).status).toBe(201);
+    });
+  });
+
+  it("shares one bill between Sets evenly, once however often it is sent", async () => {
+    await withApi(async (tx) => {
+      const { body, set, owner, cat } = await farm(tx);
+      const second = await makeSet(tx, owner, { startDate: "2026-09-10", pen: "Front pen" });
+      const third = await makeSet(tx, owner, { startDate: "2026-09-12", pen: "Side pen" });
+      const b = body({ setId: null, setIds: [third.id, set.id, second.id], amount: 10_000, categoryId: cat("other"), description: "Diesel for the generator" });
+      expect((await call(POST, { method: "POST", body: b })).status).toBe(201);
+      expect((await call(POST, { method: "POST", body: b })).status).toBe(200);
+      const list = await call(GET, { query: `?categoryId=${cat("other")}` });
+      type Row = { setNumber: number; amount: number; description: string; split: { sets: number[]; total: number } | null };
+      const rows = (list.body.rows as Row[]).filter((r) => r.description === "Diesel for the generator").sort((a, b) => a.setNumber - b.setNumber);
+      // The lowest-numbered Set carries the naira left over
+      expect(rows.map((r) => [r.setNumber, r.amount])).toEqual([[set.number, 3_334], [second.number, 3_333], [third.number, 3_333]]);
+      expect(rows.every((r) => r.split?.total === 10_000 && r.split.sets.length === 3)).toBe(true);
+      expect(list.body.summary.onSets.bySet).toEqual(expect.arrayContaining([{ number: set.number, total: 3_334 }, { number: third.number, total: 3_333 }]));
+      // Refused: one Set only, a Set twice, Sets plus overhead, or a Set that doesn't exist
+      expect((await call(POST, { method: "POST", body: body({ setId: null, setIds: [set.id] }) })).status).toBe(422);
+      expect((await call(POST, { method: "POST", body: body({ setId: null, setIds: [set.id, set.id] }) })).status).toBe(422);
+      expect((await call(POST, { method: "POST", body: body({ setId: null, overhead: true, setIds: [set.id, second.id] }) })).status).toBe(422);
+      expect((await call(POST, { method: "POST", body: body({ setId: null, setIds: [set.id, crypto.randomUUID()] }) })).body.error.message).toBe("One of those Sets wasn't found. Choose again.");
     });
   });
 

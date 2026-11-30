@@ -1,4 +1,4 @@
-// Sales: a sale to a new buyer leaves a balance that shows everywhere until a payment clears it
+// Sales: a sale to a new buyer leaves a balance that shows everywhere until a payment clears it; changing the sale moves the balance again
 import { expect, test } from "@playwright/test";
 import { E2E } from "./e2e-env";
 import { signIn, startSetViaApi } from "./helpers";
@@ -36,4 +36,16 @@ test("sell 30 birds with ₦10,000 paid, then clear the balance", async ({ page 
   await pay.getByRole("button", { name: "Save payment" }).click();
   await expect(pay).toHaveCount(0);
   await expect(page.getByRole("table", { name: "Buyers who still owe money" }).getByRole("row", { name: new RegExp(buyer) })).toHaveCount(0);
+
+  // Change the sale to 40 birds at the same price: ₦75,000 is owed again
+  await page.getByRole("row", { name: new RegExp(buyer) }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Change" }).click();
+  const change = page.getByRole("dialog");
+  await expect(change.getByRole("textbox", { name: "Sale total" })).toHaveValue("225,000");
+  await change.getByRole("textbox", { name: "Birds" }).fill("40");
+  await expect(change.getByRole("textbox", { name: "Sale total" })).toHaveValue("300,000");
+  await expect(change.getByRole("textbox", { name: "Still owed" })).toHaveValue("75,000");
+  await change.getByRole("button", { name: "Save changes" }).click();
+  await expect(change).toHaveCount(0);
+  await expect(page.getByRole("row", { name: new RegExp(buyer) }).first()).toContainText("₦75,000");
 });

@@ -5,13 +5,16 @@ import { ExpensePhoneRows } from "@/components/expenses/expense-phone-rows";
 import type { ExpenseRow } from "@/types/expense";
 import { farmDay } from "@/utils/format/dates";
 import { naira } from "@/utils/format/naira";
+import { splitNote } from "@/utils/format/split-note";
 
+// A share of a bill says who else paid and what the whole bill was
+const shared = (e: ExpenseRow) => (e.split ? splitNote(e.split, e.setNumber) : undefined);
 const attribution = (e: ExpenseRow) =>
   e.capitalItem
-    ? { tag: { tone: "deep" as const, label: "Capital item" }, sub: e.overhead ? "Farm overhead" : `Set ${e.setNumber}` }
+    ? { tag: { tone: "deep" as const, label: "Capital item" }, sub: e.overhead ? "Farm overhead" : [`Set ${e.setNumber}`, shared(e)].filter(Boolean).join(" · ") }
     : e.overhead
       ? { tag: { tone: "neutral" as const, label: "Overhead" } }
-      : { tag: { tone: "success" as const, label: `Set ${e.setNumber}` } };
+      : { tag: { tone: "success" as const, label: `Set ${e.setNumber}` }, sub: shared(e) };
 
 const columns = [
   { key: "what", label: "What for" },

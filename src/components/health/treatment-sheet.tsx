@@ -29,14 +29,14 @@ export function TreatmentSheet({ sets, onClose }: { sets: SetSummary[]; onClose:
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const save = () => {
-    const result = healthRecordCreateSchema.safeParse({ clientId, setId, date, item, dose, cost, reason });
+    const result = healthRecordCreateSchema.safeParse({ clientId, setId, date, item, dose: dose.trim() || null, cost, reason });
     if (!result.success) return setErrors(fieldErrors(result.error));
     setErrors({});
     add.mutate(result.data, { onSuccess: onClose });
   };
 
   return (
-    <Sheet wide title="Record a treatment" description="Drugs, vaccines outside the schedule, and supplements: what, how much, the cost and why." onClose={onClose}
+    <Sheet wide title="Record a treatment" description="Drugs, vaccines outside the schedule, and supplements: what, the cost and why. How much is optional." onClose={onClose}
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" icon="check" onClick={save} disabled={add.isPending}>{add.isPending ? "Saving…" : "Save treatment"}</Button></>}>
       {add.error ? <Notice tone="alert" compact>{add.error.message}</Notice> : null}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -46,7 +46,7 @@ export function TreatmentSheet({ sets, onClose }: { sets: SetSummary[]; onClose:
       <ChipGroup label="Usual items" optional size="sm" options={HEALTH_ITEMS} value={HEALTH_ITEMS.includes(item) ? item : undefined} onChange={(v) => setItem(String(v ?? ""))} />
       <TextInput label="What was given" required value={item} onChange={setItem} placeholder="e.g. Oxytetracycline" error={errors.item} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextInput label="Amount / dose" required value={dose} onChange={setDose} placeholder="e.g. 100 g in drinking water · 3 days" error={errors.dose} />
+        <TextInput label="Amount / dose" optional value={dose} onChange={setDose} placeholder="e.g. 100 g in drinking water · 3 days" error={errors.dose} />
         <MoneyInput label="Cost" value={cost} onChange={setCost} hint="Optional · saved as a Drugs and vaccines expense on the Set" />
       </div>
       <TextInput label="Why" required multiline value={reason} onChange={setReason} placeholder="e.g. Wet litter 3 days, 4 deaths this week" error={errors.reason} />

@@ -4,6 +4,7 @@ import { and, desc, eq, gte, isNull, lt, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Executor } from "@/db";
 import { expenseCategories, expenses, sets, users } from "@/db/schema";
+import { splitShares } from "@/server/services/expenses/split-shares";
 import type { ExpenseRow } from "@/types/expense";
 
 export async function expenseRows(db: Executor, where: SQL[]): Promise<ExpenseRow[]> {
@@ -18,6 +19,7 @@ export async function expenseRows(db: Executor, where: SQL[]): Promise<ExpenseRo
     .leftJoin(payer, eq(payer.id, expenses.paidByUserId))
     .where(and(isNull(expenses.deletedAt), ...where))
     .orderBy(desc(expenses.date), desc(expenses.createdAt));
+  const shares = await splitShares(db, [...new Set(rows.flatMap((r) => (r.e.splitGroupId ? [r.e.splitGroupId] : [])))]);
   return rows.map(({ e, category, setNumber, payer: p, author: a }) => ({
     id: e.id,
     clientId: e.clientId,
@@ -33,6 +35,7 @@ export async function expenseRows(db: Executor, where: SQL[]): Promise<ExpenseRo
     receiptKey: e.receiptKey,
     capitalItem: e.capitalItem,
     possibleDuplicateOf: e.possibleDuplicateOf,
+    split: e.splitGroupId ? (shares.get(e.splitGroupId) ?? null) : null,
     createdBy: a,
     createdAt: e.createdAt.toISOString(),
   }));

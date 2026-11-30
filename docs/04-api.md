@@ -29,11 +29,11 @@ All JSON. All require a session except `auth/*` and `invites/accept`. Roles: **O
 | `GET/PATCH /api/sets/:id/vaccines` | O M | Schedule; mark given |
 | `GET/POST /api/health` | O M | Drug and supplement records |
 | `GET/POST /api/buyers`, `GET /api/buyers/:id` | O M | Buyers; buyer page with analytics |
-| `GET/POST /api/sales`, `GET/PATCH /api/sales/:id` | O M | Sales (any two of birds/price/total → third) |
+| `GET/POST /api/sales`, `GET/PATCH /api/sales/:id` | O M | Sales (any two of birds/price/total → third). PATCH checks the Set, its live birds and the buyer again; changes after the day need a reason |
 | `POST /api/sales/:id/payments` | O M | Record a payment |
 | `GET /api/sales/outstanding` | O M | Balances owed |
 | `POST /api/other-sales` | O M | Manure |
-| `GET/POST /api/expenses`, `PATCH /api/expenses/:id` | O M | Filters: `setId`, `overhead`, `categoryId`, `from`, `to` |
+| `GET/POST /api/expenses`, `PATCH /api/expenses/:id` | O M | Filters: `setId`, `overhead`, `categoryId`, `from`, `to`. POST with `setIds` (two or more) shares one bill evenly, one row per Set |
 | `POST /api/uploads/receipt` | O M | Receipt photo. Server checks role, type and size, puts it in the private S3 bucket, returns the object key |
 | `GET /api/uploads/receipt/:key` | O M | Redirects to a short-lived signed S3 URL for the photo |
 | `GET /api/finance/cash` , `POST /api/finance/reconciliations` | O (M read cash) | Cash position |

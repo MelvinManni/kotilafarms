@@ -22,7 +22,9 @@ export async function editExpense(db: Executor, id: string, input: ExpenseEdit, 
       const [category] = await tx.select().from(expenseCategories).where(eq(expenseCategories.id, categoryId));
       if (!category?.isCapitalEligible) throw unprocessable(`${category?.name ?? "This category"} can't be a capital item.`);
     }
-    const [after] = await tx.update(expenses).set({ ...changes, version: sql`${expenses.version} + 1` }).where(eq(expenses.id, id)).returning();
+    // Moving one share to another Set or to overhead takes it out of the shared bill
+    const leaves = before.splitGroupId && ((changes.setId !== undefined && changes.setId !== before.setId) || changes.overhead);
+    const [after] = await tx.update(expenses).set({ ...changes, ...(leaves ? { splitGroupId: null } : {}), version: sql`${expenses.version} + 1` }).where(eq(expenses.id, id)).returning();
     await recordChange(tx, { table: "expenses", rowId: id, before, after: changes, reason: reason ?? null, userId: actor.id });
     return after!;
   });

@@ -18,10 +18,13 @@ export async function createHealthRecord(db: Executor, input: HealthRecordCreate
     const [set] = await tx.select().from(sets).where(and(eq(sets.id, input.setId), isNull(sets.deletedAt)));
     if (!set) throw notFound("That Set");
     if (input.date < set.startDate || input.date > today) throw unprocessable("Choose a day between the Set's start and today.");
+    // The dose is optional, so the expense line names the item alone when there is none
+    const dose = input.dose?.trim() || null;
+    const description = dose ? `${input.item}, ${dose}` : input.item;
     const expense = input.cost
-      ? (await createExpense(tx, { clientId: crypto.randomUUID(), date: input.date, categoryId: await categoryIdByKey(tx, "drugs"), description: `${input.item}, ${input.dose}`, amount: input.cost, setId: set.id, overhead: false, capitalItem: false }, actor)).expense
+      ? (await createExpense(tx, { clientId: crypto.randomUUID(), date: input.date, categoryId: await categoryIdByKey(tx, "drugs"), description, amount: input.cost, setId: set.id, overhead: false, capitalItem: false }, actor)).expense
       : null;
-    const [record] = await tx.insert(healthRecords).values({ clientId: input.clientId, setId: set.id, date: input.date, item: input.item, dose: input.dose, cost: input.cost || null, reason: input.reason, expenseId: expense?.id ?? null, createdBy: actor.id }).returning();
+    const [record] = await tx.insert(healthRecords).values({ clientId: input.clientId, setId: set.id, date: input.date, item: input.item, dose, cost: input.cost || null, reason: input.reason, expenseId: expense?.id ?? null, createdBy: actor.id }).returning();
     await recordCreate(tx, "health_records", record!.id, { userId: actor.id });
     return { record: record!, created: true };
   });

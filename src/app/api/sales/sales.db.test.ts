@@ -90,6 +90,29 @@ describe("sales API", () => {
     });
   });
 
+  it("changes a sale and keeps the books straight", async () => {
+    await withApi(async (tx) => {
+      const { buyer, sale, set, owner } = await farm(tx);
+      const { body: s } = await call(POST, { method: "POST", body: sale(await buyer("Mama Nkechi")) });
+      const patch = (body: Record<string, unknown>) => call(PATCH, { method: "PATCH", params: { id: s.id }, body: { reason: "Counted again", ...body } });
+      // Birds can grow only as far as the Set has alive, counting this sale's own
+      const tooMany = await patch({ birds: 501, pricePerBird: 7_500, total: 3_757_500, baseVersion: 1 });
+      expect(tooMany.body.error.message).toBe(`Set ${set.number} has only 500 live birds on the books before this sale.`);
+      const grown = await patch({ birds: 40, pricePerBird: 7_500, total: 300_000, baseVersion: 1 });
+      expect(grown.body).toMatchObject({ birds: 40, balance: 290_000, version: 2 });
+      // Moving it to another Set takes its birds and money along
+      const other = await makeSet(tx, owner, { startDate: "2026-09-01", intake: 100 });
+      const early = await patch({ setId: other.id, date: "2026-08-20", baseVersion: 2 });
+      expect(early.body.error.message).toBe(`Set ${other.number} started on 2026-09-01, after this sale.`);
+      const moved = await patch({ setId: other.id, baseVersion: 2 });
+      expect(moved.body.set.id).toBe(other.id);
+      expect((await call(GET, { query: `?setId=${set.id}` })).body.sales).toHaveLength(0);
+      expect((await call(GET, { query: `?setId=${other.id}` })).body.sales).toHaveLength(1);
+      expect((await patch({ buyerId: id(), baseVersion: 3 })).body.error.message).toBe("That buyer wasn't found. Choose another.");
+      expect((await patch({ paidAtSale: 1, baseVersion: 1 })).status).toBe(409);
+    });
+  });
+
   it("lists manure with the sales and sums buyers", async () => {
     await withApi(async (tx) => {
       const { buyer, sale, set } = await farm(tx);

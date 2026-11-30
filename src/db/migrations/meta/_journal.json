@@ -36,6 +36,13 @@
       "when": 1792500212359,
       "tag": "0004_farm_loans",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796039158496,
+      "tag": "0005_shared_expenses_optional_dose",
+      "breakpoints": true
     }
   ]
 }

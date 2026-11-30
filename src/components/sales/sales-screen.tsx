@@ -2,6 +2,7 @@
 // /sales: owed notice, outstanding balances, then every sale by tab (all, owed, per Set)
 import { useState } from "react";
 import { HistorySheet } from "@/components/audit/history-sheet";
+import { EditSaleSheet } from "@/components/sales/edit-sale-sheet";
 import { ManureSheet } from "@/components/sales/manure-sheet";
 import { NewSaleSheet } from "@/components/sales/new-sale-sheet";
 import { OutstandingTable } from "@/components/sales/outstanding-table";
@@ -19,7 +20,7 @@ import { useOutstanding, useSales } from "@/hooks/queries/use-sales";
 import type { SaleRow } from "@/types/sale";
 import { salesHeadline } from "@/utils/metrics/sales-headline";
 
-type SheetState = { kind: "new" | "manure" | "pay" } | { kind: "sale" | "pay-one" | "history"; sale: SaleRow } | null;
+type SheetState = { kind: "new" | "manure" | "pay" } | { kind: "sale" | "pay-one" | "history" | "edit"; sale: SaleRow } | null;
 
 export function SalesScreen() {
   const list = useSales();
@@ -67,7 +68,8 @@ export function SalesScreen() {
       {sheet?.kind === "manure" ? <ManureSheet onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === "pay" ? <PaymentSheet owed={owed.data?.rows ?? []} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === "pay-one" ? <PaymentSheet owed={owed.data?.rows ?? []} sale={sheet.sale} onClose={() => setSheet(null)} /> : null}
-      {sheet?.kind === "sale" ? <SaleSheet sale={sheet.sale} onClose={() => setSheet(null)} onPay={() => setSheet({ kind: "pay-one", sale: sheet.sale })} onHistory={() => setSheet({ kind: "history", sale: sheet.sale })} /> : null}
+      {sheet?.kind === "sale" ? <SaleSheet sale={sheet.sale} onClose={() => setSheet(null)} onPay={() => setSheet({ kind: "pay-one", sale: sheet.sale })} onHistory={() => setSheet({ kind: "history", sale: sheet.sale })} onEdit={() => setSheet({ kind: "edit", sale: sheet.sale })} /> : null}
+      {sheet?.kind === "edit" ? <EditSaleSheet sale={sheet.sale} bulkRate={list.data?.bulkRate ?? null} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === "history" ? <HistorySheet table="sales" rowId={sheet.sale.id} title="Edit history" description={`${sheet.sale.buyer.name} · Set ${sheet.sale.set.number}`} onClose={() => setSheet(null)} /> : null}
     </>
   );

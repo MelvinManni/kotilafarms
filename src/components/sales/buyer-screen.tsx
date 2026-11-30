@@ -4,6 +4,7 @@ import { useState } from "react";
 import { HistorySheet } from "@/components/audit/history-sheet";
 import { BuyerFigures } from "@/components/sales/buyer-figures";
 import { BuyerPaymentsPanel } from "@/components/sales/buyer-payments-panel";
+import { EditSaleSheet } from "@/components/sales/edit-sale-sheet";
 import { NewSaleSheet } from "@/components/sales/new-sale-sheet";
 import { PaymentSheet } from "@/components/sales/payment-sheet";
 import { SaleSheet } from "@/components/sales/sale-sheet";
@@ -21,7 +22,7 @@ import { naira } from "@/utils/format/naira";
 import { buyerInsight, underBulkNotice } from "@/utils/metrics/buyer-insight";
 import { buyerPayments } from "@/utils/sales/buyer-payments";
 
-type Open = { kind: "new" | "pay" } | { kind: "sale" | "pay-one" | "history"; sale: SaleRow } | null;
+type Open = { kind: "new" | "pay" } | { kind: "sale" | "pay-one" | "history" | "edit"; sale: SaleRow } | null;
 
 export function BuyerScreen({ id }: { id: string }) {
   const data = useBuyer(id);
@@ -61,7 +62,8 @@ export function BuyerScreen({ id }: { id: string }) {
       {open?.kind === "new" ? <NewSaleSheet bulkRate={bulkRate} buyerId={buyer.id} onClose={close} /> : null}
       {open?.kind === "pay" ? <PaymentSheet owed={owing} onClose={close} /> : null}
       {open?.kind === "pay-one" ? <PaymentSheet owed={owing} sale={open.sale} onClose={close} /> : null}
-      {open?.kind === "sale" ? <SaleSheet sale={open.sale} onClose={close} onPay={() => setOpen({ kind: "pay-one", sale: open.sale })} onHistory={() => setOpen({ kind: "history", sale: open.sale })} /> : null}
+      {open?.kind === "sale" ? <SaleSheet sale={open.sale} onClose={close} onPay={() => setOpen({ kind: "pay-one", sale: open.sale })} onHistory={() => setOpen({ kind: "history", sale: open.sale })} onEdit={() => setOpen({ kind: "edit", sale: open.sale })} /> : null}
+      {open?.kind === "edit" ? <EditSaleSheet sale={open.sale} bulkRate={bulkRate} onClose={close} /> : null}
       {open?.kind === "history" ? <HistorySheet table="sales" rowId={open.sale.id} title="Edit history" description={`${buyer.name} · Set ${open.sale.set.number}`} onClose={close} /> : null}
     </>
   );

@@ -17,6 +17,6 @@ export type SetVaccineRow = {
   version: number;
 };
 
-export type HealthRecordRow = { id: string; date: string; set: { id: string; number: number }; item: string; dose: string; cost: number | null; reason: string; by: string; enteredAt: string };
+export type HealthRecordRow = { id: string; date: string; set: { id: string; number: number }; item: string; dose: string | null; cost: number | null; reason: string; by: string; enteredAt: string };
 
 export type ScheduleDefault = { id: string; item: string; doseNo: number; dueAgeDays: number; method: string };

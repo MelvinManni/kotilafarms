@@ -1,5 +1,5 @@
 "use client";
-// Add an expense, or change one: the same form in a sheet (bottom sheet on phones)
+// Add an expense (one Set, several Sets sharing it, or overhead), or change one: the same form in a sheet (bottom sheet on phones)
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
@@ -9,6 +9,7 @@ import { attributionToApi, expenseFormSchema, type ExpenseFormValues } from "@/c
 import { Button } from "@/components/kotila/button";
 import { Notice } from "@/components/kotila/notice";
 import { Sheet } from "@/components/kotila/sheet";
+import { OVERHEAD } from "@/constants/attribution";
 import { FARM_TIMEZONE } from "@/constants/farm";
 import { useAddExpense, useCategories, useEditExpense } from "@/hooks/queries/use-expenses";
 import { useSets } from "@/hooks/queries/use-sets";
@@ -31,8 +32,8 @@ export function ExpenseSheet({ expense, presetSet, onClose, extraActions }: Expe
   const form = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
     defaultValues: expense
-      ? { amount: expense.amount, categoryId: expense.category.id, description: expense.description, attribution: expense.overhead ? "overhead" : (expense.setId ?? ""), date: expense.date, capitalItem: expense.capitalItem, receiptKey: expense.receiptKey, reason: "" }
-      : { categoryId: "", description: "", attribution: presetSet ?? "", date: today, capitalItem: false, receiptKey: null, reason: "" },
+      ? { amount: expense.amount, categoryId: expense.category.id, description: expense.description, attribution: expense.overhead ? [OVERHEAD] : expense.setId ? [expense.setId] : [], date: expense.date, capitalItem: expense.capitalItem, receiptKey: expense.receiptKey, reason: "" }
+      : { categoryId: "", description: "", attribution: presetSet ? [presetSet] : [], date: today, capitalItem: false, receiptKey: null, reason: "" },
   });
   const [date, amount] = useWatch({ control: form.control, name: ["date", "amount"] });
   const askReason = Boolean(expense && expense.date < today && amount !== expense.amount);
@@ -72,7 +73,7 @@ export function ExpenseSheet({ expense, presetSet, onClose, extraActions }: Expe
         <form onSubmit={submit} noValidate className="flex flex-col gap-5">
           {error ? <Notice tone="alert" compact>{error}</Notice> : null}
           {categories.data && sets.data ? (
-            <ExpenseFields categories={categories.data} sets={attributionSets(sets.data, date)} askReason={askReason} showAttributionError={Boolean(form.formState.errors.attribution)} />
+            <ExpenseFields categories={categories.data} sets={attributionSets(sets.data, date)} askReason={askReason} showAttributionError={Boolean(form.formState.errors.attribution)} multiple={!expense} />
           ) : (
             <p className="m-0 text-body text-ink-muted">Loading…</p>
           )}

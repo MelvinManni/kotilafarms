@@ -1,10 +1,12 @@
-// Add an expense: once per clientId; a matching expense from someone else is flagged as a likely repeat
+// Add an expense: once per clientId; two or more Sets can share one bill evenly
 import "server-only";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Executor } from "@/db";
-import { expenseCategories, expenses, sets } from "@/db/schema";
-import { recordCreate } from "@/server/audit";
+import { expenseCategories, expenses } from "@/db/schema";
 import { unprocessable } from "@/server/errors";
+import { createSharedExpense } from "@/server/services/expenses/create-shared";
+import { insertExpense, type InsertMeta } from "@/server/services/expenses/insert";
+import { requireSets } from "@/server/services/sets/require-sets";
 import type { ExpenseCreate } from "@/schemas/expense";
 import type { SessionUser } from "@/types/session";
 
@@ -17,32 +19,11 @@ export async function createExpense(db: Executor, input: ExpenseCreate, actor: S
     const [category] = await tx.select().from(expenseCategories).where(and(eq(expenseCategories.id, input.categoryId), isNull(expenseCategories.deletedAt)));
     if (!category) throw unprocessable("Choose a category.");
     if (input.capitalItem && !category.isCapitalEligible) throw unprocessable(`${category.name} can't be a capital item.`);
-    if (input.setId) {
-      const [set] = await tx.select({ id: sets.id }).from(sets).where(and(eq(sets.id, input.setId), isNull(sets.deletedAt)));
-      if (!set) throw unprocessable("That Set wasn't found. Choose another.");
-    }
-    const { enteredOfflineAt, ...fields } = input;
-    // Same day, category, amount and Set (or both overhead), entered separately: probably the same spend twice
-    const [twin] = await tx
-      .select({ id: expenses.id })
-      .from(expenses)
-      .where(
-        and(
-          isNull(expenses.deletedAt),
-          eq(expenses.date, input.date),
-          eq(expenses.categoryId, input.categoryId),
-          eq(expenses.amount, input.amount),
-          input.setId ? eq(expenses.setId, input.setId) : eq(expenses.overhead, true),
-          ne(expenses.clientId, input.clientId),
-        ),
-      )
-      .limit(1);
-    const [expense] = await tx
-      .insert(expenses)
-      .values({ ...fields, paidByUserId: fields.paidByUserId ?? actor.id, createdBy: actor.id, possibleDuplicateOf: twin?.id ?? null })
-      .returning();
-    const offlineAt = enteredOfflineAt ? new Date(enteredOfflineAt) : null;
-    await recordCreate(tx, "expenses", expense!.id, { userId: actor.id, deviceId: meta.deviceId, enteredOfflineAt: offlineAt });
-    return { expense: expense!, created: true };
+    const { enteredOfflineAt, setIds, ...fields } = input;
+    const send: InsertMeta = { deviceId: meta.deviceId, enteredOfflineAt };
+    if (setIds?.length) return createSharedExpense(tx, { ...fields, setIds }, actor, send);
+    if (fields.setId) await requireSets(tx, [fields.setId]);
+    const expense = await insertExpense(tx, fields, actor, send);
+    return { expense, created: true };
   });
 }

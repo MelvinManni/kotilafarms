@@ -5,7 +5,7 @@ import { summarizeExpenses, topCategories } from "@/utils/metrics/expense-summar
 
 const row = (amount: number, category: string, setNumber: number | null, capitalItem = false): ExpenseRow => ({
   id: crypto.randomUUID(), clientId: "", version: 1, date: "2026-09-20", category: { id: category, key: category, name: category }, description: "", amount,
-  setId: setNumber === null ? null : String(setNumber), setNumber, overhead: setNumber === null, paidBy: null, receiptKey: null, capitalItem,
+  setId: setNumber === null ? null : String(setNumber), setNumber, overhead: setNumber === null, paidBy: null, receiptKey: null, capitalItem, split: null,
   possibleDuplicateOf: null, createdBy: "Kosi", createdAt: "",
 });
 

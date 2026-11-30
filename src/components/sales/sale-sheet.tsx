@@ -1,5 +1,5 @@
 "use client";
-// One sale: amounts, what was paid when, what is owed; record a payment or see its history
+// One sale: amounts, what was paid when, what is owed; record a payment, change it or see its history
 import { Button } from "@/components/kotila/button";
 import { Rows } from "@/components/kotila/rows";
 import { Sheet } from "@/components/kotila/sheet";
@@ -9,9 +9,9 @@ import { count } from "@/utils/format/count";
 import { farmDay } from "@/utils/format/dates";
 import { naira } from "@/utils/format/naira";
 
-type SaleSheetProps = { sale: SaleRow; onClose: () => void; onPay: () => void; onHistory: () => void };
+type SaleSheetProps = { sale: SaleRow; onClose: () => void; onPay: () => void; onHistory: () => void; onEdit: () => void };
 
-export function SaleSheet({ sale, onClose, onPay, onHistory }: SaleSheetProps) {
+export function SaleSheet({ sale, onClose, onPay, onHistory, onEdit }: SaleSheetProps) {
   const items = [
     { label: `${count(sale.birds)} birds × ${naira(sale.pricePerBird)}`, value: naira(sale.total), sub: sale.belowBulk ? "under the bulk rate" : undefined },
     ...(sale.deposit ? [{ label: "Deposit taken earlier", value: naira(-sale.deposit) }] : []),
@@ -26,6 +26,7 @@ export function SaleSheet({ sale, onClose, onPay, onHistory }: SaleSheetProps) {
       onClose={onClose}
       footer={
         <>
+          <Button variant="quiet" icon="edit" onClick={onEdit}>Change</Button>
           <Button variant="quiet" icon="history" onClick={onHistory}>History</Button>
           {sale.balance > 0 ? <Button variant="owed" icon="naira" onClick={onPay}>Record a payment</Button> : <Button onClick={onClose}>Close</Button>}
         </>

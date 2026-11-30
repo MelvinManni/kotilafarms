@@ -1,9 +1,11 @@
 "use client";
-// Required Set-or-overhead choice for every expense; value is a Set id or "overhead"
+// Required Set-or-overhead choice for every expense; value is a Set id or "overhead". With `multiple`, several Sets can share one bill
 import { useId } from "react";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { checkedOverheadClasses, checkedSetClasses, pickedOverheadClasses, pickedSetClasses, tileClasses, TileText } from "@/components/kotila/attribution-tile";
 import { Hint } from "@/components/kotila/hint";
+import { OVERHEAD } from "@/constants/attribution";
 import { useControlled } from "@/hooks/use-controlled";
 import { Icon } from "@/svgs/icon";
 import { cn } from "@/utils/cn";
@@ -13,6 +15,10 @@ type AttributionFieldProps = {
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
+  // Several Sets can share one bill; overhead stands alone
+  multiple?: boolean;
+  values?: string[];
+  onValuesChange?: (values: string[]) => void;
   showError?: boolean;
   label?: string;
   overheadHint?: string;
@@ -20,13 +26,21 @@ type AttributionFieldProps = {
   allowOverhead?: boolean;
 };
 
-const tileClasses =
-  "flex min-h-14 cursor-pointer flex-col items-start justify-center gap-0.5 rounded-md border-[1.5px] border-line-strong bg-surface px-4 py-2 text-left text-ink outline-none focus-visible:shadow-focus";
-
-export function AttributionField({ sets, value, defaultValue, onChange, showError, label, overheadHint, allowOverhead = true }: AttributionFieldProps) {
+export function AttributionField(props: AttributionFieldProps) {
+  const { sets, showError, label, overheadHint, allowOverhead = true, multiple } = props;
   const labelId = useId();
-  const [current, setCurrent] = useControlled<string | undefined>(value, defaultValue, (v) => v && onChange?.(v));
-  const missing = showError && !current;
+  const [single, setSingle] = useControlled<string | undefined>(props.value, props.defaultValue, (v) => v && props.onChange?.(v));
+  const picked = multiple ? (props.values ?? []) : single ? [single] : [];
+  const missing = showError && !picked.length;
+  // Overhead stands alone; a Set joins or leaves the share
+  const pick = (id: string) => {
+    if (!multiple) return setSingle(id);
+    props.onValuesChange?.(id === OVERHEAD ? [OVERHEAD] : picked.includes(id) ? picked.filter((p) => p !== id) : [...picked.filter((p) => p !== OVERHEAD), id]);
+  };
+  const tiles = [
+    ...sets.map((s) => ({ id: s.id, label: s.label, meta: s.meta, overhead: false })),
+    ...(allowOverhead ? [{ id: OVERHEAD, label: "Farm overhead", meta: overheadHint ?? "Shared by all Sets", overhead: true }] : []),
+  ];
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-3">
@@ -34,39 +48,29 @@ export function AttributionField({ sets, value, defaultValue, onChange, showErro
           {label ?? "Which Set is this for?"}
           <span className="ml-0.5 text-alert" aria-hidden>{" *"}</span>
         </span>
-        <Hint label="Why this is required" message="Every cost belongs to one Set or to the whole farm. That is how profit per Set is worked out." />
+        <Hint label="Why this is required" message={multiple ? "Every cost belongs to one Set, to Sets sharing it evenly, or to the whole farm. That is how profit per Set is worked out." : "Every cost belongs to one Set or to the whole farm. That is how profit per Set is worked out."} />
       </div>
-      <RadioGroup
-        value={current ?? null}
-        onValueChange={(next) => setCurrent(String(next))}
-        aria-labelledby={labelId}
-        aria-required
-        className="flex flex-wrap gap-2"
-      >
-        {sets.map((set) => (
-          <Radio.Root
-            key={set.id}
-            value={set.id}
-            render={<button type="button" />}
-            nativeButton
-            className={cn(tileClasses, "data-checked:border-green-600 data-checked:bg-green-50 data-checked:inset-ring-[1.5px] data-checked:inset-ring-green-600", missing && "border-alert")}
-          >
-            <strong className="text-[15px] leading-5 font-bold">{set.label}</strong>
-            {set.meta ? <span className="text-caption font-medium text-ink-muted">{set.meta}</span> : null}
-          </Radio.Root>
-        ))}
-        {allowOverhead ? (
-          <Radio.Root
-            value="overhead"
-            render={<button type="button" />}
-            nativeButton
-            className={cn(tileClasses, "data-checked:border-ink-2 data-checked:bg-surface-sunken data-checked:inset-ring-[1.5px] data-checked:inset-ring-ink-2", missing && "border-alert")}
-          >
-            <strong className="text-[15px] leading-5 font-bold">Farm overhead</strong>
-            <span className="text-caption font-medium text-ink-muted">{overheadHint ?? "Shared by all Sets"}</span>
-          </Radio.Root>
-        ) : null}
-      </RadioGroup>
+      {multiple ? (
+        <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2">
+          {tiles.map((t) => {
+            const on = picked.includes(t.id);
+            return (
+              <button key={t.id} type="button" role="checkbox" aria-checked={on} onClick={() => pick(t.id)} className={cn(tileClasses, on && (t.overhead ? pickedOverheadClasses : pickedSetClasses), missing && "border-alert")}>
+                <TileText label={t.label} meta={t.meta} />
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <RadioGroup value={single ?? null} onValueChange={(next) => pick(String(next))} aria-labelledby={labelId} aria-required className="flex flex-wrap gap-2">
+          {tiles.map((t) => (
+            <Radio.Root key={t.id} value={t.id} render={<button type="button" />} nativeButton className={cn(tileClasses, t.overhead ? checkedOverheadClasses : checkedSetClasses, missing && "border-alert")}>
+              <TileText label={t.label} meta={t.meta} />
+            </Radio.Root>
+          ))}
+        </RadioGroup>
+      )}
+      {multiple && sets.length > 1 && picked.length < 2 ? <p className="m-0 text-caption font-medium text-ink-muted">Tap more than one Set to share the bill between them evenly.</p> : null}
       {missing ? (
         <div role="alert" className="flex items-center gap-1.5 text-sm leading-5 font-semibold text-alert">
           <Icon name="alert" size={16} />

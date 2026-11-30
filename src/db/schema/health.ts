@@ -34,7 +34,7 @@ export const healthRecords = pgTable("health_records", {
     .references(() => sets.id),
   date: farmDay().notNull(),
   item: text().notNull(),
-  dose: text().notNull(),
+  dose: text(),
   cost: money(),
   reason: text().notNull(),
   setVaccineId: uuid().references(() => setVaccines.id),

@@ -15,7 +15,7 @@ export const healthRecordCreateSchema = z.object({
   setId: z.uuid({ error: "Choose the Set." }),
   date: farmDateSchema,
   item: text(80, { length: 2, message: "What was given?" }),
-  dose: text(120, { length: 1, message: "How much, and for how long?" }),
+  dose: z.optional(z.nullable(text(120))),
   cost: z.optional(z.nullable(z.number().check(whole("Whole naira only."), z.gte(0)))),
   reason: text(300, { length: 3, message: "Say why it was given." }),
 });

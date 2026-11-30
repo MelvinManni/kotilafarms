@@ -1,4 +1,7 @@
 // Expenses as the API returns them
+// One Set's share of a bill shared by several: every Set in it and the whole bill
+export type ExpenseSplit = { sets: number[]; total: number };
+
 export type ExpenseRow = {
   id: string;
   clientId: string;
@@ -14,6 +17,7 @@ export type ExpenseRow = {
   receiptKey: string | null;
   capitalItem: boolean;
   possibleDuplicateOf: string | null;
+  split: ExpenseSplit | null;
   createdBy: string;
   createdAt: string;
 };

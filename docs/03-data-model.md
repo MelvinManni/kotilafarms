@@ -41,7 +41,7 @@ ingredient_purchases id, date, setId, ingredient, quantity numeric, unit, unitCo
 
 vaccine_schedule_defaults id, item, doseNo, dueAgeDays, method
 set_vaccines     id, setId, item, doseNo, dueAgeDays, givenOn date?, givenBy?, note?
-health_records   id, setId, date, item, dose text, cost int?, reason text, setVaccineId?
+health_records   id, setId, date, item, dose text?, cost int?, reason text, setVaccineId?
 
 buyers           id, name, phone?, note?
 sales            id, setId, date, buyerId, birds int, pricePerBird int, total int, paidAtSale int, deposit int default 0,
@@ -51,7 +51,7 @@ other_sales      id, setId, date, kind enum(manure), amount int
 
 expense_categories id, key, name, isCapitalEligible bool       -- the 10 categories from the spec
 expenses         id, date, categoryId, description, amount int, setId uuid?, overhead bool, paidByUserId?,
-                 receiptKey?, capitalItem bool default false, spreadOverSets int?, possibleDuplicateOf uuid?,
+                 receiptKey?, capitalItem bool default false, spreadOverSets int?, possibleDuplicateOf uuid?, splitGroupId uuid?,
                  CHECK ((setId IS NOT NULL) <> overhead)   -- receiptKey = S3 object key, never a public URL
 
 shareholders     id, name, shares int, removedAt timestamptz?     -- 633,858 / …; removed: money stays, shares stop counting
@@ -79,6 +79,7 @@ farm_loan_payments id, loanId, date, amount int, note   -- each repayment made; 
 
 ## Decisions made while building (P0.6)
 
+- **A bill shared by several Sets is one row per Set.** `POST /api/expenses` with `setIds` splits the amount evenly in whole naira (the lowest-numbered Sets carry any naira left over), one row per Set with the same `splitGroupId` (the clientId the form sent) and a per-row `clientId` derived from it, so a resend returns the same rows. P&L, cash and reports keep reading plain rows. Changing a row's Set takes it out of the group.
 - **Every naira out is an `expenses` row.** Feed purchases, ingredient purchases and health records with a cost each point at their expense (`expenseId`, unique), and a feed purchase's transport is a second expense (`transportExpenseId`). Set-or-overhead lives on the expense. P&L and cash read only `expenses`, so nothing is counted twice.
 - **Amounts agree, allowing for a worked-out value.** `sales`: `|total − birds × price| × 2 ≤ max(birds, 2)` (price rounded to the naira from the total). `feed_purchases`: `|total − bags × price| ≤ max(1, bags ÷ 2, price × 0.005)`. A flat ±1 would refuse real entries (465 birds for ₦3,563,550 → ₦7,664 each).
 - `daily_log_conflicts`, `devices`, `sync_mutations`, `audit_events`, `settings`, `users`, `invites` do not use the common columns.

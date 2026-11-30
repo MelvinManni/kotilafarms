@@ -48,6 +48,10 @@ describe("health API", () => {
       expect(e).toMatchObject({ setId: set.id, description: "Elrox, 100 g in drinking water · 5 days" });
       const free = await call(record, { method: "POST", body: { ...body, clientId: crypto.randomUUID(), item: "Glucose", cost: null } });
       expect(free.status).toBe(201);
+      const noDose = await call(record, { method: "POST", body: { ...body, clientId: crypto.randomUUID(), item: "Vitalyte", dose: null, cost: 1_200 } });
+      expect(noDose.status).toBe(201);
+      expect((await call(records, { query: `?setId=${set.id}` })).body.find((r: { item: string }) => r.item === "Vitalyte")).toMatchObject({ dose: null, cost: 1_200 });
+      expect((await tx.select().from(expenses).where(eq(expenses.amount, 1_200)))[0]).toMatchObject({ description: "Vitalyte" });
       expect((await call(record, { method: "POST", body: { ...body, clientId: crypto.randomUUID(), reason: "" } })).status).toBe(422);
     });
   });

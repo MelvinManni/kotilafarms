@@ -1,4 +1,4 @@
-// Every naira out: one Set or farm overhead, never neither, never both
+// Every naira out: one Set or farm overhead, never neither, never both; a bill shared by Sets is one row per Set
 import { sql } from "drizzle-orm";
 import { boolean, check, index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { commonColumns } from "@/db/schema/_common";
@@ -30,12 +30,15 @@ export const expenses = pgTable(
     receiptKey: text(),
     capitalItem: boolean().notNull().default(false),
     spreadOverSets: integer(),
+    // Rows of one bill shared by several Sets carry the same group id (the clientId the form sent)
+    splitGroupId: uuid(),
     // Set when another device saved what looks like the same expense
     possibleDuplicateOf: uuid(),
   },
   (t) => [
     index("expenses_date").on(t.date),
     index("expenses_set").on(t.setId),
+    index("expenses_split_group").on(t.splitGroupId),
     check("expenses_set_or_overhead", sql`(${t.setId} is not null) <> ${t.overhead}`),
     check("expenses_amount_positive", sql`${t.amount} > 0`),
   ],

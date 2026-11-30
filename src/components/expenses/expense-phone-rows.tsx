@@ -13,7 +13,7 @@ export function ExpensePhoneRows({ rows, onOpen }: { rows: ExpenseRow[]; onOpen:
           <button type="button" onClick={() => onOpen(e)} className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-5 py-3.5 text-left outline-none focus-visible:bg-row-hover">
             <span className="flex min-w-0 grow flex-col gap-1">
               <strong className="truncate text-body font-semibold text-ink">{e.description}</strong>
-              <span className="text-caption text-ink-muted">{farmDay(e.date)} · {e.category.name}</span>
+              <span className="text-caption text-ink-muted">{farmDay(e.date)} · {e.category.name}{e.split ? " · shared" : ""}</span>
             </span>
             <span className="flex shrink-0 flex-col items-end gap-1">
               <strong className="text-body font-bold tabular-nums">{naira(e.amount)}</strong>
