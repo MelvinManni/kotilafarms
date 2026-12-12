@@ -72,3 +72,4 @@ See AGENTS.md › Version policy. Look up every version with `pnpm view <pkg> ve
 | @tanstack/react-table | 9.2.4 | follow-up | Search, filters and filter choices for every LedgerTable (v9 `useTable`; v8 `useReactTable` examples do not apply) |
 | react-day-picker | 10.0.2 | follow-up | Calendar for the date picker (shadcn `calendar`), replacing native date inputs |
 | date-fns | 4.4.0 | follow-up | Needed by shadcn `calendar` / react-day-picker |
+| motion | 15.0.2 | P-revamp-1 | View-swap exit animations (AnimatePresence) and reduced-motion hook |
