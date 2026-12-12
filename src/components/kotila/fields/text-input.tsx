@@ -43,7 +43,7 @@ export function TextInput({ info, label, hint, error, required, optional, multil
     <Textarea
       {...shared}
       onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-      className={cn(inputClasses, "min-h-26 resize-y py-3.5 leading-normal outline-none")}
+      className={cn(inputClasses, "min-h-26 md:min-h-26 resize-y py-3.5 leading-normal outline-none")}
     />
   ) : (
     <Input
