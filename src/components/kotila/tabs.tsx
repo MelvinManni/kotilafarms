@@ -20,7 +20,7 @@ export function Tabs({ items, active, onChange }: TabsProps) {
               key={opt.value}
               value={opt.value}
               className={cn(
-                "inline-flex h-10 flex-none items-center gap-2 rounded-full px-4 text-label font-medium whitespace-nowrap text-fg-secondary outline-none",
+                "inline-flex h-11 flex-none items-center gap-2 rounded-full px-4 text-label font-medium whitespace-nowrap text-fg-secondary outline-none",
                 "hover-fine:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/15",
                 "data-active:bg-foreground data-active:text-background data-active:hover-fine:bg-foreground",
               )}

@@ -39,7 +39,7 @@ export function LedgerBodyRow<R extends LedgerRow>({ row, columns, dense, faded,
       }
     : {};
   return (
-    <TableRow {...handlers} className={cn("border-b border-border-soft last:border-b-0 hover-fine:bg-surface-hover data-[selected=true]:bg-surface-selected", onOpen && "cursor-pointer outline-none")}>
+    <TableRow {...handlers} className={cn("border-b border-border-soft last:border-b-0 hover-fine:bg-surface-hover focus-visible:bg-surface-hover focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/15 data-[selected=true]:bg-surface-selected", onOpen && "cursor-pointer outline-none")}>
       {columns.map((c, i) => (
         <TableCell
           key={c.key}
