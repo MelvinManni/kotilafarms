@@ -170,6 +170,14 @@ Append a new entry at the **top** of the list below after every change (feature,
 
 ## Change log
 
+### 2026-12-12 — Monochrome web foundation (in progress)
+- **Agent:** Claude Code (Fable 5.1) · **Task:** revamp project 1 of 5 (plan: `docs/superpowers/plans/2026-12-12-web-foundation-monochrome.md`)
+- **Summary:** The web app is moving onto the monochrome design system task by task on `main`: tokens and fonts are in (old token names still work as aliases), buttons and status chips are restyled. Later commits in this series restyle fields, panels, tables, overlays, shells and charts, and add the motion set. This entry is finished when the series ends.
+- **Files:** `src/app/globals.css`, `src/app/layout.tsx`, `src/utils/cn.ts`, `src/lib/type-roles.ts`, `src/components/kotila/{button,icon-button,tag,status-chip,role-badge,delta,sync-status,panel-action,set-action-link}.tsx`, `scripts/audit-design.mjs`, `DESIGN.md`
+- **Packages:** motion@15.0.2 (added)
+- **Migrations:** none
+- **Follow-ups:** The rest of the series. Database tests were not run (Docker is off on the build machine); only unit tests ran.
+
 ### 2026-12-12 — Implementation plan: web foundation on the monochrome system
 - **Agent:** Claude Code (Fable 5.1) · **Task:** plan (revamp project 1 of 5)
 - **Summary:** Twelve bite-sized tasks that take the approved spec to code: audit script and DESIGN.md, tokens and fonts, buttons and chips, fields, panels and notices, tabs and tables, overlays, the motion set (step flow, view swap, route progress, skeleton), shells, Showcase pages, charts, then a sweep with screenshots and docs. Each task ends with lint, typecheck, tests and a zero-error audit of the files it touched. No app code changed yet.
