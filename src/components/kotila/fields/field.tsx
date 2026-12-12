@@ -21,7 +21,7 @@ type FieldProps = {
 
 export function Field({ label, hint, error, required, optional, htmlFor, labelId, messageId, aside, info, children }: FieldProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-1.5">
       {label || aside ? (
         <div className="flex items-center justify-between gap-3">
           {label ? (

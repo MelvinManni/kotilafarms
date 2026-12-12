@@ -13,13 +13,13 @@ type CheckboxProps = {
 export function Checkbox({ label, checked, defaultChecked, onChange }: CheckboxProps) {
   const id = useId();
   return (
-    <label htmlFor={id} className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-[15px] leading-snug font-medium text-ink-2">
+    <label htmlFor={id} className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-label font-medium text-foreground">
       <CheckboxBase
         id={id}
         checked={checked}
         defaultChecked={defaultChecked}
         onCheckedChange={(next) => onChange?.(next)}
-        className="size-5.5 rounded-[6px] border-[1.5px] border-line-strong focus-visible:shadow-focus focus-visible:ring-0 data-checked:border-green-600 data-checked:bg-green-600"
+        className="size-5 rounded-sm border border-input bg-background focus-visible:ring-3 focus-visible:ring-ring/15 data-checked:border-foreground data-checked:bg-foreground data-checked:text-background"
       />
       <span>{label}</span>
     </label>

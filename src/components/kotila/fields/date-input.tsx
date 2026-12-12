@@ -45,12 +45,12 @@ export function DateInput({ label, value, onChange, hint, error, info, required,
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? messageId : undefined}
-          className={cn(inputClasses, "flex cursor-pointer items-center justify-between gap-3 text-left outline-none data-popup-open:border-green-600 data-popup-open:bg-surface data-popup-open:shadow-focus", !value && "text-ink-faint")}
+          className={cn(inputClasses, "flex cursor-pointer items-center justify-between gap-3 text-left data-popup-open:border-foreground data-popup-open:ring-3 data-popup-open:ring-foreground/10", !value && "text-muted-foreground")}
         >
           <span className="truncate">{value ? `${farmDay(value)} ${value.slice(0, 4)}` : placeholder}</span>
-          <Icon name="calendar" size={20} className="shrink-0 text-ink-muted" />
+          <Icon name="calendar" size={20} className="shrink-0 text-fg-secondary" />
         </PopoverTrigger>
-        <PopoverContent align="start" sideOffset={6} className="w-auto rounded-lg border border-line bg-surface p-2 shadow-raise ring-0">
+        <PopoverContent align="start" sideOffset={6} className="w-auto rounded-xl bg-popover p-2 shadow-float ring-0">
           <Calendar
             mode="single"
             selected={picked}

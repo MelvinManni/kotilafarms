@@ -1,4 +1,4 @@
-// Field label with a red * when required, or "optional"
+// Field label with a red * when required, or an "Optional" chip
 import type { ReactNode } from "react";
 
 type FieldLabelProps = {
@@ -12,14 +12,14 @@ type FieldLabelProps = {
 export function FieldLabel({ children, htmlFor, id, required, optional }: FieldLabelProps) {
   const Tag = htmlFor ? "label" : "span";
   return (
-    <Tag htmlFor={htmlFor} id={id} className="text-[15px] leading-5 font-semibold text-ink">
+    <Tag htmlFor={htmlFor} id={id} className="inline-flex items-center gap-1.5 text-label font-medium text-foreground">
       {children}
       {required ? (
-        <span className="ml-0.5 text-alert" aria-hidden>
-          {" *"}
+        <span className="text-caption text-required" aria-hidden>
+          *
         </span>
       ) : null}
-      {optional ? <span className="ml-1.5 text-caption font-medium text-ink-muted">optional</span> : null}
+      {optional ? <span className="rounded-full bg-border px-1.5 py-0.5 font-reading text-caption font-normal text-fg-secondary">Optional</span> : null}
     </Tag>
   );
 }

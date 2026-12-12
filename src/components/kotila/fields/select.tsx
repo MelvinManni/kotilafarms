@@ -38,13 +38,13 @@ export function Select({ info, label, options, value, defaultValue, placeholder,
           aria-labelledby={label ? labelId : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? messageId : undefined}
-          className={cn(inputClasses, "w-full justify-between pr-3.5 text-left data-placeholder:text-ink-faint [&_svg:not([class*='size-'])]:size-5")}
+          className={cn(inputClasses, "w-full justify-between pr-3 text-left data-placeholder:text-muted-foreground [&_svg:not([class*='size-'])]:size-4")}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        <SelectContent className="rounded-md border border-line bg-surface p-1 shadow-raise">
+        <SelectContent className="rounded-xl bg-popover p-1 shadow-float ring-0">
           {items.map((item) => (
-            <SelectItem key={item.value} value={item.value} className="min-h-11 rounded-sm px-3 text-[15px] font-medium text-ink focus:bg-green-50 focus:text-green-800">
+            <SelectItem key={item.value} value={item.value} className="min-h-11 rounded-lg px-2 text-label text-foreground data-highlighted:bg-surface-hover md:min-h-9">
               {item.label}
             </SelectItem>
           ))}

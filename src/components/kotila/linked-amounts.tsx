@@ -64,7 +64,7 @@ export function LinkedAmounts(props: LinkedAmountsProps) {
       </Field>
       <MoneyInput label={props.unitLabel ?? "Price each"} required value={state.unitPrice} calculated={calc === "unitPrice"} onChange={(v) => update("unitPrice", v)} />
       <MoneyInput label={props.totalLabel ?? "Total"} required value={state.total} calculated={calc === "total"} onChange={(v) => update("total", v)} />
-      <p className="col-span-full text-caption font-medium text-ink-muted">
+      <p className="col-span-full font-reading text-caption text-fg-secondary">
         {props.note ?? "Fill any two. The third is worked out, so none can be left blank."}
       </p>
     </div>

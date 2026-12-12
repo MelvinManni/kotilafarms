@@ -26,13 +26,13 @@ export function Segmented({ label, options, value, defaultValue, onChange, optio
         onValueChange={(next) => next[0] !== undefined && setCurrent(next[0])}
         aria-labelledby={label ? labelId : undefined}
         spacing={1}
-        className="grid w-full auto-cols-fr grid-flow-col gap-1 rounded-md border border-line bg-surface-sunken p-1"
+        className="grid w-full auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-secondary p-1"
       >
         {options.map(toOption).map((opt) => (
           <ToggleGroupItem
             key={opt.value}
             value={opt.value}
-            className="h-auto min-h-12 rounded-sm border-0 bg-transparent px-3 text-[15px] leading-tight font-semibold text-ink-2 hover:bg-surface/60 hover:text-ink-2 focus-visible:shadow-focus focus-visible:ring-0 data-pressed:bg-surface data-pressed:text-ink data-pressed:shadow-seg data-pressed:hover:text-ink data-pressed:focus-visible:shadow-focus"
+            className="h-auto min-h-11 rounded-full border-0 bg-transparent px-3.5 text-label font-medium text-fg-secondary hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/15 data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-soft-sm data-pressed:hover-fine:text-foreground"
           >
             {opt.label}
           </ToggleGroupItem>

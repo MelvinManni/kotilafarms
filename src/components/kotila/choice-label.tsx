@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 export function ChoiceLabel({ id, label, optional, aside }: { id: string; label: ReactNode; optional?: boolean; aside?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span id={id} className="text-[15px] leading-5 font-semibold text-ink">
+      <span id={id} className="inline-flex items-center gap-1.5 text-label font-medium text-foreground">
         {label}
-        {optional ? <span className="ml-1.5 text-caption font-medium text-ink-muted">optional</span> : null}
+        {optional ? <span className="rounded-full bg-border px-1.5 py-0.5 font-reading text-caption font-normal text-fg-secondary">Optional</span> : null}
       </span>
       {aside}
     </div>
