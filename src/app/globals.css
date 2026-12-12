@@ -247,7 +247,8 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  html { @apply font-sans antialiased; }
+  /* Instrument Serif has one weight; never let the browser fake a bold for it */
+  html { @apply font-sans antialiased; font-synthesis-weight: none; }
   body { @apply bg-background text-foreground; font-variant-numeric: tabular-nums; }
   /* Printed reports are white paper */
   @media print { body { background: #ffffff; } }
