@@ -18,10 +18,10 @@ export function Delta({ direction = "up", goodWhen, tone, tooltip, children }: D
   const chip = (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.25 py-0.75 text-caption leading-4.5 font-bold whitespace-nowrap",
-        direction === "flat" && "bg-surface-sunken text-ink-muted",
-        direction !== "flat" && resolved === "good" && "bg-green-50 text-green-800",
-        direction !== "flat" && resolved === "bad" && "bg-alert-bg text-alert-ink",
+        "inline-flex h-5 items-center gap-1 rounded-full px-2 text-caption font-medium tabular-nums whitespace-nowrap",
+        direction === "flat" && "bg-secondary text-fg-secondary",
+        direction !== "flat" && resolved === "good" && "bg-success-bg text-success-fg",
+        direction !== "flat" && resolved === "bad" && "bg-danger-bg text-danger",
       )}
     >
       {ARROWS[direction]} {children}
@@ -30,7 +30,7 @@ export function Delta({ direction = "up", goodWhen, tone, tooltip, children }: D
   if (!tooltip) return chip;
   return (
     <Tooltip label={tooltip}>
-      <span tabIndex={0} className="inline-flex rounded-full outline-none focus-visible:shadow-focus">
+      <span tabIndex={0} className="inline-flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/15">
         {chip}
       </span>
     </Tooltip>

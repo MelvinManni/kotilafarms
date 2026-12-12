@@ -1,29 +1,31 @@
-// Pill button; one primary per view, lg on entry screens, xl for the phone's main action
+// Pill button; one primary (ink) per view, lg on entry screens, xl for the phone's main action
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cva } from "class-variance-authority";
-// Base UI directly, not shadcn's Button: its variants add hover text and aria-expanded colours we don't want
+// Base UI directly, not shadcn's Button: its variants add hover text colours we don't want
 import { Button as ButtonBase } from "@base-ui/react/button";
 import { Icon } from "@/svgs/icon";
 import type { IconName } from "@/svgs/icon-paths";
 import { cn } from "@/utils/cn";
 
 export const kotilaButtonVariants = cva(
-  "inline-flex h-auto min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-transparent px-5 font-sans text-[15px] leading-none font-bold whitespace-nowrap no-underline transition-[background-color,box-shadow,transform] cursor-pointer outline-none focus-visible:border-green-600 focus-visible:shadow-focus active:translate-y-px [&_svg]:shrink-0 disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-sunken disabled:text-ink-faint disabled:opacity-100 disabled:shadow-none aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:bg-surface-sunken aria-disabled:text-ink-faint aria-disabled:shadow-none",
+  "relative inline-flex h-auto min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-transparent px-5 font-sans text-label font-medium whitespace-nowrap no-underline select-none outline-none transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/15 active:translate-y-px disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-disabled disabled:text-fg-disabled aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-surface-disabled aria-disabled:text-fg-disabled aria-busy:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-green-600 text-on-deep shadow-primary hover:bg-green-600-hover",
-        secondary: "border-line-strong bg-surface text-ink hover:bg-surface-sunken",
-        outline: "border-green-600 bg-surface text-green-700 hover:bg-green-50",
-        quiet: "bg-transparent px-3 text-green-700 hover:bg-green-50",
-        danger: "border-alert bg-surface text-alert hover:bg-alert-surface",
-        owed: "bg-yellow-ink text-yellow-100 hover:bg-yellow-ink/90",
+        primary: "bg-primary text-primary-foreground hover-fine:bg-primary/90 aria-expanded:bg-primary/90",
+        secondary: "bg-secondary text-foreground hover-fine:bg-secondary/80 aria-expanded:bg-secondary/80",
+        outline: "border-border bg-background text-foreground hover-fine:bg-muted aria-expanded:bg-muted",
+        quiet: "px-3 text-foreground hover-fine:bg-secondary/70 aria-expanded:bg-secondary/70",
+        inverse: "bg-white text-foreground hover-fine:bg-white/80",
+        danger: "bg-danger-bg text-danger hover-fine:bg-danger-bg/90",
+        dangerSolid: "bg-danger text-white hover-fine:bg-danger/90",
+        owed: "bg-warning-bg text-warning-fg hover-fine:bg-warning-bg/90",
       },
       size: {
         md: "",
-        lg: "min-h-14 px-6 text-[17px]",
-        xl: "min-h-16 px-7 text-lg",
+        lg: "min-h-14 px-6 text-body",
+        xl: "min-h-16 px-7 text-body press-soft",
       },
       full: { true: "w-full", false: "" },
     },
@@ -31,7 +33,7 @@ export const kotilaButtonVariants = cva(
   },
 );
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "quiet" | "danger" | "owed";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "quiet" | "inverse" | "danger" | "dangerSolid" | "owed";
 
 type ButtonProps = {
   variant?: ButtonVariant;
@@ -42,18 +44,26 @@ type ButtonProps = {
   // A file to save (e.g. a PDF): a plain link, not page navigation
   download?: boolean;
   disabled?: boolean;
+  // Shows a spinner over the label; the label stays so the width doesn't jump
+  loading?: boolean;
   type?: "button" | "submit";
   onClick?: () => void;
   className?: string;
   children?: ReactNode;
 };
 
-export function Button({ variant, size, icon, full, href, download, disabled, type = "button", onClick, className, children }: ButtonProps) {
+export function Button({ variant, size, icon, full, href, download, disabled, loading, type = "button", onClick, className, children }: ButtonProps) {
   const classes = cn(kotilaButtonVariants({ variant, size, full }), className);
   const content = (
     <>
       {icon ? <Icon name={icon} size={size === "xl" ? 22 : 18} strokeWidth={2.4} /> : null}
       {children}
+      {loading ? (
+        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-foreground/40 text-white" aria-hidden>
+          {/* A lone spinner keeps spinning under reduced motion: frozen, it would look broken */}
+          <Icon name="sync" size={14} className="animate-spin" />
+        </span>
+      ) : null}
     </>
   );
   if (href && download) {
@@ -71,7 +81,7 @@ export function Button({ variant, size, icon, full, href, download, disabled, ty
     );
   }
   return (
-    <ButtonBase type={type} className={classes} disabled={disabled} onClick={onClick}>
+    <ButtonBase type={type} className={classes} disabled={disabled} aria-busy={loading || undefined} onClick={onClick}>
       {content}
     </ButtonBase>
   );

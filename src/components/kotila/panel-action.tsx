@@ -3,10 +3,10 @@ import Link from "next/link";
 import type { ActionObject } from "@/types/action";
 import { cn } from "@/utils/cn";
 
-const classes = "text-[15px] leading-5 font-bold whitespace-nowrap text-green-700 no-underline hover:text-green-800 hover:underline";
+const classes = "text-label font-medium whitespace-nowrap text-brand-deep underline-offset-3 no-underline hover-fine:underline";
 
 export function PanelAction({ action, onDeep }: { action: ActionObject; onDeep?: boolean }) {
-  const tone = onDeep ? "text-green-300 hover:text-green-100" : "";
+  const tone = onDeep ? "text-background hover-fine:text-background/80" : "";
   if (action.href) {
     return (
       <Link href={action.href} onClick={action.onClick} className={cn(classes, tone)}>

@@ -4,11 +4,11 @@ import { ROLE_LABEL, type Role } from "@/types/role";
 import { cn } from "@/utils/cn";
 
 const TONES: Record<Role, string> = {
-  owner: "bg-green-700 text-white",
-  manager: "bg-green-50 text-green-800",
-  recorder: "bg-surface-sunken text-ink-2 inset-ring inset-ring-line",
+  owner: "bg-primary text-primary-foreground",
+  manager: "bg-accent text-accent-foreground",
+  recorder: "bg-secondary text-foreground",
 };
 
 export function RoleBadge({ role }: { role: Role }) {
-  return <Badge className={cn("h-auto rounded-full border-0 px-2.25 py-0.5 text-xs leading-4.5 font-bold", TONES[role])}>{ROLE_LABEL[role]}</Badge>;
+  return <Badge className={cn("h-5 rounded-full border-0 px-2 py-0 text-caption font-medium", TONES[role])}>{ROLE_LABEL[role]}</Badge>;
 }

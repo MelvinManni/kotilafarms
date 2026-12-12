@@ -13,10 +13,10 @@ async function problems(page: import("@playwright/test").Page) {
 
 test("sign-in page has no serious accessibility problems", async ({ page }) => {
   await page.goto("/sign-in");
-  // Scan once it's usable: before hydration the button is greyed out on purpose, then fades to green
+  // Scan once it's usable: before hydration the button is greyed out on purpose, then fades to ink
   const button = page.getByRole("button", { name: "Sign in" });
   await expect(button).toBeEnabled();
-  await expect(button).toHaveCSS("background-color", "rgb(61, 122, 18)");
+  await expect(button).toHaveCSS("background-color", "rgb(31, 31, 31)");
   expect(await problems(page)).toEqual([]);
 });
 

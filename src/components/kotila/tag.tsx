@@ -1,25 +1,36 @@
-// Small pill label; tone carries meaning, `dot` marks live states like "On this phone"
+// Small pill label; tone carries meaning; `quiet` is the table form: grey chip, coloured dot
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/utils/cn";
 
 export type TagTone = "neutral" | "success" | "warning" | "alert" | "deep" | "closed";
 
+// Tinted fill with text of the same hue
 const TONES: Record<TagTone, string> = {
-  neutral: "bg-surface-sunken text-ink-2 inset-ring inset-ring-line",
-  success: "bg-green-50 text-green-800",
-  warning: "bg-warning-tag text-warning-ink",
-  alert: "bg-alert-bg text-alert-ink",
-  deep: "bg-green-700 text-on-deep",
-  closed: "bg-surface-sunken text-ink-muted inset-ring inset-ring-line",
+  neutral: "bg-secondary text-foreground",
+  success: "bg-success-bg text-success-fg",
+  warning: "bg-warning-bg text-warning-fg",
+  alert: "bg-danger-bg text-danger",
+  deep: "bg-info-bg text-info-fg",
+  closed: "bg-secondary text-fg-secondary",
 };
 
-type TagProps = { tone?: TagTone; dot?: boolean; title?: string; children: ReactNode };
+// The dot that carries the colour on a quiet chip
+const DOTS: Record<TagTone, string> = {
+  neutral: "bg-fg-disabled",
+  success: "bg-success-mark",
+  warning: "bg-warning-mark",
+  alert: "bg-danger",
+  deep: "bg-info-fg",
+  closed: "bg-fg-disabled",
+};
 
-export function Tag({ tone = "neutral", dot, title, children }: TagProps) {
+type TagProps = { tone?: TagTone; dot?: boolean; quiet?: boolean; title?: string; children: ReactNode };
+
+export function Tag({ tone = "neutral", dot, quiet, title, children }: TagProps) {
   return (
-    <Badge title={title} className={cn("h-auto gap-1.5 rounded-full border-0 px-2.5 py-0.75 text-caption leading-4.5 font-bold", TONES[tone])}>
-      {dot ? <span className="size-1.75 rounded-full bg-current" aria-hidden /> : null}
+    <Badge title={title} className={cn("h-6 gap-1.5 rounded-full border-0 px-2.5 py-0 text-label font-medium", quiet ? "bg-secondary text-foreground" : TONES[tone])}>
+      {dot || quiet ? <span className={cn("size-1.5 rounded-full", quiet ? DOTS[tone] : "bg-current")} aria-hidden /> : null}
       {children}
     </Badge>
   );

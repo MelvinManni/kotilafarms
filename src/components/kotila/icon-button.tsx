@@ -28,8 +28,8 @@ export function IconButton({ icon, label, tooltip, variant = "default", size = "
         disabled={disabled}
         onClick={onClick}
         className={cn(
-          "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line-strong bg-surface p-0 text-ink-2 outline-none transition-[background-color,box-shadow] hover:bg-surface-sunken focus-visible:border-green-600 focus-visible:shadow-focus disabled:cursor-not-allowed disabled:text-ink-faint",
-          variant === "ghost" && "border-transparent bg-transparent",
+          "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background p-0 text-foreground outline-none transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out-strong hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/15 active:scale-96 disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-disabled disabled:text-fg-disabled",
+          variant === "ghost" && "border-transparent bg-transparent hover-fine:bg-secondary/70",
           size === "lg" && "size-14",
         )}
       >

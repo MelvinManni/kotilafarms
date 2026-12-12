@@ -18,11 +18,11 @@ type SyncStatusProps = {
 };
 
 const TONES: Record<SyncState, { box: string; dot: string }> = {
-  synced: { box: "bg-green-50 text-green-800", dot: "bg-green-600" },
-  syncing: { box: "border-line bg-surface-sunken text-ink-2", dot: "" },
-  offline: { box: "border-warning-line bg-warning-bg text-warning-title", dot: "bg-warning-dot" },
-  conflict: { box: "border-alert-line bg-alert-bg text-alert-ink", dot: "bg-alert" },
-  rejected: { box: "border-alert-line bg-alert-bg text-alert-ink", dot: "bg-alert" },
+  synced: { box: "bg-success-bg text-success-fg", dot: "bg-success-mark" },
+  syncing: { box: "bg-secondary text-foreground", dot: "" },
+  offline: { box: "bg-warning-bg text-warning-fg", dot: "bg-warning-mark" },
+  conflict: { box: "bg-danger-bg text-danger", dot: "bg-danger" },
+  rejected: { box: "bg-danger-bg text-danger", dot: "bg-danger" },
 };
 
 export function SyncStatus({ state, pending = 0, lastSynced, variant = "pill", tooltip, tooltipOpen, tooltipPlacement, onClick }: SyncStatusProps) {
@@ -39,9 +39,9 @@ export function SyncStatus({ state, pending = 0, lastSynced, variant = "pill", t
         aria-label={`${text}. ${tip}`}
         onClick={onClick}
         className={cn(
-          "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-transparent pr-3.5 pl-3 text-sm leading-none font-bold whitespace-nowrap outline-none focus-visible:shadow-focus",
+          "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-transparent pr-3.5 pl-3 text-label font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/15",
           TONES[state].box,
-          block && "min-h-12 w-full rounded-md px-3 font-medium",
+          block && "min-h-11 w-full px-3",
         )}
       >
         {marker}
