@@ -170,6 +170,14 @@ Append a new entry at the **top** of the list below after every change (feature,
 
 ## Change log
 
+### 2026-12-12 — Implementation plan: web foundation on the monochrome system
+- **Agent:** Claude Code (Fable 5.1) · **Task:** plan (revamp project 1 of 5)
+- **Summary:** Twelve bite-sized tasks that take the approved spec to code: audit script and DESIGN.md, tokens and fonts, buttons and chips, fields, panels and notices, tabs and tables, overlays, the motion set (step flow, view swap, route progress, skeleton), shells, Showcase pages, charts, then a sweep with screenshots and docs. Each task ends with lint, typecheck, tests and a zero-error audit of the files it touched. No app code changed yet.
+- **Files:** `docs/superpowers/plans/2026-12-12-web-foundation-monochrome.md`
+- **Packages:** none yet (`motion@15.0.2` is added in task 1 of the plan)
+- **Migrations:** none
+- **Follow-ups:** Run the plan task by task; the final task writes the before/after audit report.
+
 ### 2026-12-12 — Design spec: web foundation on the monochrome system
 - **Agent:** Claude Code (Fable 5.1) · **Task:** design (revamp project 1 of 5)
 - **Summary:** Melvin asked for a full revamp: a calmer, easier design on the web, Quick Access for the daily jobs, Feed and Health as their own sections, an expense type picker, trimmed required fields, chart-led reports, and a separate native phone app. Decisions taken and recorded in the spec: monochrome with green as the accent, the web stays responsive, "Others" keeps all eight categories, vet visits become their own record, soft transitions everywhere. This entry adds only the first spec (tokens, fonts, shared components, shells, motion). No app code changed.
