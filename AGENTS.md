@@ -170,6 +170,14 @@ Append a new entry at the **top** of the list below after every change (feature,
 
 ## Change log
 
+### 2026-12-12 — Design spec: web foundation on the monochrome system
+- **Agent:** Claude Code (Fable 5.1) · **Task:** design (revamp project 1 of 5)
+- **Summary:** Melvin asked for a full revamp: a calmer, easier design on the web, Quick Access for the daily jobs, Feed and Health as their own sections, an expense type picker, trimmed required fields, chart-led reports, and a separate native phone app. Decisions taken and recorded in the spec: monochrome with green as the accent, the web stays responsive, "Others" keeps all eight categories, vet visits become their own record, soft transitions everywhere. This entry adds only the first spec (tokens, fonts, shared components, shells, motion). No app code changed.
+- **Files:** `docs/superpowers/specs/2026-12-12-web-foundation-monochrome-design.md`
+- **Packages:** none
+- **Migrations:** none
+- **Follow-ups:** Specs for projects 2 to 5 (navigation, recording flows, reports, native app) come one at a time after each build.
+
 ### 2026-11-30 — Optional dose, editable sales, bills shared by several Sets
 - **Agent:** Claude Code (Fable 5.1) · **Task:** follow-up (P2.4, P1.6, P1.5)
 - **Summary:** Melvin asked for three things. (1) On Health, a treatment's amount / dose is optional; the expense line names the item alone when there is none. (2) Sales can be changed: the sale sheet has **Change**, opening a form for Set, date, buyer, birds × price = total, paid at the sale, deposit and method. The server checks the Set again (it must exist, the sale can't be before it started, and its birds can't pass what the Set has alive, counting the sale's own), checks the buyer, keeps amounts agreeing and never overpaid, and needs a reason after the day for any change to birds, money, Set, buyer or date. Balances, Set figures, buyer figures, Today and the cash position all read the sales table, so they follow. (3) An expense can be shared by two or more Sets: the picker on Add expense takes several Sets, shows each Set's share as you type, and the server writes one row per Set with the amount split evenly in whole naira (the lowest-numbered Sets carry any naira left over). Rows of one bill share a `splitGroupId` and each has a fixed derived `clientId`, so a resend (online or from the outbox) returns the same rows. The list says "Shared with Set 5 · ₦30,000 in all"; P&L, cash and reports keep reading plain rows. Moving one share to another Set takes it out of the group.
