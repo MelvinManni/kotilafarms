@@ -1,23 +1,30 @@
 // Root layout: html shell, Kotila fonts and global styles
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Signika } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { Providers } from "@/app/providers";
 import "./globals.css";
 
-// Display font: headings and the wordmark
-const signika = Signika({
-  variable: "--font-signika",
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
-});
-
-// Body font: text and figures
+// Scan face: titles, labels, numbers, controls
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "700"],
+});
+
+// Reading face: helper text, notices, meta lines
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
+// Display face: page titles only
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -27,12 +34,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2f6410",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${signika.variable} ${jakarta.variable} h-full antialiased`}>
+    <html lang="en" className={`${jakarta.variable} ${plexMono.variable} ${instrument.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {/* Registers the offline service worker (off in development, where it would cache stale code) */}
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"} cacheOnNavigation reloadOnOnline={false}>
