@@ -3,12 +3,12 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { initials } from "@/utils/format/initials";
 import { cn } from "@/utils/cn";
 
-const SIZES = { sm: "size-7 text-xs", md: "size-10 text-[15px]", lg: "size-13 text-xl" };
+const SIZES = { sm: "size-7 text-caption", md: "size-10 text-label", lg: "size-13 text-title-6" };
 
 export function InitialsAvatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
   return (
     <Avatar aria-hidden className={cn("shrink-0 after:hidden", SIZES[size])}>
-      <AvatarFallback className="bg-green-100 font-display font-semibold text-green-700">{initials(name)}</AvatarFallback>
+      <AvatarFallback className="bg-secondary font-sans font-medium text-foreground">{initials(name)}</AvatarFallback>
     </Avatar>
   );
 }

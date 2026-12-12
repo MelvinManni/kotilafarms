@@ -12,8 +12,8 @@ export function Person({ name, role, meta, size = "md", hideText }: PersonProps)
       <InitialsAvatar name={name} size={size} />
       {hideText ? null : (
         <span className="flex min-w-0 flex-col">
-          <TruncatedText className="text-[15px] leading-5 font-bold text-ink">{name}</TruncatedText>
-          {line ? <TruncatedText className="text-caption font-medium text-ink-muted">{line}</TruncatedText> : null}
+          <TruncatedText className="text-label font-medium text-foreground">{name}</TruncatedText>
+          {line ? <TruncatedText className="font-reading text-caption text-fg-secondary">{line}</TruncatedText> : null}
         </span>
       )}
     </div>

@@ -21,12 +21,12 @@ export function EmptyState({ title, icon = "note", action, children }: EmptyStat
     action
   );
   return (
-    <div className="flex max-w-140 flex-col items-start gap-3 rounded-xl border-[1.5px] border-dashed border-line-strong bg-surface p-8">
-      <span className="flex size-12 items-center justify-center rounded-md bg-green-50 text-green-700">
+    <div className="flex max-w-140 flex-col items-start gap-3 rounded-2xl border border-dashed border-border bg-card p-8">
+      <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-foreground">
         <Icon name={icon} size={24} />
       </span>
-      <h3 className="m-0 font-display text-title font-semibold text-ink">{title}</h3>
-      {children ? <p className="m-0 max-w-115 text-body text-ink-2">{children}</p> : null}
+      <h3 className="m-0 font-display text-page-title font-normal text-balance text-foreground">{title}</h3>
+      {children ? <p className="m-0 max-w-115 font-reading text-body-dense text-pretty text-fg-secondary">{children}</p> : null}
       {actionNode}
     </div>
   );

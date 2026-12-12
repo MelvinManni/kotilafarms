@@ -17,29 +17,29 @@ type FigureProps = {
 
 // A step smaller on phones, so big naira figures fit two to a row
 const VALUE_SIZE = {
-  sm: "text-[17px] leading-6 font-bold",
-  md: "text-[21px] leading-7 font-extrabold tracking-[-0.01em] sm:text-figure",
-  lg: "text-[28px] leading-9 font-extrabold tracking-[-0.02em] sm:text-[34px] sm:leading-10",
-  xl: "text-[30px] leading-9 font-extrabold tracking-[-0.02em] sm:text-figure-xl",
+  sm: "text-body font-bold",
+  md: "text-title-6 font-bold sm:text-title-5",
+  lg: "text-title-5 font-bold sm:text-title-4",
+  xl: "text-title-4 font-bold sm:text-title-3",
 };
 
-const VALUE_TONE = { alert: "text-alert", owed: "text-owed", ondeep: "text-on-deep", standard: "text-yellow-500" };
+const VALUE_TONE = { alert: "text-danger", owed: "text-warning-fg", ondeep: "text-background", standard: "text-warning-mark" };
 
 export function Figure({ label, value, sub, delta, size = "md", tone, info }: FigureProps) {
   // Labels on the deep panel (including the yellow standard figure) use the light muted text
-  const muted = tone === "ondeep" || tone === "standard" ? "text-on-deep-muted" : "text-ink-muted";
+  const muted = tone === "ondeep" || tone === "standard" ? "text-background/70" : "text-fg-secondary";
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       {label ? (
-        <span className={cn("flex items-center gap-1 text-caption font-medium", muted)}>
+        <span className={cn("flex items-center gap-1 text-label font-medium", muted)}>
           {label}
           {info ? <Hint message={info} label={typeof label === "string" ? `About ${label.toLowerCase()}` : undefined} className={muted} /> : null}
         </span>
       ) : null}
       {/* Still too wide: cut with "…", the full figure in a tooltip */}
-      <TruncatedText as="strong" className={cn("text-ink tabular-nums", VALUE_SIZE[size], tone && VALUE_TONE[tone])}>{value}</TruncatedText>
+      <TruncatedText as="strong" className={cn("text-foreground tabular-nums", VALUE_SIZE[size], tone && VALUE_TONE[tone])}>{value}</TruncatedText>
       {sub || delta ? (
-        <span className={cn("flex flex-wrap items-center gap-1.5 text-caption font-medium", muted)}>
+        <span className={cn("flex flex-wrap items-center gap-1.5 font-reading text-caption", muted)}>
           {delta}
           {sub}
         </span>

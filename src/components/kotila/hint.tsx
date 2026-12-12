@@ -16,7 +16,7 @@ type HintProps = {
   className?: string;
 };
 
-const bubble = "max-w-[260px] rounded-sm border-0 bg-ink px-3 py-2 text-caption leading-[1.45] font-medium text-white shadow-raise ring-0";
+const bubble = "max-w-xs rounded-sm border-0 bg-overlay-ink px-2 py-1 font-reading text-caption font-medium text-white shadow-none ring-0";
 
 export function Hint({ message, children, label = "What this means", side = "above", className }: HintProps) {
   if (children) return <Tooltip label={message} placement={side}>{children}</Tooltip>;
@@ -27,7 +27,7 @@ export function Hint({ message, children, label = "What this means", side = "abo
         openOnHover
         delay={150}
         aria-label={label}
-        className={cn("inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 align-middle text-ink-muted outline-none hover:text-ink focus-visible:shadow-focus before:absolute before:-inset-2.5 relative", className)}
+        className={cn("relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 align-middle text-fg-secondary outline-none before:absolute before:-inset-2.5 hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/15", className)}
       >
         <Icon name="info" size={16} />
       </PopoverTrigger>

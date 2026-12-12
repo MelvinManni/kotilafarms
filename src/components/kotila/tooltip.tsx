@@ -17,7 +17,7 @@ export function Tooltip({ label, placement = "above", open, children }: TooltipP
       <TooltipContent
         side={placement === "below" ? "bottom" : "top"}
         sideOffset={8}
-        className="max-w-[260px] rounded-sm bg-ink px-3 py-2 text-caption font-medium text-white"
+        className="max-w-xs rounded-sm bg-overlay-ink px-2 py-1 font-reading text-caption font-medium text-white duration-150"
       >
         {label}
       </TooltipContent>

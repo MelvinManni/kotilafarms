@@ -10,11 +10,11 @@ import { cn } from "@/utils/cn";
 type NoticeTone = "neutral" | "warning" | "alert" | "success" | "owed";
 
 const TONES: Record<NoticeTone, { box: string; icon: string; title: string; text: string; glyph: IconName }> = {
-  neutral: { box: "border-line bg-surface", icon: "bg-surface-sunken text-ink-2", title: "text-ink", text: "text-ink-2", glyph: "info" },
-  warning: { box: "border-warning-line bg-warning-bg", icon: "bg-warning-icon text-warning-ink", title: "text-warning-title", text: "text-warning-ink", glyph: "alert" },
-  alert: { box: "border-alert-line bg-alert-surface", icon: "bg-alert-bg text-alert", title: "text-ink", text: "text-ink-2", glyph: "alert" },
-  success: { box: "border-success-line bg-green-50", icon: "bg-green-100 text-green-800", title: "text-ink", text: "text-ink-2", glyph: "check" },
-  owed: { box: "border-yellow-300 bg-yellow-100", icon: "bg-yellow-500 text-yellow-ink", title: "text-yellow-ink", text: "text-yellow-ink", glyph: "naira" },
+  neutral: { box: "border-border bg-card", icon: "bg-secondary text-foreground", title: "text-foreground", text: "text-fg-secondary", glyph: "info" },
+  warning: { box: "border-warning-border bg-warning-bg", icon: "bg-warning-border text-warning-fg", title: "text-warning-fg", text: "text-warning-fg", glyph: "alert" },
+  alert: { box: "border-danger-border bg-danger-bg", icon: "bg-danger-border text-danger", title: "text-danger", text: "text-danger", glyph: "alert" },
+  success: { box: "border-success-border bg-success-bg", icon: "bg-success-border text-success-fg", title: "text-success-fg", text: "text-success-fg", glyph: "check" },
+  owed: { box: "border-warning-border bg-warning-bg", icon: "bg-warning-border text-warning-fg", title: "text-warning-fg", text: "text-warning-fg", glyph: "naira" },
 };
 
 type NoticeProps = {
@@ -38,14 +38,14 @@ export function Notice({ tone = "neutral", icon, title, compact, action, childre
   return (
     <Alert
       role={tone === "alert" ? "alert" : "status"}
-      className={cn("flex flex-wrap items-start gap-3.5 rounded-lg border px-4.5 py-4 sm:flex-nowrap", compact && "rounded-md px-3.5 py-3", t.box)}
+      className={cn("flex flex-wrap items-start gap-3.5 rounded-lg border px-4 py-3.5 sm:flex-nowrap", compact && "rounded-lg px-3 py-2.5", t.box)}
     >
       <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", compact && "size-7", t.icon)}>
         <Icon name={icon ?? t.glyph} size={compact ? 16 : 20} strokeWidth={2.2} />
       </span>
       <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1">
-        {title ? <strong className={cn("text-base leading-5.5 font-bold", t.title)}>{title}</strong> : null}
-        {children ? <div className={cn("text-body text-pretty", t.text, compact && "pt-0.5")}>{children}</div> : null}
+        {title ? <strong className={cn("text-label font-bold", t.title)}>{title}</strong> : null}
+        {children ? <div className={cn("font-reading text-body-dense text-pretty", t.text, compact && "pt-0.5")}>{children}</div> : null}
       </div>
       {/* On phones the action drops under the text so the words keep their width */}
       {actionNode ? <div className="shrink-0 self-center max-sm:basis-full max-sm:pl-13.5 max-sm:*:w-full">{actionNode}</div> : null}

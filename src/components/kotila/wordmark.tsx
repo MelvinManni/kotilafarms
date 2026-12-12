@@ -1,8 +1,8 @@
-// "Kotila Farms" set in Signika: Kotila 600, Farms 300 in green-700
+// "Kotila Farms": Kotila in ink, Farms in the brand green
 export function Wordmark() {
   return (
-    <span className="font-display text-[21px] leading-none font-semibold tracking-[-0.02em] text-ink">
-      Kotila <span className="font-light text-green-700">Farms</span>
+    <span className="font-sans text-title-6 leading-none font-bold text-foreground">
+      Kotila <span className="font-normal text-brand">Farms</span>
     </span>
   );
 }
