@@ -15,7 +15,7 @@
 - Every colour, radius, shadow, size and duration comes from a token in `src/app/globals.css`. No raw hex or `rgb()`/`oklch()` in components, no `bg-green-600`-style palette classes, no bracket values except `calc()`, viewport units (`dvh`, `svh`, `vw`) and grid templates, no `style` prop except to pass a runtime value as a CSS variable (`style={{ "--x": … }}`).
 - Weights 400, 500 and 700 only. Never `font-semibold`.
 - Hover fills always use `hover-fine:`, never plain `hover:`.
-- Motion: never `transition-all`, never `ease-in`, never bounce, never an enter from scale 0. Dialogs 200ms in / 150ms out. Step switch 250ms slide of 16px + fade, height 300ms. View swap 240ms. Every loop is `motion-safe:` or has a reduced-motion override.
+- Motion: components do not carry their own `transition-*` property lists; the global 200ms transition in `globals.css` covers colour, border, opacity, shadow and transform, and a one-off property gets a named utility (`transition-height`, `transition-width`). Never `transition-all`, never `ease-in`, never bounce, never an enter from scale 0. Dialogs 200ms in / 150ms out. Step switch 250ms slide of 16px + fade, height 300ms. View swap 240ms. Every loop is `motion-safe:` or has a reduced-motion override.
 - Disabled is a grey surface swap (`disabled:bg-surface-disabled disabled:text-fg-disabled`), never `disabled:opacity-*`.
 - Touch targets stay at least 44px (`min-h-11`), 56px (`min-h-14`) on entry screens, 64px (`min-h-16`) for the phone's main action. (Repo rule; stricter than the guide.)
 - Keep every component's public props and variant names. Map old variants onto the new look. No behaviour change anywhere.
@@ -2042,7 +2042,7 @@ export function SideRail({ items, active, badges = {}, user, sync, settingsHref 
   const { collapsed, toggle } = useRailCollapsed();
   const visible = items.filter((it) => !it.roles || !user || it.roles.includes(user.role));
   return (
-    <nav aria-label="Main" className={cn("flex h-full flex-col bg-sidebar px-3 py-7.5 shadow-md transition-[width] duration-200 ease-out-strong", collapsed ? "w-20" : "w-65")}>
+    <nav aria-label="Main" className={cn("flex h-full flex-col bg-sidebar px-3 py-7.5 shadow-md transition-width duration-200 ease-out-strong", collapsed ? "w-20" : "w-65")}>
       <div className={cn("flex items-center gap-2.5 px-2", collapsed && "justify-center px-0")}>
         <KotilaIcon className="w-9 shrink-0" title="Kotila Farms" />
         {collapsed ? null : <Wordmark />}
@@ -2130,7 +2130,15 @@ export function PageHeader({ title, eyebrow, actions }: PageHeaderProps) {
 
 `more-sheet.tsx` row class → `"flex min-h-14 items-center gap-4 rounded-xl px-3 text-body font-medium text-foreground no-underline outline-none hover-fine:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/15"`; chevron class → `"ml-auto text-fg-disabled"`.
 
-Delete `src/components/layout/phone-band.tsx` (`git rm`). Remove the `@utility glass { … }` block from `src/app/globals.css`. Run `grep -rn "PhoneBand\|\"glass\"\| glass " src` and expect nothing (`bg-glass` as a colour alias may remain in screens; that is fine).
+Delete `src/components/layout/phone-band.tsx` (`git rm`). In `src/app/globals.css` remove the `@utility glass { … }` block and add, next to `transition-height`:
+
+```css
+/* The rail's width follows its collapsed state */
+@utility transition-width {
+  transition-property: width;
+}
+```
+and add `.transition-width` to the reduced-motion override list at the end of the file. Run `grep -rn "PhoneBand\|\"glass\"\| glass " src` and expect nothing (`bg-glass` as a colour alias may remain in screens; that is fine).
 
 - [ ] **Step 7: Verify**
 
