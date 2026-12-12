@@ -1,7 +1,8 @@
 "use client";
-// Underline tabs for switching views inside a page, with optional counts
-import { Tabs as TabsRoot, TabsList, TabsTrigger } from "@/components/ui/tabs";
+// Pill tabs for switching views inside a page, with optional counts; the row scrolls sideways on phones
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { toOption } from "@/types/option";
+import { cn } from "@/utils/cn";
 
 type TabItem = string | { value: string; label: string; count?: number };
 
@@ -9,25 +10,29 @@ type TabsProps = { items: TabItem[]; active?: string; onChange?: (value: string)
 
 export function Tabs({ items, active, onChange }: TabsProps) {
   return (
-    <TabsRoot value={active} onValueChange={(v) => onChange?.(String(v))} className="min-w-0">
-      <TabsList variant="line" className="h-auto w-full justify-start gap-1 overflow-x-auto overflow-y-hidden rounded-none border-b border-line p-0 [scrollbar-width:none]">
+    <TabsPrimitive.Root value={active} onValueChange={(v) => onChange?.(String(v))} className="min-w-0">
+      <TabsPrimitive.List className="flex w-full gap-1 overflow-x-auto scrollbar-none py-0.5">
         {items.map((item) => {
           const opt = toOption(typeof item === "string" ? item : { value: item.value, label: item.label });
           const itemCount = typeof item === "string" ? undefined : item.count;
           return (
-            <TabsTrigger
+            <TabsPrimitive.Tab
               key={opt.value}
               value={opt.value}
-              className="-mb-px h-12 flex-none gap-2 rounded-none border-0 border-b-[3px] border-transparent px-4 text-[15px] leading-none font-semibold text-ink-muted after:hidden hover:text-ink focus-visible:shadow-focus focus-visible:ring-0 focus-visible:outline-none data-active:border-green-600 data-active:text-ink data-active:focus-visible:shadow-focus"
+              className={cn(
+                "inline-flex h-10 flex-none items-center gap-2 rounded-full px-4 text-label font-medium whitespace-nowrap text-fg-secondary outline-none",
+                "hover-fine:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/15",
+                "data-active:bg-foreground data-active:text-background data-active:hover-fine:bg-foreground",
+              )}
             >
               {opt.label}
               {itemCount !== undefined ? (
-                <span className="rounded-full bg-surface-sunken px-2 py-px text-xs text-ink-2">{itemCount}</span>
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-surface-selected px-1.5 text-small font-medium tabular-nums in-data-active:bg-background/20 in-data-active:text-background">{itemCount}</span>
               ) : null}
-            </TabsTrigger>
+            </TabsPrimitive.Tab>
           );
         })}
-      </TabsList>
-    </TabsRoot>
+      </TabsPrimitive.List>
+    </TabsPrimitive.Root>
   );
 }

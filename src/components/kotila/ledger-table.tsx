@@ -41,12 +41,12 @@ export function LedgerTable<R extends LedgerRow>({ columns, rows, footer, dense,
       {toolbar ? <TableToolbar query={query} label={label} /> : null}
       <div className={cn("relative", phone && "hidden lg:block")}>
         <Table
-          className="w-full border-collapse text-body text-ink tabular-nums"
-          containerProps={{ ref: scroll.ref, onScroll: scroll.onScroll, tabIndex: 0, role: "region", "aria-label": label, className: "outline-none focus-visible:shadow-focus" }}
+          className="w-full border-collapse text-label text-foreground tabular-nums"
+          containerProps={{ ref: scroll.ref, onScroll: scroll.onScroll, tabIndex: 0, role: "region", "aria-label": label, className: "outline-none focus-visible:ring-3 focus-visible:ring-ring/15" }}
         >
           {caption ? <TableCaption className="sr-only">{caption}</TableCaption> : null}
           <TableHeader>
-            <TableRow className="border-b border-line hover:bg-transparent">
+            <TableRow className="border-b border-border-soft hover:bg-transparent">
               {columns.map((c, i) => (
                 <TableHead key={c.key} scope="col" style={c.width ? { width: c.width } : undefined} className={cn(HEAD_CELL, EDGE, ALIGN[c.align ?? "left"], i === 0 && cn(PINNED, "z-2"))}>
                   {c.label}
@@ -64,10 +64,10 @@ export function LedgerTable<R extends LedgerRow>({ columns, rows, footer, dense,
           </TableBody>
           {/* Totals are for every row, so they hide while the rows are narrowed */}
           {footer && !query.active ? (
-            <TableFooter className="border-t-[1.5px] border-ink bg-transparent font-extrabold">
+            <TableFooter className="border-t border-foreground bg-transparent font-bold">
               <TableRow className="hover:bg-transparent">
                 {columns.map((c, i) => (
-                  <TableCell key={c.key} className={cn("bg-surface px-4 py-3.5", EDGE, ALIGN[c.align ?? "left"], i === 0 && cn(PINNED, "z-1"))}>
+                  <TableCell key={c.key} className={cn("bg-card px-4 py-3", EDGE, ALIGN[c.align ?? "left"], i === 0 && cn(PINNED, "z-1"))}>
                     <LedgerCell cell={footer[c.key]} />
                   </TableCell>
                 ))}
@@ -75,7 +75,7 @@ export function LedgerTable<R extends LedgerRow>({ columns, rows, footer, dense,
             </TableFooter>
           ) : null}
         </Table>
-        {scroll.fromRight ? <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-ink/6 to-transparent" /> : null}
+        {scroll.fromRight ? <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-foreground/6 to-transparent" /> : null}
       </div>
       {phone ? <div className="lg:hidden">{noMatches ? <NoMatches search={query.search} onClear={query.clear} /> : phone(query.rows)}</div> : null}
     </div>

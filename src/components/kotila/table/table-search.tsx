@@ -8,7 +8,7 @@ type TableSearchProps = { value: string; onChange: (value: string) => void; labe
 export function TableSearch({ value, onChange, label }: TableSearchProps) {
   return (
     <div className="relative flex min-w-0 grow items-center sm:max-w-80">
-      <Icon name="search" size={18} className="pointer-events-none absolute left-3.5 text-ink-muted" />
+      <Icon name="search" size={18} className="pointer-events-none absolute left-3 text-fg-secondary" />
       <input
         type="search"
         value={value}
@@ -16,7 +16,7 @@ export function TableSearch({ value, onChange, label }: TableSearchProps) {
         onKeyDown={(e) => e.key === "Escape" && onChange("")}
         placeholder="Search"
         aria-label={label}
-        className="h-11 w-full min-w-0 appearance-none rounded-full border-[1.5px] border-line-strong bg-surface-sunken pr-11 pl-10 font-sans text-[15px] font-medium text-ink outline-none placeholder:text-ink-faint focus-visible:border-green-600 focus-visible:bg-surface focus-visible:shadow-focus [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full min-w-0 appearance-none rounded-full border border-border bg-background pr-11 pl-9 font-sans text-label font-medium text-foreground outline-none placeholder:text-fg-disabled focus-visible:ring-3 focus-visible:ring-ring/15 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <Tooltip label="Clear search">
@@ -24,7 +24,7 @@ export function TableSearch({ value, onChange, label }: TableSearchProps) {
             type="button"
             aria-label="Clear search"
             onClick={() => onChange("")}
-            className="absolute right-0 flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-ink-muted outline-none hover:text-ink focus-visible:shadow-focus"
+            className="absolute right-0 flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-fg-secondary outline-none hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/15"
           >
             <Icon name="x" size={16} />
           </button>

@@ -39,18 +39,17 @@ export function LedgerBodyRow<R extends LedgerRow>({ row, columns, dense, faded,
       }
     : {};
   return (
-    <TableRow {...handlers} className={cn("group/row border-b border-line-soft last:border-b-0 hover:bg-transparent", onOpen && "cursor-pointer outline-none")}>
+    <TableRow {...handlers} className={cn("border-b border-border-soft last:border-b-0 hover-fine:bg-surface-hover data-[selected=true]:bg-surface-selected", onOpen && "cursor-pointer outline-none")}>
       {columns.map((c, i) => (
         <TableCell
           key={c.key}
           className={cn(
-            "bg-surface px-4 align-middle",
+            "px-4 align-middle",
             // Figures never wrap
             c.align && c.align !== "left" && "whitespace-nowrap",
-            dense ? "py-2.5" : "py-3.5",
+            dense ? "py-2.5" : "py-3",
             EDGE,
             ALIGN[c.align ?? "left"],
-            onOpen && "group-hover/row:bg-row-hover group-focus-visible/row:bg-row-hover",
             i === 0 && cn(PINNED, "z-1"),
           )}
         >

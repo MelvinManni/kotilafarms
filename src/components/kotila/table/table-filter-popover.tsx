@@ -19,32 +19,35 @@ export function TableFilterPopover({ filters, pickedCount, onToggle, onClear }: 
     <Popover>
       <PopoverTrigger
         aria-label={pickedCount ? `Filter, ${pickedCount} picked` : "Filter"}
-        className={cn(kotilaButtonVariants({ variant: "secondary" }), "shrink-0 px-4", pickedCount > 0 && "border-green-600 text-green-700")}
+        className={cn(kotilaButtonVariants({ variant: "secondary" }), "shrink-0 px-4", pickedCount > 0 && "border-border-strong bg-surface-selected text-foreground")}
       >
         <Icon name="filter" size={18} strokeWidth={2.4} />
         <span>Filter</span>
-        {pickedCount ? <span className="rounded-full bg-green-600 px-2 py-0.5 text-xs leading-4 font-bold text-on-deep">{pickedCount}</span> : null}
+        {pickedCount ? (
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-surface-selected px-1.5 text-small font-medium text-foreground tabular-nums">{pickedCount}</span>
+        ) : null}
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="max-h-[min(70vh,480px)] w-72 gap-4 overflow-y-auto rounded-xl bg-surface p-4 text-ink shadow-modal ring-1 ring-line">
+      <PopoverContent align="end" sideOffset={8} className="max-h-[min(70vh,480px)] w-72 gap-1 overflow-y-auto rounded-xl bg-popover p-1 text-foreground shadow-float ring-0">
         {filters.map((f) => (
           <fieldset key={f.key} className="m-0 flex flex-col border-0 p-0">
-            <legend className="mb-1 p-0 text-caption font-bold text-ink-muted">{f.label}</legend>
+            <legend className="mb-1 px-2 text-caption font-bold text-fg-secondary">{f.label}</legend>
             {f.choices.map((c) => (
-              <Checkbox
-                key={c.value}
-                checked={f.picked.includes(c.value)}
-                onChange={() => onToggle(f.key, c.value)}
-                label={
-                  <>
-                    {c.value} <span className="text-ink-muted tabular-nums">({c.count})</span>
-                  </>
-                }
-              />
+              <div key={c.value} className="flex min-h-9 items-center rounded-lg px-2 text-label hover-fine:bg-surface-hover">
+                <Checkbox
+                  checked={f.picked.includes(c.value)}
+                  onChange={() => onToggle(f.key, c.value)}
+                  label={
+                    <>
+                      {c.value} <span className="text-fg-secondary tabular-nums">({c.count})</span>
+                    </>
+                  }
+                />
+              </div>
             ))}
           </fieldset>
         ))}
         {pickedCount ? (
-          <Button variant="quiet" onClick={onClear} className="self-start px-0 hover:bg-transparent">
+          <Button variant="quiet" onClick={onClear} className="self-start px-0 hover-fine:bg-transparent">
             Clear filters
           </Button>
         ) : null}
