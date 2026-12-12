@@ -15,13 +15,14 @@
 - Every colour, radius, shadow, size and duration comes from a token in `src/app/globals.css`. No raw hex or `rgb()`/`oklch()` in components, no `bg-green-600`-style palette classes, no bracket values except `calc()`, viewport units (`dvh`, `svh`, `vw`) and grid templates, no `style` prop except to pass a runtime value as a CSS variable (`style={{ "--x": … }}`).
 - Weights 400, 500 and 700 only. Never `font-semibold`.
 - Hover fills always use `hover-fine:`, never plain `hover:`.
-- Motion: components do not carry their own `transition-*` property lists; the global 200ms transition in `globals.css` covers colour, border, opacity, shadow and transform, and a one-off property gets a named utility (`transition-height`, `transition-width`). Never `transition-all`, never `ease-in`, never bounce, never an enter from scale 0. Dialogs 200ms in / 150ms out. Step switch 250ms slide of 16px + fade, height 300ms. View swap 240ms. Every loop is `motion-safe:` or has a reduced-motion override.
+- Motion: components do not carry their own `transition-*` property lists; the global 200ms transition in `globals.css` covers colour, border, opacity, shadow and transform, and a one-off property gets a named utility (`transition-height`, `transition-width`). Never `transition-all`, never `ease-in`, never bounce, never an enter from scale 0. Dialogs 200ms in / 150ms out. Step switch 250ms slide of 16px + fade, height 300ms. View swap 240ms. Every loop is `motion-safe:` or has a reduced-motion override, except a lone spinner inside a button, which keeps spinning (guide §10: frozen, it looks broken).
 - Disabled is a grey surface swap (`disabled:bg-surface-disabled disabled:text-fg-disabled`), never `disabled:opacity-*`.
 - Touch targets stay at least 44px (`min-h-11`), 56px (`min-h-14`) on entry screens, 64px (`min-h-16`) for the phone's main action. (Repo rule; stricter than the guide.)
 - Keep every component's public props and variant names. Map old variants onto the new look. No behaviour change anywhere.
 - Plain English in comments, UI text and commit messages. One short comment at the top of each file. No `//TODO` without a build-plan id.
 - Files under 250 lines; split when a file does two things.
 - Verify after every task: `pnpm lint && pnpm typecheck && pnpm test` and `node scripts/audit-design.mjs <files you touched>` must show `Errors: 0` for files in `src/components/kotila`, `src/components/ui` and `src/components/layout`.
+- The change log in `AGENTS.md` carries one entry for this project, added as "in progress" during Task 3 and finished in Task 12; tasks do not add their own entries.
 - Commit each finished task on `main` with the attribution line `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`. Never push.
 - Tests that need the database (`*.db.test.ts`) need `docker compose up -d db` and `TEST_DATABASE_URL`; the local `.env` points at production, so never run anything against `DATABASE_URL`.
 
