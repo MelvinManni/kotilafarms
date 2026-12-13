@@ -27,7 +27,7 @@ export function Hint({ message, children, label = "What this means", side = "abo
         openOnHover
         delay={150}
         aria-label={label}
-        className={cn("relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 align-middle text-fg-secondary outline-none before:absolute before:-inset-2.5 hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/15", className)}
+        className={cn("relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 align-middle text-fg-secondary outline-none before:absolute before:-inset-2.5 hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50", className)}
       >
         <Icon name="info" size={16} />
       </PopoverTrigger>

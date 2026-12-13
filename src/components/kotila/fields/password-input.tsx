@@ -40,7 +40,7 @@ export function PasswordInput({ label, value, onChange, onBlur, autoComplete, er
           onClick={() => setShown((s) => !s)}
           aria-label={shown ? "Hide password" : "Show password"}
           title={shown ? "Hide password" : "Show password"}
-          className="absolute inset-y-0 right-1 my-auto flex size-11 cursor-pointer items-center justify-center rounded-full text-fg-secondary outline-none hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/15"
+          className="absolute inset-y-0 right-1 my-auto flex size-11 cursor-pointer items-center justify-center rounded-full text-fg-secondary outline-none hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Icon name={shown ? "x" : "eye"} />
         </button>

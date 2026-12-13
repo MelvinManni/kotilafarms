@@ -24,7 +24,7 @@ export function TopBar({ title, back, sync, user, onAccount }: TopBarProps) {
     <header className="flex h-14 items-center gap-2.5 border-b border-border bg-background pr-2 pl-3.5">
       {back ? (
         <Tooltip label={back.label} placement="below">
-          <Link href={back.href} aria-label={back.label} className="inline-flex size-11 items-center justify-center rounded-full text-foreground outline-none hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/15">
+          <Link href={back.href} aria-label={back.label} className="inline-flex size-11 items-center justify-center rounded-full text-foreground outline-none hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
             <Icon name="chevron-left" />
           </Link>
         </Tooltip>
@@ -39,7 +39,7 @@ export function TopBar({ title, back, sync, user, onAccount }: TopBarProps) {
             type="button"
             onClick={onAccount}
             aria-label={`Your profile: ${user.name}`}
-            className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-secondary font-sans text-label font-medium text-foreground outline-none hover-fine:bg-surface-selected focus-visible:ring-3 focus-visible:ring-ring/15"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-secondary font-sans text-label font-medium text-foreground outline-none hover-fine:bg-surface-selected focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {initials(user.name)}
           </button>

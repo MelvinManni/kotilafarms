@@ -23,7 +23,7 @@
   --primary-foreground: #ffffff;
   --secondary: #eeeeee;
   --muted: #f7f7f7;
-  --muted-foreground: #a2a1a1;
+  --muted-foreground: #6b6b6b;
   /* The Kotila green as the one accent */
   --accent: oklch(0.95 0.03 130);
   --accent-foreground: oklch(0.42 0.12 130);
@@ -139,7 +139,7 @@
   --color-edge-translucent-ink: color-mix(in oklab, var(--foreground) 30%, transparent);
 
   /* Status families */
-  --color-success-fg: #167e60;  --color-success-bg: #e8f2ef;  --color-success-border: #b9d8cf;
+  --color-success-fg: #10704f;  --color-success-bg: #e8f2ef;  --color-success-border: #b9d8cf;
   --color-success-mark: oklch(0.62 0.14 150);
   --color-warning-fg: oklch(0.45 0.1 80);  --color-warning-bg: #fef8e9;  --color-warning-border: #f2d195;
   --color-warning-mark: oklch(0.62 0.13 75);
@@ -217,7 +217,7 @@
   --shadow-glass: var(--shadow-float);
   --shadow-modal: var(--shadow-float);
   --shadow-primary: 0 0 #0000;
-  --shadow-focus: 0 0 0 3px rgb(31 31 31 / 0.12);
+  --shadow-focus: 0 0 0 3px rgb(31 31 31 / 0.5);
   --shadow-tabbar: var(--shadow-soft-lg);
   --shadow-seg: var(--shadow-soft-sm);
 
@@ -252,12 +252,12 @@
   body { @apply bg-background text-foreground; font-variant-numeric: tabular-nums; }
   /* Printed reports are white paper */
   @media print { body { background: #ffffff; } }
-  :focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(31 31 31 / 0.12); }
+  :focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(31 31 31 / 0.5); }
   button:not(:disabled) { cursor: pointer; }
   /* Global softness: every hover and state change eases, on listed properties only */
   @media (prefers-reduced-motion: no-preference) {
     * {
-      transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+      transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, translate, scale;
       transition-duration: 200ms;
       transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
     }
@@ -320,4 +320,8 @@
   .animate-progress { animation: none; }
   .transition-height,
   .transition-width { transition: none; }
+  .animate-in, .animate-out {
+    --tw-enter-scale: 1; --tw-enter-translate-x: 0; --tw-enter-translate-y: 0;
+    --tw-exit-scale: 1; --tw-exit-translate-x: 0; --tw-exit-translate-y: 0;
+  }
 }

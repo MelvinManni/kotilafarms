@@ -41,7 +41,7 @@ export function SyncStatus({ state, pending = 0, lastSynced, variant = "pill", t
         aria-label={`${text}. ${tip}`}
         onClick={onClick}
         className={cn(
-          "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-transparent text-label font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/15",
+          "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-transparent text-label font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
           compact ? "size-11 justify-center p-0" : "pr-3.5 pl-3",
           TONES[state].box,
           block && !compact && "min-h-11 w-full px-3",

@@ -4,7 +4,7 @@ import { Icon } from "@/svgs/icon";
 import type { TabItem } from "@/types/nav";
 
 const itemClasses =
-  "flex h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent text-caption font-medium text-fg-secondary no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/15 aria-[current=page]:bg-secondary aria-[current=page]:text-foreground";
+  "flex h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent text-caption font-medium text-fg-secondary no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-secondary aria-[current=page]:text-foreground";
 
 export function TabBar({ items, active, onPress }: { items: TabItem[]; active?: string; onPress?: (id: string) => void }) {
   return (

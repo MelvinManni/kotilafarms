@@ -18,3 +18,12 @@ export function writeRailCollapsed(store: Store | undefined, collapsed: boolean)
     return;
   }
 }
+
+// Reading window.localStorage itself can throw (storage blocked); fall back to no store
+export function railStore(): Storage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}

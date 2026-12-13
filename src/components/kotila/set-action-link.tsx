@@ -10,7 +10,7 @@ export function SetActionLink({ href, title, detail, done }: SetActionLinkProps)
     <Link
       href={href}
       className={cn(
-        "flex h-19 items-center gap-3.5 rounded-xl pr-4.5 pl-5 no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/15",
+        "flex h-19 items-center gap-3.5 rounded-xl pr-4.5 pl-5 no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         done ? "border border-border bg-background text-foreground hover-fine:bg-muted" : "bg-primary text-primary-foreground hover-fine:bg-primary/90",
       )}
     >

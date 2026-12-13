@@ -9,7 +9,7 @@ import type { IconName } from "@/svgs/icon-paths";
 import { cn } from "@/utils/cn";
 
 export const kotilaButtonVariants = cva(
-  "relative inline-flex h-auto min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-transparent px-5 font-sans text-label font-medium whitespace-nowrap no-underline select-none outline-none focus-visible:ring-3 focus-visible:ring-ring/15 active:translate-y-px disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-disabled disabled:text-fg-disabled aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-surface-disabled aria-disabled:text-fg-disabled aria-busy:pointer-events-none [&_svg]:shrink-0",
+  "relative inline-flex h-auto min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-transparent px-5 font-sans text-label font-medium whitespace-nowrap no-underline select-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-disabled disabled:text-fg-disabled aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-surface-disabled aria-disabled:text-fg-disabled aria-busy:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {

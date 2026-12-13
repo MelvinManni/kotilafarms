@@ -17,3 +17,5 @@ Follows the `monochrome-ui-system` skill in **Refine** mode. Read this before to
 Surface modes: **Workspace** for signed-in pages, **Console** for ledger tables and settings lists, **Showcase** for sign-in, invite and offline pages.
 
 Rules in short: tokens only (no raw colours, palette classes, bracket values or inline styles), weights 400/500/700, `hover-fine:` for hover fills, dialogs 200/150ms, step switches 16px + fade in 250ms, never `transition-all`. Check with `pnpm design:audit`. Decisions and the five-project programme: `docs/superpowers/specs/2026-12-12-web-foundation-monochrome-design.md`.
+
+Touch targets: inputs keep the repo's 56px (phones) / 44px (laptops) minimums rather than the guide's 48/40, per `AGENTS.md`'s accessibility rule. Relax this only by changing both this line and the components together.

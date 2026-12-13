@@ -1,7 +1,7 @@
 "use client";
 // Desktop rail open or collapsed, remembered on this device; ⌘B / Ctrl+B toggles it outside text fields
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { readRailCollapsed, writeRailCollapsed } from "@/utils/rail/rail-state";
+import { railStore, readRailCollapsed, writeRailCollapsed } from "@/utils/rail/rail-state";
 
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -15,9 +15,9 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 export function useRailCollapsed() {
-  const collapsed = useSyncExternalStore(subscribe, () => readRailCollapsed(window.localStorage), () => false);
+  const collapsed = useSyncExternalStore(subscribe, () => readRailCollapsed(railStore()), () => false);
   const toggle = useCallback(() => {
-    writeRailCollapsed(window.localStorage, !readRailCollapsed(window.localStorage));
+    writeRailCollapsed(railStore(), !readRailCollapsed(railStore()));
     listeners.forEach((listener) => listener());
   }, []);
   useEffect(() => {

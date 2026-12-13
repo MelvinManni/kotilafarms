@@ -48,7 +48,7 @@ export function ChipGroup({ label, options, value, defaultValue, multiple = true
             key={opt.value}
             value={opt.value}
             className={cn(
-              "h-auto min-h-11 gap-1.5 rounded-full border border-border bg-background px-4 text-label font-medium text-foreground hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/15 data-pressed:border-foreground data-pressed:bg-foreground data-pressed:text-background data-pressed:hover-fine:bg-foreground/90 data-pressed:hover-fine:text-background",
+              "h-auto min-h-11 gap-1.5 rounded-full border border-border bg-background px-4 text-label font-medium text-foreground hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-pressed:border-foreground data-pressed:bg-foreground data-pressed:text-background data-pressed:hover-fine:bg-foreground/90 data-pressed:hover-fine:text-background",
               size === "sm" && "min-h-9 px-3",
             )}
           >

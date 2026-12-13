@@ -30,7 +30,7 @@ export function Delta({ direction = "up", goodWhen, tone, tooltip, children }: D
   if (!tooltip) return chip;
   return (
     <Tooltip label={tooltip}>
-      <span tabIndex={0} className="inline-flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/15">
+      <span tabIndex={0} className="inline-flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         {chip}
       </span>
     </Tooltip>

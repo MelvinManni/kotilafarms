@@ -19,7 +19,7 @@ export function FieldLabel({ children, htmlFor, id, required, optional }: FieldL
           *
         </span>
       ) : null}
-      {optional ? <span className="rounded-full bg-border px-1.5 py-0.5 font-reading text-caption font-normal text-fg-secondary">Optional</span> : null}
+      {optional ? <span className="rounded-full bg-secondary px-1.5 py-0.5 font-reading text-caption font-normal text-fg-secondary">Optional</span> : null}
     </Tag>
   );
 }

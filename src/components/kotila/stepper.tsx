@@ -22,7 +22,7 @@ type StepperProps = {
 };
 
 const buttonClasses =
-  "flex size-18 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground outline-none hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/15 active:scale-96 disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-disabled disabled:text-fg-disabled";
+  "flex size-18 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground outline-none hover-fine:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-96 disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-disabled disabled:text-fg-disabled";
 
 export function Stepper({ label, value, defaultValue = 0, onChange, min = 0, max, step = 1, unit, hint, alertAbove, size = "lg", aside }: StepperProps) {
   const labelId = useId();

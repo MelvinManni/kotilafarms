@@ -42,7 +42,7 @@ export function LedgerTable<R extends LedgerRow>({ columns, rows, footer, dense,
       <div className={cn("relative", phone && "hidden lg:block")}>
         <Table
           className="w-full border-collapse text-label text-foreground tabular-nums"
-          containerProps={{ ref: scroll.ref, onScroll: scroll.onScroll, tabIndex: 0, role: "region", "aria-label": label, className: "outline-none focus-visible:ring-3 focus-visible:ring-ring/15" }}
+          containerProps={{ ref: scroll.ref, onScroll: scroll.onScroll, tabIndex: 0, role: "region", "aria-label": label, className: "outline-none focus-visible:ring-3 focus-visible:ring-ring/50" }}
         >
           {caption ? <TableCaption className="sr-only">{caption}</TableCaption> : null}
           <TableHeader>

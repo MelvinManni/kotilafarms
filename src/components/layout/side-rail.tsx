@@ -72,7 +72,7 @@ export function SideRail({ items, active, badges = {}, user, sync, settingsHref 
         ) : null}
         {sync ? <SyncStatus variant={collapsed ? "pill" : "block"} compact={collapsed} {...sync} /> : null}
         <Tooltip label={collapsed ? "Open the menu (⌘B)" : "Collapse the menu (⌘B)"}>
-          <button type="button" onClick={toggle} aria-keyshortcuts="Meta+B Control+B" aria-label={collapsed ? "Open the menu" : "Collapse the menu"} className={cn(itemClasses, collapsed && "justify-center")}>
+          <button type="button" onClick={toggle} aria-keyshortcuts="Meta+B Control+B" aria-label={collapsed ? "Open menu" : "Collapse menu"} className={cn(itemClasses, collapsed && "justify-center")}>
             <Icon name={collapsed ? "chevron-right" : "chevron-left"} size={20} />
             {collapsed ? null : "Collapse menu"}
           </button>
@@ -85,7 +85,7 @@ export function SideRail({ items, active, badges = {}, user, sync, settingsHref 
                 href="/profile"
                 aria-label={`Your profile: ${user.name}`}
                 aria-current={active === "profile" ? "page" : undefined}
-                className="flex justify-center rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/15 aria-[current=page]:bg-white"
+                className="flex justify-center rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-white"
               >
                 <Person name={user.name} role={user.role} hideText />
               </Link>
@@ -95,7 +95,7 @@ export function SideRail({ items, active, badges = {}, user, sync, settingsHref 
               href="/profile"
               aria-label={`Your profile: ${user.name}`}
               aria-current={active === "profile" ? "page" : undefined}
-              className="flex rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/15 aria-[current=page]:bg-white"
+              className="flex rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-white"
             >
               <Person name={user.name} role={user.role} />
             </Link>

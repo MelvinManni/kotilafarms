@@ -44,7 +44,7 @@ export function Select({ info, label, options, value, defaultValue, placeholder,
         </SelectTrigger>
         <SelectContent className="rounded-xl bg-popover p-1 shadow-float ring-0">
           {items.map((item) => (
-            <SelectItem key={item.value} value={item.value} className="min-h-11 rounded-lg px-2 text-label text-foreground data-highlighted:bg-surface-hover md:min-h-9">
+            <SelectItem key={item.value} value={item.value} className="min-h-11 rounded-lg pl-2 text-label text-foreground data-highlighted:bg-surface-hover">
               {item.label}
             </SelectItem>
           ))}

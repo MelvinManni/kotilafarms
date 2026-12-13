@@ -30,7 +30,7 @@ export function AuditTrail({ entries }: { entries: AuditEntry[] }) {
                   {" from "}
                   <span className="text-ink-muted line-through">{e.from}</span>
                   {" to "}
-                  <span className="font-extrabold text-ink">{e.to}</span>
+                  <span className="font-bold text-foreground">{e.to}</span>
                 </>
               ) : null}
             </div>

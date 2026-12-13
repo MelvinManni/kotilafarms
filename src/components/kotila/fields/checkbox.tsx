@@ -19,7 +19,7 @@ export function Checkbox({ label, checked, defaultChecked, onChange }: CheckboxP
         checked={checked}
         defaultChecked={defaultChecked}
         onCheckedChange={(next) => onChange?.(next)}
-        className="size-5 rounded-sm border border-input bg-background focus-visible:ring-3 focus-visible:ring-ring/15 data-checked:border-foreground data-checked:bg-foreground data-checked:text-background"
+        className="size-5 rounded-sm border border-input bg-background focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:border-foreground data-checked:bg-foreground data-checked:text-background"
       />
       <span>{label}</span>
     </label>

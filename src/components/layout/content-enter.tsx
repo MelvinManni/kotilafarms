@@ -1,19 +1,15 @@
 "use client";
-// New page content sharpens out of the skeleton; the very first paint is left alone
+// New page content sharpens out of the skeleton; the page a visit starts on is left alone
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
-
-// Module-scoped, not a ref: flips once per tab, after the app's very first paint
-let pastFirstPaint = false;
 
 export function ContentEnter({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  useEffect(() => {
-    pastFirstPaint = true;
-  }, []);
+  // The first path this visit rendered; later paths animate in
+  const [firstPath] = useState(pathname);
   return (
-    <div key={pathname} className={cn("flex flex-col gap-4 lg:gap-6", pastFirstPaint && "animate-sharpen-in")}>
+    <div key={pathname} className={cn("flex flex-col gap-4 lg:gap-6", pathname !== firstPath && "animate-sharpen-in")}>
       {children}
     </div>
   );

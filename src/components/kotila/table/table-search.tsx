@@ -16,7 +16,7 @@ export function TableSearch({ value, onChange, label }: TableSearchProps) {
         onKeyDown={(e) => e.key === "Escape" && onChange("")}
         placeholder="Search"
         aria-label={label}
-        className="h-10 w-full min-w-0 appearance-none rounded-full border border-border bg-background pr-11 pl-9 font-sans text-label font-medium text-foreground outline-none placeholder:text-fg-disabled focus-visible:ring-3 focus-visible:ring-ring/15 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full min-w-0 appearance-none rounded-full border border-border bg-background pr-11 pl-9 font-sans text-label font-medium text-foreground outline-none placeholder:text-fg-disabled focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <Tooltip label="Clear search">
@@ -24,7 +24,7 @@ export function TableSearch({ value, onChange, label }: TableSearchProps) {
             type="button"
             aria-label="Clear search"
             onClick={() => onChange("")}
-            className="absolute right-0 flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-fg-secondary outline-none hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/15"
+            className="absolute right-0 flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-fg-secondary outline-none hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Icon name="x" size={16} />
           </button>
