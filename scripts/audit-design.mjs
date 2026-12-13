@@ -3,9 +3,10 @@
 // Zero dependencies. Regex-based, so treat results as a measurement, not a proof.
 //
 // Usage:
-//   node audit_design.mjs <dir|file> [...more] [--exclude <path>]... [--json] [--strict] [--examples N]
+//   node audit_design.mjs <dir|file> [...more] [--exclude <path>]... [--exclude-file <list>] [--json] [--strict] [--examples N]
 //
 //   --exclude   Skip a file or folder (repeatable). Always exclude the token stylesheet.
+//   --exclude-file  Skip every path listed in a file, one per line (# starts a comment line).
 //   --json      Print machine-readable results (for before/after comparisons).
 //   --strict    Exit with code 1 when any error-level finding exists (for CI).
 //   --examples  How many file:line examples to print per rule (default 5).
@@ -22,11 +23,15 @@ let examples = 5;
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--exclude') excludes.push(path.resolve(args[++i]));
+  else if (a === '--exclude-file') {
+    const list = fs.readFileSync(args[++i], 'utf8').split('\n').map((l) => l.trim());
+    for (const p of list) if (p && !p.startsWith('#')) excludes.push(path.resolve(p));
+  }
   else if (a === '--json') json = true;
   else if (a === '--strict') strict = true;
   else if (a === '--examples') examples = Number(args[++i]);
   else if (a === '-h' || a === '--help') {
-    console.log(fs.readFileSync(new URL(import.meta.url)).toString().split('\n').slice(1, 12).join('\n'));
+    console.log(fs.readFileSync(new URL(import.meta.url)).toString().split('\n').slice(1, 13).join('\n'));
     process.exit(0);
   } else roots.push(path.resolve(a));
 }

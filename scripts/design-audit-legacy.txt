@@ -1,0 +1,27 @@
+# Files that still break the design audit on 13 Dec 2026. pnpm design:audit:strict skips them.
+# This list may only shrink: never add a file. Clean a file, then remove its line.
+# Some may never be cleaned: email templates, the manifest, the root layout's theme colour and the logo SVGs need raw colours.
+src/app/(print)/print/reports/compare/page.tsx
+src/app/(print)/print/reports/set/page.tsx
+src/app/(print)/print/reports/weekly/page.tsx
+src/app/layout.tsx
+src/app/manifest.ts
+src/components/daily-log/deaths-panel.tsx
+src/components/daily-log/log-index-screen.tsx
+src/components/farm-loans/farm-loan-sheet.tsx
+src/components/farm-loans/loan-payments-list.tsx
+src/components/farm-loans/loan-schedule.tsx
+src/components/offline/conflicts-sheet.tsx
+src/components/settings/breed-form.tsx
+src/components/settings/vaccine-schedule-form.tsx
+src/components/today/missed-days-all.tsx
+src/components/today/recorder-today.tsx
+src/components/today/task-list.tsx
+src/components/weights/weight-chip.tsx
+src/components/weights/weight-entry.tsx
+src/server/mail/daily-reminder.ts
+src/server/mail/layout.ts
+src/server/mail/missed-loan-payment.ts
+src/server/mail/starting-password.ts
+src/svgs/kotila-icon.tsx
+src/svgs/kotila-mark.tsx

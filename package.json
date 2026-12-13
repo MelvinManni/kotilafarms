@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "design:audit": "node scripts/audit-design.mjs src --exclude src/app/globals.css",
+    "design:audit:strict": "node scripts/audit-design.mjs src --exclude src/app/globals.css --exclude-file scripts/design-audit-legacy.txt --strict",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:setup": "tsx --conditions=react-server src/db/setup/index.ts",
