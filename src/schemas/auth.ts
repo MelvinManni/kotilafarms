@@ -9,6 +9,9 @@ export const signInSchema = z.object({
   password: z.string().check(z.minLength(1, "Enter your password.")),
 });
 
+// The phone app's sign-in: the same fields, plus the phone's name
+export const mobileSignInSchema = z.extend(signInSchema, { deviceName: z.optional(text(80)) });
+
 // Add a person, or invite them (older invite links)
 export const personCreateSchema = z.object({
   name: text(200, { length: 1, message: "Enter their name." }),
@@ -39,6 +42,7 @@ export const userUpdateSchema = z
   .check(z.refine<{ role?: string; active?: boolean }>((v) => v.role !== undefined || v.active !== undefined, { message: "Nothing to change." }));
 
 export type SignInInput = z.infer<typeof signInSchema>;
+export type MobileSignInInput = z.infer<typeof mobileSignInSchema>;
 export type PersonCreateInput = z.infer<typeof personCreateSchema>;
 export type InviteCreateInput = z.infer<typeof inviteCreateSchema>;
 export type InviteAcceptInput = z.infer<typeof inviteAcceptSchema>;

@@ -14,6 +14,15 @@
 - **Offline sign-in:** keep the session cookie long-lived on the device (30 days, sliding). If the app shell loads offline with a valid cached session, show the "Open offline as <name>" screen (SignInPhone design). Signing in as someone else needs a connection.
 - **Middleware:** protect `(app)` routes; redirect unauthenticated users to `/sign-in`; send recorders who hit owner/manager routes to `/today`.
 
+## Phone app tokens
+
+- **Issued by** `POST /api/mobile/sign-in` (email, password, optional phone name). It runs the same checks as the web sign-in: the shared limit per email + IP, the password check and a `sign_in` / `sign_in_failed` row in the activity log. The answer is `{ token, user }`.
+- **The token** is a NextAuth JWT made with `encode()` from `next-auth/jwt` and the same `NEXTAUTH_SECRET`. It lasts **30 days** and is not renewed: after that the app signs in again.
+- **Using it:** the app sends `Authorization: Bearer <token>` on every call. `getSessionUser()` / `requireSession()` (`src/server/auth.ts`) read it, so every route accepts it with no change. A bad, expired or tampered token is a 401, and the cookie is then ignored. Other `Authorization` headers (such as Basic auth from a proxy) leave the cookie sign-in alone.
+- **Checked every time:** on each bearer call the person's row is read again. Role, name and the first-password gate come from the row, not the token. A deactivated or missing person gets a 401 at once.
+- **To revoke** a phone's access, deactivate the person in Settings › Users and roles. Changing or resetting the password does **not** end a token (web sessions work the same way). There is no per-phone sign-out on the server yet: signing out on the phone forgets the token there. Changing `NEXTAUTH_SECRET` ends every token and every web session.
+- Code: `src/server/mobile-token.ts` (`issueMobileToken`, `readBearer`, `sessionFromBearer`, `signInForPhone`).
+
 ## Role helpers
 
 `src/lib/auth/roles.ts` (isomorphic):

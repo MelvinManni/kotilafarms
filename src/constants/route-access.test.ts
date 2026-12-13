@@ -6,6 +6,7 @@ describe("route access", () => {
   it("keeps sign-in and invites public", () => {
     expect(isPublicPath("/sign-in")).toBe(true);
     expect(isPublicPath("/invite/abc")).toBe(true);
+    expect(isPublicPath("/api/mobile/sign-in")).toBe(true);
     expect(isPublicPath("/today")).toBe(false);
   });
   it("sends recorders away from money pages", () => {
