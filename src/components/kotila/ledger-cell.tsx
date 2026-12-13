@@ -25,7 +25,7 @@ export function LedgerCell({ cell, truncate }: { cell: Cell; truncate?: boolean 
       truncate,
       cn(
         "font-bold",
-        cell.figure && "text-[22px] leading-7 font-extrabold whitespace-nowrap",
+        cell.figure && "text-figure font-bold whitespace-nowrap",
         cell.tone === "alert" && "text-alert",
         cell.tone === "owed" && "text-owed",
         cell.tone === "muted" && "font-medium text-ink-muted",

@@ -170,13 +170,13 @@ Append a new entry at the **top** of the list below after every change (feature,
 
 ## Change log
 
-### 2026-12-12 — Monochrome web foundation (in progress)
-- **Agent:** Claude Code (Fable 5.1) · **Task:** revamp project 1 of 5 (plan: `docs/superpowers/plans/2026-12-12-web-foundation-monochrome.md`)
-- **Summary:** The web app is moving onto the monochrome design system task by task on `main`: tokens and fonts are in (old token names still work as aliases), buttons and status chips are restyled. Later commits in this series restyle fields, panels, tables, overlays, shells and charts, and add the motion set. This entry is finished when the series ends.
-- **Files:** `src/app/globals.css`, `src/app/layout.tsx`, `src/utils/cn.ts`, `src/lib/type-roles.ts`, `src/components/kotila/{button,icon-button,tag,status-chip,role-badge,delta,sync-status,panel-action,set-action-link}.tsx`, `scripts/audit-design.mjs`, `DESIGN.md`
+### 2026-12-13 — Monochrome web foundation
+- **Agent:** Claude Code (Fable 5.1) · **Task:** revamp project 1 of 5 (spec and plan in docs/superpowers/)
+- **Summary:** The web app now runs on the monochrome design system: tokens and fonts (old names kept as aliases), every shared component (buttons, fields, panels, tabs, tables, overlays), the collapsible grey rail with a white canvas, white phone bars, sign-in as a frosted card, greyscale charts, and the step-flow / view-swap / route-progress / skeleton motion set.
+- **Files:** `src/app/globals.css`, `src/app/layout.tsx`, `src/utils/cn.ts`, `src/lib/type-roles.ts`, `src/components/kotila/**`, `src/components/ui/**`, `src/components/layout/**`, `src/components/dev/**`, `src/components/auth/**` (sign-in pages), `src/components/kotila/charts/**`, `scripts/audit-design.mjs`, `DESIGN.md`, `docs/08-design-system.md`, `e2e/screenshots.spec.ts`
 - **Packages:** motion@15.0.2 (added)
 - **Migrations:** none
-- **Follow-ups:** The rest of the series. Database tests were not run (Docker is off on the build machine); only unit tests ran.
+- **Follow-ups:** Screens outside the four shared folders still carry old aliases: `pnpm design:audit` on 2026-12-13 shows `src/components` outside `kotila`/`ui`/`layout`/`dev` at Errors: 51, Warnings: 6 (166 files), and `src/app` at Errors: 10, Warnings: 0 (113 files). Strict audit mode (`--strict` in CI) is switched on at the end of project 4. `components/ui/tabs.tsx` is unused (the app's own `kotila/tabs.tsx` is what every screen uses). Database tests, the full e2e sweep (`pnpm test:e2e`) and the screenshot spec (`e2e/screenshots.spec.ts`) are pending the owner starting Docker — only unit tests ran here.
 
 ### 2026-12-12 — Implementation plan: web foundation on the monochrome system
 - **Agent:** Claude Code (Fable 5.1) · **Task:** plan (revamp project 1 of 5)

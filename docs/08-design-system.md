@@ -1,5 +1,9 @@
 # Design system in code
 
+## Monochrome system (December 2026)
+
+The app now follows the `monochrome-ui-system` skill in Refine mode. The decisions (fonts, ink, accent, radius, modes) live in `DESIGN.md` at the repo root; the rules live in the skill's style guide. In short: tokens only, pills for controls, flat hairline cards, near-black primary, green only as the accent and for the growing status, weights 400/500/700, `hover-fine:` for hover, dialogs 200/150ms, step switches 16px + fade. Check with `pnpm design:audit`. The sections below describe the original 2026 port and stay for history; where they disagree (glass bars, green primary buttons, 14px+ radii), `DESIGN.md` wins.
+
 The design system is **Kotila Farm Ledger**. Its full brand book is in `design/brand/` (start with `00-brand-book.md`). This doc says how to build it with shadcn (Base UI) and Tailwind.
 
 ## Setup

@@ -73,7 +73,7 @@ const RULES = [
     test: (line) => {
       for (const m of line.matchAll(/(?<![\w[-])(-?[a-z][a-z0-9-]*)-\[([^\]\s]+)\](?!:)/g)) {
         const [, util, inner] = m;
-        if (/^(?:data|aria|supports|has|group|peer|in|not|nth|min|max|has-data|has-aria|group-data|group-aria|group-has|peer-data|peer-has|in-data|not-data)$/.test(util)) continue;
+        if (/^(?:data|aria|supports|has|group|peer|in|not|nth|min|max|has-data|has-aria|group-data|group-aria|group-has|group-has-data|peer-data|peer-has|in-data|not-data|not-has)$/.test(util)) continue;
         if (/^grid-(?:cols|rows)$|^grid-template/.test(util)) continue;
         if (ALLOWED_BRACKET.test(inner)) continue;
         return true;

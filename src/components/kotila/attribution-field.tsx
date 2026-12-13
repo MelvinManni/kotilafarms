@@ -44,7 +44,7 @@ export function AttributionField(props: AttributionFieldProps) {
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span id={labelId} className="text-[15px] leading-5 font-semibold text-ink">
+        <span id={labelId} className="text-label font-medium text-ink">
           {label ?? "Which Set is this for?"}
           <span className="ml-0.5 text-alert" aria-hidden>{" *"}</span>
         </span>
@@ -72,7 +72,7 @@ export function AttributionField(props: AttributionFieldProps) {
       )}
       {multiple && sets.length > 1 && picked.length < 2 ? <p className="m-0 text-caption font-medium text-ink-muted">Tap more than one Set to share the bill between them evenly.</p> : null}
       {missing ? (
-        <div role="alert" className="flex items-center gap-1.5 text-sm leading-5 font-semibold text-alert">
+        <div role="alert" className="flex items-center gap-1.5 text-sm leading-5 font-medium text-alert">
           <Icon name="alert" size={16} />
           {allowOverhead ? "Choose a Set or farm overhead before saving." : "Choose the Set before saving."}
         </div>

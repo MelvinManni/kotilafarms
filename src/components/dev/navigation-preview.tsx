@@ -16,7 +16,7 @@ export function NavigationPreview() {
         <div className="h-230 overflow-hidden rounded-xl border border-line">
           <SideRail items={RAIL_NAV} active="today" badges={{ sales: { count: 3, title: "3 buyers owe money" } }} user={{ name: "Kosi", role: "owner" }} sync={{ state: "synced", lastSynced: "2 min ago" }} />
         </div>
-        <div className="flex w-97.5 flex-col gap-4 rounded-xl bg-green-700 p-4">
+        <div className="flex w-97.5 flex-col gap-4 rounded-xl bg-primary p-4">
           <TopBar title="Set 4 · day 24" sync={{ state: "offline", pending: 3 }} user={{ name: "Chinedu Okafor", role: "recorder" }} />
           <TopBar title="Daily log" back={{ label: "Back to Today", href: "#" }} />
           <div className="grow" />
