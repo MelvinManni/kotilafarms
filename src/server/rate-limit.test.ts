@@ -14,13 +14,36 @@ describe("allowAttempt", () => {
     clearAttempts(key);
   });
 
-  it("forgets the least recently used keys past 10,000", () => {
+  // These three spray past the 50,000-key cap on purpose; give them room on a busy machine
+  it("never evicts a locked key, even under a spray of more fresh keys than the cap", () => {
     const t = 2_000_000;
-    for (let i = 0; i < 5; i++) allowAttempt("oldest", t);
-    expect(allowAttempt("oldest", t)).toBe(false);
-    for (let i = 0; i < 10_000; i++) allowAttempt(`filler-${i}`, t);
-    expect(allowAttempt("oldest", t)).toBe(true);
-  });
+    for (let i = 0; i < 5; i++) allowAttempt("victim", t);
+    expect(allowAttempt("victim", t)).toBe(false); // locked
+    for (let i = 0; i < 50_100; i++) allowAttempt(`spray-${i}`, t);
+    expect(allowAttempt("victim", t)).toBe(false); // still locked: the spray couldn't push it out
+  }, 20_000);
+
+  it("drops a key once its lock has aged out of the window, but not a key that's still locked", () => {
+    const t = 7_000_000;
+    // "stale-lock" was at its limit a while ago; by the second check its 15 minutes are long up
+    for (let i = 0; i < 5; i++) allowAttempt("stale-lock", t);
+    const later = t + 20 * MINUTE;
+    // "victim" is locked right now, at the same moment we're about to flood the store
+    for (let i = 0; i < 5; i++) allowAttempt("victim2", later);
+    expect(allowAttempt("victim2", later)).toBe(false);
+    for (let i = 0; i < 50_100; i++) allowAttempt(`spray2-${i}`, later);
+    expect(allowAttempt("victim2", later)).toBe(false); // still locked
+    expect(allowAttempt("stale-lock", later)).toBe(true); // its old lock had already lifted, so it was fair game
+  }, 20_000);
+
+  it("stays bounded when nothing is locked", () => {
+    const t = 8_000_000;
+    allowAttempt("warm", t); // one try, nowhere near its limit of 5
+    for (let i = 0; i < 50_100; i++) allowAttempt(`spray3-${i}`, t);
+    // Pushed out to make room, "warm" is back to a clean slate: a full 5 tries before it locks
+    for (let i = 0; i < 5; i++) expect(allowAttempt("warm", t)).toBe(true);
+    expect(allowAttempt("warm", t)).toBe(false);
+  }, 20_000);
 });
 
 describe("allowSignIn", () => {

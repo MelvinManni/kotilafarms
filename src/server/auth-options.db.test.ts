@@ -7,6 +7,7 @@ import { authEvents, users } from "@/db/schema";
 import { authOptions } from "@/server/auth-options";
 import { hashPassword } from "@/server/password";
 import { changePassword } from "@/server/services/password";
+import { attemptSignIn } from "@/server/services/sign-in-attempt";
 import { checkCredentials } from "@/server/services/sign-in";
 import { updateUser } from "@/server/services/users";
 import { withApi } from "@test/api/with-api";
@@ -16,6 +17,10 @@ vi.mock("@/lib/env", () => ({ env: () => ({ NEXTAUTH_SECRET: "auth-options-test-
 vi.mock("@/server/services/sign-in", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/server/services/sign-in")>();
   return { ...original, checkCredentials: vi.fn(original.checkCredentials) };
+});
+vi.mock("@/server/services/sign-in-attempt", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/server/services/sign-in-attempt")>();
+  return { ...original, attemptSignIn: vi.fn(original.attemptSignIn) };
 });
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
@@ -48,6 +53,17 @@ describe("web sign-in (authorize)", () => {
       const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
       vi.mocked(checkCredentials).mockRejectedValueOnce(new Error("connect ECONNREFUSED"));
       await expect(authorize({ email: manager.email, password: "right-password-1" }, "41.60.0.3")).rejects.toThrow(/^db_unavailable$/);
+      logged.mockRestore();
+    });
+  });
+
+  it("turns any other thrown error into db_unavailable too, logging the real one instead of putting it in the url", async () => {
+    await withApi(async (tx) => {
+      const { manager } = await readyFarm(tx);
+      const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      vi.mocked(attemptSignIn).mockRejectedValueOnce(new Error("a raw bug, never meant for the sign-in page"));
+      await expect(authorize({ email: manager.email, password: "right-password-1" }, "41.60.0.4")).rejects.toThrow(/^db_unavailable$/);
+      expect(logged).toHaveBeenCalledWith("Sign-in failed:", expect.any(Error));
       logged.mockRestore();
     });
   });

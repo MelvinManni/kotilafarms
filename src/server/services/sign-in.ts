@@ -14,6 +14,11 @@ const missHash = () =>
     throw error;
   }));
 
+// Build the dummy hash at start-up, so the first unknown-email try after a restart isn't the slow one
+export function warmDummyHash(): Promise<string> {
+  return missHash();
+}
+
 // The person, if the email and password match an active account
 export async function checkCredentials(db: Executor, email: string, password: string): Promise<SessionUser | null> {
   const [user] = await db

@@ -1,5 +1,6 @@
 "use client";
 // Your profile: who you are, change your password, sign out; on first sign-in only the password change
+import { useRouter } from "next/navigation";
 import { Notice } from "@/components/kotila/notice";
 import { Panel } from "@/components/kotila/panel";
 import { Person } from "@/components/kotila/person";
@@ -11,11 +12,19 @@ import { signInWithPassword } from "@/lib/auth/sign-in-with-password";
 
 export function ProfileScreen({ first }: { first: boolean }) {
   const me = useCurrentUser();
+  const router = useRouter();
   const gated = first || Boolean(me.mustChangePassword);
   // A change ends older sessions, so sign in again with the new password: this device stays in and the gate lifts
   const changed = async (password: string) => {
-    const res = await signInWithPassword(me.email, password);
-    if (gated || !res.ok) window.location.assign(res.ok ? "/today" : "/sign-in");
+    let ok = false;
+    try {
+      ok = (await signInWithPassword(me.email, password)).ok;
+    } catch {
+      ok = false;
+    }
+    // The password is already saved; if signing back in failed, say so on the sign-in page rather than going quiet
+    if (!ok) return router.replace("/sign-in?changed=1");
+    if (gated) window.location.assign("/today");
   };
   return (
     <div className="flex flex-col gap-6">

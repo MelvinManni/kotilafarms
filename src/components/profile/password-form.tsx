@@ -23,12 +23,14 @@ export function PasswordForm({ submitLabel, onChanged }: { submitLabel: string; 
   const submit = form.handleSubmit(async (values) => {
     try {
       await change.mutateAsync(values);
-      form.reset();
-      await onChanged(values.password);
     } catch (error) {
       // Field problems from the server go next to the field
       if (error instanceof ApiRequestError) for (const issue of error.issues ?? []) form.setError(issue.path as keyof PasswordChangeInput, { message: issue.message });
+      return;
     }
+    // The change saved; onChanged handles its own sign-in-again failures, so nothing here can swallow them
+    form.reset();
+    await onChanged(values.password);
   });
   const fieldIssue = change.error instanceof ApiRequestError && change.error.issues?.length;
   return (

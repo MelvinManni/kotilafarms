@@ -27,9 +27,11 @@ export function authOptions(): NextAuthOptions {
         async authorize(raw, req) {
           const parsed = signInSchema.safeParse(raw);
           if (!parsed.success) return null;
-          // The sign-in page shows its own words for "rate_limited" and "db_unavailable"
+          // The sign-in page shows its own words for "rate_limited" and "db_unavailable"; nothing else ever reaches the url
           return attemptSignIn(getDb(), parsed.data, clientIp(req?.headers ?? {})).catch((error: unknown) => {
-            throw error instanceof ApiError ? new Error(error.code) : error;
+            if (error instanceof ApiError && (error.status === 429 || error.status === 503)) throw new Error(error.code);
+            console.error("Sign-in failed:", error);
+            throw new Error("db_unavailable");
           });
         },
       }),

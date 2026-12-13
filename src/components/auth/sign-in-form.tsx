@@ -22,7 +22,9 @@ const MESSAGES: Record<string, string> = {
 
 export function SignInForm() {
   const router = useRouter();
-  const next = useSearchParams().get("next");
+  const params = useSearchParams();
+  const next = params.get("next");
+  const changedPassword = params.get("changed") === "1";
   const [error, setError] = useState<string | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   // A tap before the page is ready would reload it and lose what was typed
@@ -54,6 +56,7 @@ export function SignInForm() {
         <p className="m-0 font-reading text-body-dense text-fg-secondary">Use the email an owner set up for you.</p>
       </div>
       {error ? <Notice tone="alert" compact>{error}</Notice> : null}
+      {!error && changedPassword ? <Notice tone="neutral" compact>Your password changed. Sign in with the new one.</Notice> : null}
       <Controller
         control={form.control}
         name="email"
