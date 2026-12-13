@@ -1,22 +1,48 @@
 // Main navigation: desktop rail for owners and managers, phone tabs for recorders
-import type { NavItem, TabItem } from "@/types/nav";
+import type { NavGroup, TabItem } from "@/types/nav";
 
-export const RAIL_NAV: NavItem[] = [
-  { id: "today", label: "Today", icon: "home", href: "/today" },
-  { id: "sets", label: "Sets", icon: "sets", href: "/sets" },
-  { id: "log", label: "Daily log", icon: "log", href: "/log" },
-  { id: "feed", label: "Feed", icon: "feed", href: "/feed", roles: ["owner", "manager"] },
-  { id: "weights", label: "Weights", icon: "weight", href: "/weigh" },
-  { id: "health", label: "Health", icon: "health", href: "/health", roles: ["owner", "manager"] },
-  { id: "sales", label: "Sales", icon: "sales", href: "/sales", roles: ["owner", "manager"] },
-  { id: "expenses", label: "Expenses", icon: "expenses", href: "/expenses", roles: ["owner", "manager"] },
-  { id: "finance", label: "Finance", icon: "finance", href: "/finance", roles: ["owner", "manager"] },
-  { id: "reports", label: "Reports", icon: "reports", href: "/reports", roles: ["owner", "manager"] },
+// The rail, top to bottom: Today on its own, then three labelled groups
+export const RAIL_GROUPS: NavGroup[] = [
+  {
+    id: "today",
+    items: [{ id: "today", label: "Today", icon: "home", href: "/today" }],
+  },
+  {
+    id: "quick",
+    label: "Quick access",
+    items: [
+      { id: "log", label: "Daily log", icon: "log", href: "/log" },
+      { id: "expenses", label: "Expenses", icon: "expenses", href: "/expenses", roles: ["owner", "manager"] },
+      { id: "health", label: "Health", icon: "health", href: "/health", roles: ["owner", "manager"] },
+      { id: "sales", label: "Sales", icon: "sales", href: "/sales", roles: ["owner", "manager"] },
+    ],
+  },
+  {
+    id: "farm",
+    label: "Farm",
+    items: [
+      { id: "sets", label: "Sets", icon: "sets", href: "/sets" },
+      { id: "feed", label: "Feed", icon: "feed", href: "/feed", roles: ["owner", "manager"] },
+      { id: "weights", label: "Weights", icon: "weight", href: "/weigh" },
+    ],
+  },
+  {
+    id: "money",
+    label: "Money",
+    items: [
+      { id: "finance", label: "Finance", icon: "finance", href: "/finance", roles: ["owner", "manager"] },
+      { id: "reports", label: "Reports", icon: "reports", href: "/reports", roles: ["owner", "manager"] },
+    ],
+  },
 ];
+
+// Flat list for callers that don't need groups (the rail itself, the More sheet, activeNavId)
+export const RAIL_NAV = RAIL_GROUPS.flatMap((g) => g.items);
 
 export const RECORDER_TABS: TabItem[] = [
   { id: "today", label: "Today", icon: "home", href: "/today" },
   { id: "log", label: "Log", icon: "log", href: "/log" },
+  { id: "quick", label: "Quick actions", icon: "plus", primary: true },
   { id: "weigh", label: "Weigh", icon: "weight", href: "/weigh" },
   { id: "history", label: "History", icon: "clock", href: "/log/history" },
 ];
@@ -24,8 +50,8 @@ export const RECORDER_TABS: TabItem[] = [
 // Owners and managers on a phone: the rest of the nav sits under More
 export const MANAGER_TABS: TabItem[] = [
   { id: "today", label: "Today", icon: "home", href: "/today" },
-  { id: "sets", label: "Sets", icon: "sets", href: "/sets" },
-  { id: "add", label: "Add an expense", icon: "plus", href: "/expenses?add=1", primary: true },
+  { id: "log", label: "Log", icon: "log", href: "/log" },
+  { id: "quick", label: "Quick actions", icon: "plus", primary: true },
   { id: "sales", label: "Sales", icon: "sales", href: "/sales" },
   { id: "more", label: "More", icon: "more" },
 ];

@@ -63,7 +63,15 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
             <ContentEnter>{children}</ContentEnter>
           </main>
           <div className={cn("fixed inset-x-0 bottom-0 z-30", phoneOnly ? "mx-auto max-w-120" : "lg:hidden")}>
-            <TabBar items={phoneOnly ? RECORDER_TABS : MANAGER_TABS} active={active} onPress={(id) => id === "more" && setSheet("more")} />
+            <TabBar
+              items={phoneOnly ? RECORDER_TABS : MANAGER_TABS}
+              active={active}
+              onPress={(id) => {
+                if (id === "more") setSheet("more");
+                // Quick actions sheet lands later in this plan; for now jump straight to Add an expense
+                if (id === "quick") router.push("/expenses?add=1");
+              }}
+            />
           </div>
         </div>
         {sheet === "more" ? <MoreSheet role={user.role} onClose={() => setSheet(null)} /> : null}
