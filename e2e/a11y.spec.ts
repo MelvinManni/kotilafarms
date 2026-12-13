@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { E2E } from "./e2e-env";
 import { signIn } from "./helpers";
 
-const OWNER_PAGES = ["/today", "/sets", "/log", "/weigh", "/feed", "/feed?view=purchases", "/feed?view=prices", "/health", "/health?view=medicine", "/health?view=vet-visits", "/sales", "/sales?view=owed", "/sales/buyers", "/expenses", "/finance", "/finance/capital", "/reports/weekly", "/reports/set", "/reports/compare", "/settings/users", "/settings/breed", "/settings/feed", "/settings/vaccines", "/settings/categories"];
+const OWNER_PAGES = ["/today", "/sets", "/log", "/weigh", "/feed", "/feed?view=purchases", "/feed?view=prices", "/health", "/health?view=medicine", "/health?view=vet-visits", "/sales", "/sales?view=owed", "/sales/buyers", "/expenses", "/finance", "/finance/capital", "/reports", "/reports/weekly", "/reports/set", "/reports/compare", "/settings/users", "/settings/breed", "/settings/feed", "/settings/vaccines", "/settings/categories"];
 
 async function problems(page: import("@playwright/test").Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();

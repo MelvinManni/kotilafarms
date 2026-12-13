@@ -4,6 +4,23 @@
 
 The app now follows the `monochrome-ui-system` skill in Refine mode. The decisions (fonts, ink, accent, radius, modes) live in `DESIGN.md` at the repo root; the rules live in the skill's style guide. In short: tokens only, pills for controls, flat hairline cards, near-black primary, green only as the accent and for the growing status, weights 400/500/700, `hover-fine:` for hover, dialogs 200/150ms, step switches 16px + fade. Check with `pnpm design:audit`. The sections below describe the original 2026 port and stay for history; where they disagree (glass bars, green primary buttons, 14px+ radii), `DESIGN.md` wins.
 
+**Strict audit.** `pnpm design:audit:strict` runs the same audit over `src` and fails on any error, except in the files listed in `scripts/design-audit-legacy.txt` (24 files on 13 Dec 2026: print pages, emails, the manifest, logos and a few older screens). New files and files you touch must pass. When you clean a listed file, remove its line. The list may only shrink: never add a file to it.
+
+## Charts
+
+Charts live in `src/components/kotila/charts/`. They are inline SVG with a fixed `viewBox` and `block h-auto w-full`, so they scale with their panel; text steps up as the chart narrows (container queries) and stays about 11–15px on screen. Series data comes from `src/utils/metrics/series/*`; components only draw.
+
+| Component | Props | Use |
+| --- | --- | --- |
+| `BarChart` | `categories: string[]`, `series: { id, label, values: (number \| null)[], tone? }[]`, `format: "naira" \| "plain" \| "percent"`, `ariaLabel`, `valueLabels?`, `height?: 200 \| 260`, `legend?` (on when there are 2+ series) | Grouped bars over weeks, months or Sets. Up to three series. |
+| `LineChart` | `series: { id, label, points: { x, y }[], tone?, dashed? }[]`, `xLabel` (e.g. "Day"), `yFormat`, `ariaLabel`, `maxX?`, `maxY?`, `height?`, `legend?` | Lines over a numeric x such as day of age, with a label at each line's end. |
+
+- **Greys, in series order:** ink, then `grey-2`, then `grey-3` (`chart-theme.ts`). Lines from the fourth on repeat those three, dashed. A screen may pick a tone, e.g. money out in `grey-2`. No colour in charts; a third grey would fall below 3:1 against white.
+- **Tooltips:** hover, tap or keyboard focus on a bar or point shows a dark `ChartTooltip` with every series' value for that slot. It is kept inside the chart box and never takes the pointer. Each bar or point also has an `aria-label` with the same words, and the SVG has `role="img"` with the chart's name, so e2e and screen readers can find it by name.
+- **Unknown is "—", zero is 0.** A `null` value draws no bar and reads "—" in the tooltip. Zeros are real: a chart of only zeros shows its frame with a zero baseline. Only a chart with no categories or nothing known shows "No data yet" in the same frame.
+- Ticks come from `niceTicks` (round steps that cover the top value). Numbers never animate.
+- Phones: pass `height={260}` on screens (not in the PDF) so bars stay readable.
+
 The design system is **Kotila Farm Ledger**. Its full brand book is in `design/brand/` (start with `00-brand-book.md`). This doc says how to build it with shadcn (Base UI) and Tailwind.
 
 ## Setup

@@ -12,6 +12,7 @@ test("manager compares Sets side by side", async ({ page }) => {
   await page.goto("/reports/compare");
   await expect(page.getByRole("table", { name: "Sets compared by metric" })).toBeVisible();
   await expect(page.getByRole("row", { name: /^Mortality/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Cumulative mortality by day of age" })).toBeVisible();
   await page.getByRole("button", { name: "Add a Set" }).click();
   await expect(page.getByRole("combobox", { name: "Third Set" })).toBeVisible();
   await page.getByRole("button", { name: /from the comparison$/ }).click();

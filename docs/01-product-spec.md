@@ -148,7 +148,16 @@ A **borrowing capacity** indicator: total member loans against total equity, aga
 
 ### 4.7 Reports
 
-**Set report.** Select one or more Sets, get the full picture: intake, mortality, birds sold, revenue, expenses by category and by date, profit, margin, cost per bird, revenue per bird, feed conversion ratio, average weight at sale. Exportable to PDF for circulating to shareholders.
+Reports has four tabs: Overview, Weekly review, Set report and Compare Sets. Charts are plain greys (ink, then two greys, dashed lines from the fourth series), every bar or point shows its figures on hover, tap or keyboard focus, an unknown figure is "—" (never 0), and a chart with nothing to draw says "No data yet". The charts print in the PDFs too.
+
+**Overview.** Reports opens here and answers "How is the farm doing right now?" One sentence first, then:
+- **Sets at a glance**: each Set's stage, day, live birds and mortality, with deaths this week against last week (shown only when both weeks have a log), and spend, revenue and margin for roles that see money. Running Sets come first; a row opens the Set.
+- **Deaths by week** of age, for up to three running Sets side by side.
+- **Money in and out by month** for the last six months (sales and manure in, every expense out), with the net under it.
+- **Growth against the standard** for the running Set furthest under it, and **price per bag** for the feed bought most.
+A farm with no Sets gets one invitation to start a Set. Recorders can't open Reports.
+
+**Set report.** Select one or more Sets, get the full picture: intake, mortality, birds sold, revenue, expenses by category and by date, profit, margin, cost per bird, revenue per bird, feed conversion ratio, average weight at sale. Charts: deaths by week of age (one Set) and spend by month (at most the last 12 months, and it says so when the period was longer). Exportable to PDF for circulating to shareholders.
 
 **Weekly review.** Every week, for each active Set, generate a short written review covering:
 - Mortality this week versus last week versus the Set's running average
@@ -159,9 +168,11 @@ A **borrowing capacity** indicator: total member loans against total equity, aga
 - Stock warnings: feed running out, vaccines due
 - **What to do differently**, stated as specific actions rather than observations
 
-This should read like a competent farm manager's note, not a dashboard. Three to six short points. If nothing is wrong, it should say so in one line rather than manufacturing concerns.
+This should read like a competent farm manager's note, not a dashboard. Three to six short points. If nothing is wrong, it should say so in one line rather than manufacturing concerns. Each Set's note carries a small line of its deaths over the last seven days.
 
-**Comparison across Sets.** Pick two or more Sets (dropdowns; a Set picked in one list disappears from the others; minimum two, a + button adds more) and compare them side by side on every key metric. This is how the farm actually improves.
+**Comparison across Sets.** Pick two or more Sets (dropdowns; a Set picked in one list disappears from the others; minimum two, a + button adds more) and compare them side by side on every key metric. This is how the farm actually improves. Above the table: **mortality so far by day of age** (one line per Set) and **money per bird** (cost per bird sold, revenue per bird and margin per bird for each closed Set). In the table, the best Set in each row is named, and under every other figure is its gap to the best ("+0.08", "−₦310").
+
+Finance's cash panel also has a **cash in and out by month** chart for the last six months.
 
 ---
 

@@ -23,6 +23,7 @@ Each screen has a design in `design/screens/<File>.dc.html`. Those files are des
 | `/expenses` | Expenses | O M | `/api/expenses` |
 | `/finance` (cash + P&L) | Finance | O (M: cash, P&L) | `/api/finance/cash`, `/api/finance/pnl` |
 | `/finance/capital` | Capital | O | `/api/finance/capital`, `/api/finance/loans` |
+| `/reports` (Overview) | none (built from the reports spec: summary line, Sets at a glance, Deaths by week, Money in and out by month, growth, feed price) | O M | `/api/reports/overview` |
 | `/reports/set?ids=` | SetReport | O M | `/api/reports/set` (+ PDF) |
 | `/reports/weekly` | WeeklyReview | O M | `/api/reports/weekly` |
 | `/reports/compare` | CompareSets | O M | `/api/reports/compare` |
@@ -41,6 +42,8 @@ The lists live in `src/constants/nav.ts` (rail groups and tab bars) and `src/con
 | Where you are | The current section is highlighted in the rail. | The top bar shows the section's name. A nested page shows a back chevron to its parent (for example `/sales/buyers` → "Back to Sales", `/log/[setId]/[date]` → the Set's log list, `/profile` → Today). Top-level pages and Settings tabs show the logo instead. Rules: `src/utils/nav/back-href.ts`, `section-title.ts`. |
 
 **Section views.** Health (Schedule, Medicine, Vet visits), Feed (Stock, Purchases, Prices) and Sales (All sales, Owed, one per Set) show their views as one pill tab strip (`SectionTabs`). The view is kept in the URL as `?view=`, so a link opens the right view; the first view leaves the URL bare. Switching views doesn't load the page again and works with no signal. Each view has its own loading, empty and error state, and one primary action in the page header. Reports, Finance and Settings use the same tab strip, but their tabs are separate pages.
+
+**Reports Overview.** `/reports` opens on the Overview (tabs: Overview, Weekly review, Set report, Compare Sets). From the top: one summary sentence; **Sets at a glance** (a ledger table on laptops, tappable rows on phones; mortality carries a "4 more than last week" chip only when both weeks have a log); then **Deaths by week** beside **Money in and out by month**, and **Growth against the standard** beside **Price per bag**, two to a row on laptops and stacked on phones. A panel with nothing to show is left out. Loading shows the same panels with placeholders; an error shows a notice with Try again; a farm with no Sets shows "No Sets yet" and, for owners and managers, Start a new Set. Recorders are sent to Today.
 
 ## Acceptance criteria that matter most
 

@@ -9,6 +9,8 @@ test("owner counts the cash and sees the Set P&L", async ({ page }) => {
   await page.goto("/finance");
   await expect(page.getByRole("region", { name: /should be on hand|more went out than came in/ })).toBeVisible();
   await expect(page.getByRole("region", { name: /^Set \d+ (has made|made|is|was) / })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cash in and out by month" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Cash in and out by month" })).toBeVisible();
 
   await page.getByRole("button", { name: "Reconcile cash" }).click();
   const sheet = page.getByRole("dialog");

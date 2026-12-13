@@ -6,8 +6,7 @@ import { signIn } from "./helpers";
 
 test("manager reads the weekly review and downloads it", async ({ page }) => {
   await signIn(page, E2E.manager.email, E2E.manager.password);
-  await page.goto("/reports");
-  await expect(page).toHaveURL(/\/reports\/weekly$/);
+  await page.goto("/reports/weekly");
   await expect(page.getByRole("region", { name: /^Set \d+ review$/ }).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "How reviews are written" })).toBeVisible();
   await page.getByRole("button", { name: "Last week", exact: true }).click();
