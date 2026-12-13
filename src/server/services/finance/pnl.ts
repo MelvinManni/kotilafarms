@@ -8,6 +8,7 @@ import { setTotals } from "@/server/services/sets/aggregates";
 import { queries } from "@/server/queries";
 import type { PnlPayload } from "@/types/finance";
 import { categoryShare } from "@/utils/metrics/category-share";
+import { setShareOf } from "@/utils/metrics/expense-share";
 import { setPnl } from "@/utils/metrics/set-pnl";
 
 export async function pnlFor(db: Executor, setIds: string[]): Promise<PnlPayload> {
@@ -18,7 +19,7 @@ export async function pnlFor(db: Executor, setIds: string[]): Promise<PnlPayload
     () => db.select({ amount: expenses.amount, capital: expenses.capitalItem, spread: expenses.spreadOverSets, category: expenseCategories.name }).from(expenses).innerJoin(expenseCategories, eq(expenseCategories.id, expenses.categoryId)).where(and(inArray(expenses.setId, setIds), isNull(expenses.deletedAt))),
   ]);
   const byCategory: Record<string, number> = {};
-  for (const e of spent) byCategory[e.category] = (byCategory[e.category] ?? 0) + (e.capital && e.spread ? Math.round(e.amount / e.spread) : e.amount);
+  for (const e of spent) byCategory[e.category] = (byCategory[e.category] ?? 0) + setShareOf(e);
   const sum = (key: "sold" | "birdRevenue" | "manure") => setIds.reduce((a, id) => a + totals.get(id)![key], 0);
   const intake = rows.reduce((a, s) => a + s.intake, 0);
   const pnl = setPnl({ intake, birdsSold: sum("sold"), birdRevenue: sum("birdRevenue"), manureRevenue: sum("manure"), expensesByCategory: byCategory });

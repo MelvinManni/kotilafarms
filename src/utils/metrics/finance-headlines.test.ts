@@ -11,7 +11,7 @@ const pnl = (sets: PnlPayload["sets"], profitOffset = 0): PnlPayload => {
 
 describe("finance headlines", () => {
   it("states cash on hand since the last count", () => {
-    const c = { since: { id: "r", date: "2026-09-01", countedCash: 0, bankBalance: 0, expected: 0, difference: 0, note: null, by: "Kosi Obi" }, firstRecord: "2026-07-20", opening: 0, moneyIn: 2_164_300, moneyOut: 879_550, shouldBeOnHand: 1_284_750, inRows: [], outRows: [], owed: { total: 0, buyers: 0 } } satisfies CashPayload;
+    const c = { since: { id: "r", date: "2026-09-01", countedCash: 0, bankBalance: 0, expected: 0, difference: 0, note: null, by: "Kosi Obi" }, firstRecord: "2026-07-20", opening: 0, moneyIn: 2_164_300, moneyOut: 879_550, shouldBeOnHand: 1_284_750, inRows: [], outRows: [], owed: { total: 0, buyers: 0 }, byMonth: [] } satisfies CashPayload;
     expect(cashHeadline(c)).toEqual({ title: "₦1,284,750 should be on hand", subtitle: "Money in minus money out since Kosi reconciled on 1 Sep." });
   });
 

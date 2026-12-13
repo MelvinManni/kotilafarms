@@ -18,6 +18,8 @@ export type WeekFacts = {
   live: number;
   // perWeek: average before this week, leaving out the first 7 days (brooding losses); null with under a week of that
   deaths: { week: number; lastWeek: number; perWeek: number | null; total: number; noCause: number };
+  // Deaths on each logged day of the week, Sunday first; a day with no log is left out, never counted as 0
+  deathsByDay: number[];
   tags: { tag: string; days: number }[];
   missedDays: string[];
   weight: { day: number; grams: number; standard: number; gap: number; before: { day: number; gap: number } | null; gain: number | null; standardGain: number | null; projected: number | null; projectedStandard: number } | null;
@@ -72,6 +74,7 @@ export function weekFacts({ set, week, logs, samples, standard, feedSpend }: Wee
     day,
     live,
     deaths: { week: inWeek.reduce((a, l) => a + l.deaths, 0), lastWeek: lastWeek.reduce((a, l) => a + l.deaths, 0), perWeek, total, noCause: inWeek.filter((l) => l.deaths > 0 && !l.deathCause).reduce((a, l) => a + l.deaths, 0) },
+    deathsByDay: [...inWeek].sort((a, b) => a.date.localeCompare(b.date)).map((l) => l.deaths),
     tags: [...tagDays].map(([tag, days]) => ({ tag, days })).sort((a, b) => b.days - a.days),
     missedDays,
     weight,

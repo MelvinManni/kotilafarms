@@ -6,6 +6,8 @@ export type CompareRow = {
   closed: boolean;
   closedOn: string | null;
   dayOfAge: number;
+  // Deaths so far ÷ intake, day by day of age, up to the last logged day
+  mortalityByDay: { day: number; rate: number }[];
   intake: number;
   deaths: number;
   sold: number;

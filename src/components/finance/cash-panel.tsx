@@ -1,4 +1,5 @@
-// Cash position: what should be on hand, money in and out since the last count, owed (not cash yet), and Reconcile
+// Cash position: what should be on hand, money in and out since the last count, by month, owed (not cash yet), and Reconcile
+import { CashMonthChart } from "@/components/finance/cash-month-chart";
 import { Button } from "@/components/kotila/button";
 import { Figure } from "@/components/kotila/figure";
 import { Panel } from "@/components/kotila/panel";
@@ -23,6 +24,7 @@ export function CashPanel({ cash: c, canReconcile, onReconcile }: CashPanelProps
         <Figure label="Money out" value={c.moneyOut ? out(c.moneyOut) : naira(0)} sub={`${kinds} ${kinds === 1 ? "kind" : "kinds"} of spending`} size="lg" />
         <Figure label="Owed to the farm" value={naira(c.owed.total)} sub={`${c.owed.buyers} ${c.owed.buyers === 1 ? "buyer" : "buyers"} — not yet cash`} tone={c.owed.total ? "owed" : undefined} size="lg" />
       </div>
+      <CashMonthChart months={c.byMonth} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <Rows items={[...c.inRows.map((r) => ({ label: r.label, value: naira(r.value) })), { label: "Money in", value: naira(c.moneyIn), total: true }]} />

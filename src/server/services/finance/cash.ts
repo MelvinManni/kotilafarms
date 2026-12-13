@@ -1,4 +1,4 @@
-// Cash position since the last count, and recording a count (reconciliation)
+// Cash position since the last count, cash in and out by month, and recording a count (reconciliation)
 import "server-only";
 import { asc, desc, eq, isNull } from "drizzle-orm";
 import type { Executor } from "@/db";
@@ -10,6 +10,10 @@ import { queries } from "@/server/queries";
 import type { CashPayload, Reconciliation } from "@/types/finance";
 import type { SessionUser } from "@/types/session";
 import { cashSince, reconcileDifference } from "@/utils/metrics/cash-since";
+import { inOutByMonth } from "@/utils/metrics/series/in-out-by-month";
+
+// The cash chart's window
+const MONTHS = 6;
 
 async function lastReconciliation(db: Executor): Promise<(Reconciliation & { enteredAt: string }) | null> {
   const [row] = await db.select({ r: cashReconciliations, by: users.name }).from(cashReconciliations).innerJoin(users, eq(users.id, cashReconciliations.createdBy)).where(isNull(cashReconciliations.deletedAt)).orderBy(desc(cashReconciliations.date), desc(cashReconciliations.createdAt)).limit(1);
@@ -23,7 +27,7 @@ export async function cashFor(db: Executor, today: string): Promise<CashPayload>
   const c = cashSince(lines.moneyIn, lines.moneyOut, last ? { date: last.date, enteredAt: last.enteredAt, actual: last.countedCash + last.bankBalance } : null);
   const firstRecord = [...lines.moneyIn, ...lines.moneyOut].map((l) => l.date).sort()[0] ?? null;
   const since = last ? (({ enteredAt: _e, ...r }) => r)(last) : null;
-  return { since, firstRecord, opening: c.opening, moneyIn: c.moneyIn, moneyOut: c.moneyOut, shouldBeOnHand: c.shouldBeOnHand, inRows: c.inByGroup, outRows: c.outByGroup, owed: { total: owed.total.balance, buyers: owed.buyers } };
+  return { since, firstRecord, opening: c.opening, moneyIn: c.moneyIn, moneyOut: c.moneyOut, shouldBeOnHand: c.shouldBeOnHand, inRows: c.inByGroup, outRows: c.outByGroup, owed: { total: owed.total.balance, buyers: owed.buyers }, byMonth: inOutByMonth(lines.moneyIn, lines.moneyOut, { months: MONTHS, today }) };
 }
 
 export async function reconcile(db: Executor, input: { countedCash: number; bankBalance: number; note?: string | null }, actor: SessionUser, today: string) {

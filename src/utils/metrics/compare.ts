@@ -1,6 +1,6 @@
-// Comparing Sets: which figure is better in each row, and the three findings under the table
+// Comparing Sets: the best figure in each row, each Set's gap to it, and the three findings under the table
 import type { CompareRow } from "@/types/compare";
-import { count } from "@/utils/format/count";
+import { count, MINUS } from "@/utils/format/count";
 import { naira } from "@/utils/format/naira";
 import { pct } from "@/utils/format/percent";
 import { setNames } from "@/utils/format/set-names";
@@ -30,6 +30,35 @@ export function bestIn(metric: CompareMetric, rows: CompareRow[]): CompareRow | 
   if (cands.length < 2) return null;
   const [first, second] = [...cands].sort((a, b) => (metric.better === "low" ? metric.value(a)! - metric.value(b)! : metric.value(b)! - metric.value(a)!));
   return metric.value(first!) === metric.value(second!) ? null : first!;
+}
+
+// "+0.08", "−₦310", "+1.2 pts": a signed gap at the cell's own precision; null when it rounds to nothing
+function signed(diff: number, digits: number, prefix = "", suffix = ""): string | null {
+  const text = Math.abs(diff).toFixed(digits);
+  if (Number(text) === 0) return null;
+  const amount = prefix === "₦" ? count(Number(text)) : text;
+  return `${diff < 0 ? MINUS : "+"}${prefix}${amount}${suffix}`;
+}
+
+const points = (digits: number) => (diff: number) => signed(diff * 100, digits, "", " pts");
+const money = (diff: number) => signed(diff, 0, "₦");
+
+const GAP: Record<string, (diff: number) => string | null> = {
+  mortality: points(1),
+  fcr: (d) => signed(d, 2),
+  weight: (d) => signed(d / 1000, 2, "", " kg"),
+  cost: money,
+  revenue: money,
+  marginPerBird: money,
+  margin: points(2),
+  feedShare: points(0),
+  profit: money,
+};
+
+// How far a Set's figure is from the best one in its row (this value minus the best); nothing for the best itself or a tie
+export function gapToBest(metric: CompareMetric, value: number | null, best: number | null): string | null {
+  if (!metric.better || value === null || best === null || value === best) return null;
+  return GAP[metric.key]?.(value - best) ?? null;
 }
 
 export function compareFindings(rows: CompareRow[]): { title: string; body: string }[] {

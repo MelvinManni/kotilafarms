@@ -12,6 +12,7 @@ const set3 = {
   byCategory: [], feedShare: 1, prepared: "2026-09-26", period: { from: "2026-07-20", to: "2026-09-14" }, deaths: 35, liveBirds: 0,
   saleWeight: { averageGrams: 2_460, day: 42 }, performance: { feedKg: 1_990, feedSpend: 2_066_412, liveKg: 1_143.9, fcr: 1.74, feedCostPerKg: 1_806 },
   growth: { samples: [{ day: 7, grams: 190 }, { day: 42, grams: 2_460 }], standard: [{ day: 0, grams: 42 }, { day: 42, grams: 2_850 }] },
+  deathsByWeek: null, spendByMonth: [],
   largestExpenses: { rows: [], of: 58 }, unpaid: { count: 3, total: 412_000 },
 } satisfies SetReportPayload;
 

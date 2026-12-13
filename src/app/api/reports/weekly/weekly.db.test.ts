@@ -24,6 +24,9 @@ describe("weekly review API", () => {
       expect(b.review.points.map((p: { text: string }) => p.text)).toContain("No daily log for Friday and Saturday.");
       expect(q.review).toMatchObject({ title: `Set ${quiet.number}: nothing to worry about this week.`, points: [] });
       expect(q.review.allWell).toContain("Gumboro 1st dose is due tomorrow.");
+      // Logged days only: no zeros made up for Friday and Saturday
+      expect(b.facts.deathsByDay).toEqual([0, 0, 0, 0, 0]);
+      expect(q.facts.deathsByDay).toEqual([0, 0, 0, 0, 0, 0]);
       expect((await call(weekly, { query: "?week=2026-08-01" })).body.sets).toEqual([]);
     });
   });

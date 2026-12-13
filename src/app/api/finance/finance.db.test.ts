@@ -1,4 +1,4 @@
-// Finance API: Set 3's profit and loss reproduced end to end, cash position, and a cash count
+// Finance API: Set 3's profit and loss reproduced end to end, cash position, cash by month, and a cash count
 import { describe, expect, it } from "vitest";
 import { GET as cash } from "@/app/api/finance/cash/route";
 import { GET as pnl } from "@/app/api/finance/pnl/route";
@@ -26,6 +26,9 @@ describe("finance API", () => {
       const before = (await call(cash)).body;
       expect(before).toMatchObject({ since: null, moneyIn: 3_563_550, moneyOut: 2_994_800, shouldBeOnHand: 568_750, owed: { total: 0, buyers: 0 } });
       expect(before.outRows[0]).toEqual({ label: "Feed", value: 2_066_412 });
+      // Last six months to 26 Sep: day-olds out in Jul; sales in and the rest out in Sep
+      const byMonth = [["2026-04", "Apr 2026", 0, 0], ["2026-05", "May 2026", 0, 0], ["2026-06", "Jun 2026", 0, 0], ["2026-07", "Jul 2026", 0, 445_000], ["2026-08", "Aug 2026", 0, 0], ["2026-09", "Sep 2026", 3_563_550, 2_549_800]].map(([month, label, moneyIn, moneyOut]) => ({ month, label, in: moneyIn, out: moneyOut }));
+      expect(before.byMonth).toEqual(byMonth);
       signInAs(manager);
       expect((await call(count, { method: "POST", body: { countedCash: 68_750, bankBalance: 500_000 } })).status).toBe(403);
       signInAs(owner);
@@ -33,6 +36,8 @@ describe("finance API", () => {
       expect(done.body).toMatchObject({ expected: 568_750, difference: -8_750 });
       const after = (await call(cash)).body;
       expect(after).toMatchObject({ opening: 560_000, moneyIn: 0, moneyOut: 0, shouldBeOnHand: 560_000, since: { by: "Kosi", difference: -8_750 } });
+      // The months chart ignores the count
+      expect(after.byMonth).toEqual(byMonth);
       expect((await call(counts)).body).toHaveLength(1);
     });
   });

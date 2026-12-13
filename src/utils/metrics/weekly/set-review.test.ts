@@ -29,6 +29,8 @@ describe("weekly review", () => {
   it("writes Set 4's points, worst first, each with something to do", () => {
     const facts = weekFacts({ set: { number: 4, pen: "Back pen", startDate: "2026-09-02", intake: 500, sold: 0 }, week, logs: set4Logs(), samples: [{ ageDays: 14, averageGrams: 455 }, { ageDays: 21, averageGrams: 840 }, { ageDays: 24, averageGrams: 1030 }], standard: STANDARD, feedSpend: 400_000 });
     expect(facts.deaths).toMatchObject({ week: 4, lastWeek: 3, total: 18 });
+    // Days 18–24, Sunday to Saturday
+    expect(facts.deathsByDay).toEqual([0, 1, 0, 2, 0, 1, 0]);
     const finisher: FeedStockRow = { feedTypeId: "f", feed: "Finisher · Ultima", kind: "finisher", stockBags: 9, bagsPerDay: 2.3, daysLeft: 9 / 2.3, eating: [{ id: "s4", number: 4 }], lastPrice: 24_800 };
     const review = setReview({ number: 4, intake: 500, facts, week, feed: [finisher], vaccines: [vaccine({ givenOn: "2026-09-11", givenDay: 9, state: "given-late", daysLate: 2 })] });
     expect(review.title).toBe("Set 4: weight is slipping and deaths are up");
