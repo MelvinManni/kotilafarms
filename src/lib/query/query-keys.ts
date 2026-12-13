@@ -26,7 +26,10 @@ export const qk = {
     stock: () => ["feed", "stock"] as const,
     prices: (feedTypeId: string) => ["feed", "prices", feedTypeId] as const,
   },
-  health: { all: (setId?: string) => ["health", setId ?? "all"] as const },
+  health: {
+    all: (setId?: string) => ["health", setId ?? "all"] as const,
+    vetVisits: (setId?: string) => ["health", "vet-visits", setId ?? "all"] as const,
+  },
   finance: {
     cash: () => ["finance", "cash"] as const,
     pnl: (setIds: string[]) => ["finance", "pnl", [...setIds].sort()] as const,

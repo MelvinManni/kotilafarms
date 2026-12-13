@@ -1,5 +1,5 @@
-// What the Health page leads with: the most pressing vaccine, and the treatments total
-import type { HealthRecordRow, SetVaccineRow } from "@/types/health";
+// What the Health page leads with: the most pressing vaccine, the treatments total and the vet visits total
+import type { HealthRecordRow, SetVaccineRow, VetVisitRow } from "@/types/health";
 import { count } from "@/utils/format/count";
 import { shortDate } from "@/utils/format/dates";
 import { naira } from "@/utils/format/naira";
@@ -27,4 +27,12 @@ export function treatmentsSummary(rows: HealthRecordRow[]): string {
   const total = rows.reduce((a, r) => a + (r.cost ?? 0), 0);
   const since = rows.map((r) => r.date).sort()[0]!;
   return `${sets} · ${naira(total)} since ${shortDate(since, false)}`;
+}
+
+// "3 visits · ₦45,000 since 2 Dec"
+export function vetVisitsSummary(rows: VetVisitRow[]): string {
+  if (rows.length === 0) return "Nothing recorded yet";
+  const total = rows.reduce((a, r) => a + (r.cost ?? 0), 0);
+  const since = rows.map((r) => r.date).sort()[0]!;
+  return `${count(rows.length)} ${rows.length === 1 ? "visit" : "visits"} · ${naira(total)} since ${shortDate(since, false)}`;
 }

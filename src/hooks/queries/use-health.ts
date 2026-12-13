@@ -1,11 +1,16 @@
-// Health: a Set's vaccines, marking a dose, treatments (through the outbox), and the default schedule
+// Health: a Set's vaccines, marking a dose, treatments and vet visits (through the outbox), and the default schedule
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrentUser } from "@/lib/auth/current-user";
 import { submitViaOutbox } from "@/lib/offline/submit";
 import { apiFetch } from "@/lib/query/fetcher";
 import { qk } from "@/lib/query/query-keys";
 import type { HealthRecordCreateInput, SetSchedule, VaccineMark, VaccineSchedule } from "@/schemas/health";
-import type { HealthRecordRow, ScheduleDefault, SetVaccineRow } from "@/types/health";
+import type { RemoveWithReason } from "@/schemas/farm-loan";
+import type { VetVisitCreateInput } from "@/schemas/vet-visit";
+import type { HealthRecordRow, ScheduleDefault, SetVaccineRow, VetVisitRow } from "@/types/health";
+
+// A treatment or vet visit can carry a cost, so money figures refresh with it
+const HEALTH_AND_MONEY = [["health"], ["expenses"], ["finance"], qk.sets.all()];
 
 export function useSetVaccines(setId: string) {
   return useQuery({ queryKey: qk.sets.vaccines(setId), queryFn: ({ signal }) => apiFetch<SetVaccineRow[]>(`/api/sets/${setId}/vaccines`, { signal }) });
@@ -34,7 +39,36 @@ export function useAddHealthRecord() {
     mutationFn: ({ clientId, ...payload }: HealthRecordCreateInput) => submitViaOutbox({ type: "healthRecord.create", clientId, userId: user.id, payload }),
     onSuccess: ({ state }) => {
       if (state !== "sent") return;
-      for (const key of [["health"], ["expenses"], ["finance"], qk.sets.all()]) void client.invalidateQueries({ queryKey: key });
+      for (const key of HEALTH_AND_MONEY) void client.invalidateQueries({ queryKey: key });
+    },
+  });
+}
+
+export function useVetVisits(setId?: string) {
+  const query = setId ? `?setId=${setId}` : "";
+  return useQuery({ queryKey: qk.health.vetVisits(setId), queryFn: ({ signal }) => apiFetch<VetVisitRow[]>(`/api/health/vet-visits${query}`, { signal }) });
+}
+
+// Vet visits go through the outbox too: no signal needed, never recorded twice
+export function useAddVetVisit() {
+  const client = useQueryClient();
+  const user = useCurrentUser();
+  return useMutation({
+    mutationFn: ({ clientId, ...payload }: VetVisitCreateInput) => submitViaOutbox({ type: "vetVisit.create", clientId, userId: user.id, payload }),
+    onSuccess: ({ state }) => {
+      if (state !== "sent") return;
+      for (const key of HEALTH_AND_MONEY) void client.invalidateQueries({ queryKey: key });
+    },
+  });
+}
+
+// Owners only; the visit's expense goes with it
+export function useRemoveVetVisit() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: RemoveWithReason & { id: string }) => apiFetch<void>(`/api/health/vet-visits/${id}`, { method: "DELETE", body: { reason } }),
+    onSuccess: () => {
+      for (const key of HEALTH_AND_MONEY) void client.invalidateQueries({ queryKey: key });
     },
   });
 }

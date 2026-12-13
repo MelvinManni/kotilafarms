@@ -1,5 +1,5 @@
 "use client";
-// Confirm removing a farm loan or a repayment, with a reason kept in the history
+// Confirm removing a record, with a reason kept in the history
 import { useState } from "react";
 import { Button } from "@/components/kotila/button";
 import { TextInput } from "@/components/kotila/fields/text-input";
