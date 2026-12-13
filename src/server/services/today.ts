@@ -7,15 +7,14 @@ import { can } from "@/lib/auth/roles";
 import { canOpenPath } from "@/constants/route-access";
 import { missingLogDays } from "@/server/services/daily-logs/missing";
 import { outstanding } from "@/server/services/sales/list";
+import { growthSetFor } from "@/server/services/sets/growth-set";
 import { listSets } from "@/server/services/sets/list";
 import type { Role } from "@/types/role";
 import type { TodayPayload } from "@/types/today";
 import { addDays } from "@/utils/dates/add-days";
 import { todayTasks } from "@/utils/metrics/today-tasks";
-import { listWeights } from "@/server/services/weights";
 import { feedStockFor } from "@/server/services/feed/stock";
 import { eachQuery, queries } from "@/server/queries";
-import { growthSummary } from "@/utils/metrics/growth-summary";
 
 export async function todayFor(db: Executor, role: Role, today: string): Promise<TodayPayload> {
   const sets = (await listSets(db, role, today)).filter((s) => s.status !== "closed");
@@ -36,11 +35,8 @@ export async function todayFor(db: Executor, role: Role, today: string): Promise
       .map((i) => ({ person: d.person, setId: i.setId!, date: i.date! })),
   );
   // The running Set furthest under its standard leads the growth panel
-  const gaps = await eachQuery(db, sets.filter((s) => samples.some((w) => w.setId === s.id)), async (s) => {
-    const w = await listWeights(db, s.id);
-    return { setId: s.id, gap: growthSummary(w.samples, w.standard)?.gap ?? 0 };
-  });
-  const growthSetId = gaps.sort((a, b) => a.gap - b.gap)[0]?.setId ?? null;
+  const growth = await growthSetFor(db, sets.filter((s) => samples.some((w) => w.setId === s.id)).map((s) => s.id));
+  const growthSetId = growth?.setId ?? null;
   const feed = (await feedStockFor(db, today)).rows;
   // Everyone sees the task; the link only when this role can open the page
   const tasks = todayTasks({ today, sets, loggedToday, vaccines, weekLogs: logs, samples, waiting, feed }).map((t) => (t.href && !canOpenPath(t.href, role) ? { ...t, href: undefined } : t));

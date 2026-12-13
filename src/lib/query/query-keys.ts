@@ -39,6 +39,7 @@ export const qk = {
     farmLoans: () => ["finance", "farm-loans"] as const,
   },
   reports: {
+    overview: () => ["reports", "overview"] as const,
     set: (setIds: string[]) => ["reports", "set", [...setIds].sort()] as const,
     weekly: (week: string) => ["reports", "weekly", week] as const,
     compare: (setIds: string[]) => ["reports", "compare", setIds] as const,
