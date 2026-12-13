@@ -26,7 +26,7 @@ No single layer is trusted alone.
 | # | Layer | Stops |
 | --- | --- | --- |
 | 1 | Save button disabled while saving; `clientId` fixed per open form | Double taps |
-| 2 | Outbox key is `mutationId`; a still-pending create is **edited in place**, not queued twice | Two queue rows for one entry |
+| 2 | Outbox key is `mutationId`; an entry that has **never left the phone** is edited in place, not queued twice | Two queue rows for one entry |
 | 3 | One sync runner at a time (Web Locks: `navigator.locks.request('kotila-sync')`) | Two tabs sending the same batch |
 | 4 | `sync_mutations` ledger, written in the **same transaction** as the record | Replays after a lost response, a crash or a timeout |
 | 5 | `UNIQUE(clientId)` on every table | Replays after the ledger row has been pruned |
@@ -83,16 +83,25 @@ type OutboxItem = {
   attempts: number;
   nextAttemptAt: string;
   sendingSince?: string;
+  handedOff?: boolean;         // has left the phone at least once (set by the claim, never cleared)
+  follows?: string;            // a later daily-log change: takes its baseVersion from this earlier change
   serverId?: string;
+  serverVersion?: number;      // version the server gave this change
   error?: { code: string; message: string };
 };
 ```
+
+Entries saved before `handedOff` existed count as handed off when they are past `pending` or have `attempts > 0` (`src/lib/offline/handed-off.ts`).
 
 Rules:
 
 - **One write path.** These seven types always go through the outbox, online or not. Online, the worker sends at once. There is no second "online" code path to drift out of step.
 - **Validate before queueing** with the same zod schema the server uses, so rejections are rare.
-- **Edit a pending create in place.** If the item is still `pending`, change its payload (the `mutationId` stays; nothing was sent yet). If it is `sending` or `sent`, queue a new mutation with the same `clientId` and a `baseVersion`.
+- **One transaction for every read-then-write.** `enqueue` reads the record's entries and writes the change in one IndexedDB readwrite transaction. The worker takes a batch with `claimBatch`, which picks the due entries **and** marks them `sending` (and `handedOff`) in one readwrite transaction, then posts exactly the copies it claimed. IndexedDB runs the two one after the other, so an edit lands either before the claim (and is in the post) or after it (and becomes a new change). Nothing is ever marked `sent` with a payload the server didn't get.
+- **Edit in place only what never left the phone.** If the entry is `pending` and not `handedOff`, change its payload (same `mutationId`; the server has never seen it). Once handed off, the server may already hold that `mutationId` (a timeout or a 5xx after it saved, a send reset after a crash), and the same id with a new payload would be refused as `MUTATION_ID_REUSED`. So a change to a handed-off entry is never written into it:
+  - **Same payload again:** nothing new; the earlier entry is returned.
+  - **Daily log:** a new mutation (new `mutationId`, same `clientId`) that `follows` the earlier one. It waits until the earlier one is `sent`, then is claimed with `baseVersion` = the version the server gave the earlier one, so the server applies it as an edit (or records a conflict if someone else changed the log meanwhile). If the earlier change was already confirmed and the form gave its own `baseVersion` (from the server's copy), that one is kept. With no version at all the server would quietly keep the first copy, so such a change is turned down on the phone instead (`ALREADY_SENT`).
+  - **Creates** (expense, weights, feed, ingredients, medicine, vet visit): the server keeps the first copy of a `clientId` and answers `duplicate` to any later one, so the change could never apply. The new entry is saved straight away as `rejected`, code `ALREADY_SENT`: *This entry was already sent, so this change wasn't saved. Open the saved entry to change it.* The first copy still goes. The form shows the message; nothing is lost quietly.
 - **Order per record.** A mutation is not sent until earlier mutations for the same `clientId` are `sent`.
 - **Keep the queue safe.** Call `navigator.storage.persist()` after sign-in. If IndexedDB is not available, say so plainly: *This browser can't keep entries offline.*
 - **Keep sent items 7 days** so lists can show what came from this phone, then prune.
@@ -101,7 +110,7 @@ Rules:
 
 - **Runs** on `online`, when the app comes to the front, right after a save, every 60 s while online with work waiting, and on the service worker `sync` event where the browser supports Background Sync.
 - **One runner** across tabs via Web Locks (`ifAvailable: true`; if the lock is taken, skip).
-- **Stuck items:** on start, any `sending` item older than 2 minutes goes back to `pending`. Safe, because the ledger makes resends harmless.
+- **Stuck items:** any `sending` item older than 2 minutes goes back to `pending`, keeping `handedOff`. This runs on **every trigger**, before the check for work (`workWaiting`), and again when the worker starts, so an entry left `sending` by a closed tab goes even when nothing else is waiting. Safe, because the ledger makes resends harmless and a handed-off payload never changes.
 - **Batches** of up to 25, oldest first. The server handles each mutation in its own transaction, in order, so one bad entry does not block the rest.
 - **Outcomes:**
 
@@ -111,6 +120,7 @@ Rules:
 | `conflict` | `conflict` | *1 entry needs a look* |
 | `rejected` (validation, permission) | `rejected` with the message | The entry with the reason and **Fix** or **Remove** (remove asks first) |
 | Network error, timeout, 5xx | stays `pending`; `attempts + 1`; `nextAttemptAt` = now + min(30 s × 2^attempts, 30 min) ± 20 % | *Offline · 3 waiting* |
+| `200` with no result for an entry, or a reply that isn't JSON (a Wi-Fi sign-in page) | that entry backs off like a network error; never left `sending` | *Offline · 3 waiting* |
 | 401 | pause the worker | *Sign in again to send 3 entries* (queue kept) |
 
 - An item is **never deleted automatically** unless it is `sent` and older than 7 days.
@@ -158,7 +168,7 @@ Online-only creates (sales, payments, …) still send a `clientId` made when the
 - Screens read the signed-in person from the page (`useCurrentUser`), not a session fetch, so they open offline.
 - Results also include `"retry"`: the server hit a problem it may not hit next time; the phone backs off and tries again.
 - The sync sheet (tap the sync status) lists what is on the phone, entries turned down (with why, and Remove), clashes, and **Send now**, which ignores the backoff.
-- Saving with no signal confirms in place ("Saved on this phone") instead of loading another page.
+- Saving with no signal confirms in place ("Saved on this phone") instead of loading another page. If the send right after a save throws, the save still answers "on this phone"; the entry is already in the outbox.
 - Managers settle clashes from the sync sheet: both versions side by side, keep one; the choice is audited.
 - The React Query cache is kept in IndexedDB for 7 days and refreshed as soon as the app opens; signing out clears it and the cached pages.
 - Weight samples (P2.1) use the same path: `weightSample.create`, payload carries `setId`; the phone warns before saving the same weights twice on one day, and the server flags a match with `possibleDuplicateOf`.
@@ -188,5 +198,8 @@ Unit (Vitest, server service against a test database, and the outbox with `fake-
 8. `sending` item older than 2 minutes is resent; still one row.
 9. Rejected item stays in the outbox until the person removes it.
 10. Matching expense from another device → saved with `possibleDuplicateOf`.
+11. An edit saved between the claim and the post is either in the post or a new change; what is marked `sent` is always what was posted (`outbox-claim.test.ts`, `sync-worker.test.ts`).
+12. An entry stuck in `sending` on its own is freed by the next trigger (`outbox.test.ts`).
+13. A change to a handed-off entry: a daily log becomes a new mutation with the right `baseVersion`; a create is turned down with `ALREADY_SENT` and the first copy still goes (`outbox-enqueue.test.ts`); the server's side of both (`sync.db.test.ts`).
 
 Playwright (P3.5): log offline, reload, go online → one row; kill the network mid-sync → one row.

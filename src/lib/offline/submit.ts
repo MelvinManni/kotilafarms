@@ -1,7 +1,7 @@
 // Save through the outbox, then try to send straight away; the answer never waits on a missing network
-import { enqueue } from "@/lib/offline/outbox";
-import { onOutboxChange } from "@/lib/offline/outbox-events";
 import { listOutbox } from "@/lib/offline/outbox";
+import { enqueue } from "@/lib/offline/outbox-enqueue";
+import { onOutboxChange } from "@/lib/offline/outbox-events";
 import type { OutboxItem } from "@/lib/offline/outbox-types";
 import { syncNow } from "@/lib/offline/sync-worker";
 
@@ -30,8 +30,16 @@ function settle(item: OutboxItem, ms: number): Promise<OutboxItem> {
 export async function submitViaOutbox(entry: Parameters<typeof enqueue>[0]): Promise<Submitted> {
   const offline = typeof navigator !== "undefined" && !navigator.onLine;
   const item = await enqueue({ ...entry, enteredOfflineAt: offline ? new Date().toISOString() : undefined });
+  // A change the outbox can't send (already sent) is turned down straight away
+  if (item.status === "rejected") return { item, state: "rejected" };
   if (offline) return { item, state: "on-phone" };
-  const { outcome } = await syncNow(entry.userId);
+  let outcome;
+  try {
+    ({ outcome } = await syncNow(entry.userId));
+  } catch {
+    // It is saved here already; the next try sends it
+    return { item, state: "on-phone" };
+  }
   const latest = outcome === "busy" ? await settle(item, 6_000) : ((await listOutbox(entry.userId)).find((i) => i.mutationId === item.mutationId) ?? item);
   return { item: latest, state: stateOf(latest) };
 }

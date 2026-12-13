@@ -2,7 +2,8 @@
 import { MAX_BATCH, type SyncResult } from "@/schemas/sync";
 import { deviceId } from "@/lib/offline/device-id";
 import { writeMeta } from "@/lib/offline/idb";
-import { applyResults, backOff, listOutbox, markSending, pendingSummary, pruneSent, readyToSend, resetStuck } from "@/lib/offline/outbox";
+import { applyResults, backOff, listOutbox, pendingSummary, pruneSent, resetStuck } from "@/lib/offline/outbox";
+import { claimBatch } from "@/lib/offline/outbox-claim";
 import type { OutboxItem } from "@/lib/offline/outbox-types";
 
 export type SyncOutcome = "done" | "offline" | "unauthorized" | "busy";
@@ -29,10 +30,9 @@ async function run(userId: string, results: SyncResult[], force: boolean): Promi
   await pruneSent();
   let sent = false;
   for (let round = 0; round < 8; round++) {
-    const batch = await readyToSend(userId, force ? Number.MAX_SAFE_INTEGER : Date.now(), MAX_BATCH);
+    const batch = await claimBatch(userId, Date.now(), MAX_BATCH, force);
     if (!batch.length) break;
     const ids = batch.map((i) => i.mutationId);
-    await markSending(ids);
     let res: Response;
     try {
       res = await post(userId, batch);
@@ -49,9 +49,15 @@ async function run(userId: string, results: SyncResult[], force: boolean): Promi
       await backOff(ids);
       return "done";
     }
-    const body = (await res.json()) as { results: SyncResult[] };
-    await applyResults(body.results);
-    results.push(...body.results);
+    // A reply that isn't ours (a Wi-Fi sign-in page, say) answers nothing
+    const body = (await res.json().catch(() => null)) as { results?: unknown } | null;
+    const answered = (Array.isArray(body?.results) ? (body.results as SyncResult[]) : []).filter((r) => ids.includes(r?.mutationId));
+    await applyResults(answered);
+    // Anything the server didn't answer for is tried again later, never left "sending"
+    const missing = ids.filter((id) => !answered.some((r) => r.mutationId === id));
+    if (missing.length) await backOff(missing);
+    if (!answered.length) return "offline";
+    results.push(...answered);
     sent = true;
   }
   // Tell the server what is still waiting here now, so Today stops saying it's on this phone

@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { onOutboxChange } from "@/lib/offline/outbox-events";
-import { readyToSend } from "@/lib/offline/outbox";
+import { workWaiting } from "@/lib/offline/outbox";
 import { syncActivity } from "@/lib/offline/sync-activity";
 import { syncNow } from "@/lib/offline/sync-worker";
 
@@ -13,7 +13,8 @@ export function SyncRunner({ userId }: { userId: string }) {
     let stopped = false;
     const run = async () => {
       if (stopped || !navigator.onLine || syncActivity.get().sending) return;
-      if (!(await readyToSend(userId)).length) return;
+      // Frees a send stuck by a closed tab first, or an entry stuck on its own would never go
+      if (!(await workWaiting(userId).catch(() => false))) return;
       syncActivity.set({ sending: true });
       const { outcome, results } = await syncNow(userId).catch(() => ({ outcome: "offline" as const, results: [] }));
       syncActivity.set({ sending: false, ...(outcome === "done" ? { lastSyncedAt: new Date().toISOString() } : {}) });

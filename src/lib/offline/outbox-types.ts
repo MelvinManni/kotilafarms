@@ -21,4 +21,10 @@ export type OutboxItem = {
   conflictId?: string;
   error?: { code: string; message: string };
   sentAt?: string;
+  // Has left the phone at least once, so the server may already hold this mutationId (read through wasHandedOff)
+  handedOff?: boolean;
+  // A later change to a daily log: its baseVersion comes from the version the server gave this earlier change
+  follows?: string;
+  // Version the server gave this change
+  serverVersion?: number;
 };

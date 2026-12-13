@@ -2,7 +2,9 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetOfflineDbForTests } from "@/lib/offline/idb";
-import { applyResults, backOff, enqueue, listOutbox, markSending, pruneSent, readyToSend, removeItem, resetStuck } from "@/lib/offline/outbox";
+import { applyResults, backOff, listOutbox, pruneSent, readyToSend, removeItem, resetStuck, workWaiting } from "@/lib/offline/outbox";
+import { claimBatch } from "@/lib/offline/outbox-claim";
+import { enqueue } from "@/lib/offline/outbox-enqueue";
 
 const user = "u1";
 const log = (clientId: string, deaths: number, extra: Record<string, unknown> = {}) => ({ type: "dailyLog.upsert" as const, clientId, userId: user, payload: { setId: "s4", date: "2026-09-26", deaths, ...extra } });
@@ -24,7 +26,7 @@ describe("outbox", () => {
 
   it("queues a new change once the first has started sending, and holds it until the first is sent", async () => {
     const a = await enqueue(log("c1", 2));
-    await markSending([a.mutationId]);
+    await claimBatch(user);
     const b = await enqueue(log("c1", 3, { baseVersion: 1 }));
     expect(b.mutationId).not.toBe(a.mutationId);
     expect(await readyToSend(user)).toHaveLength(0);
@@ -34,11 +36,21 @@ describe("outbox", () => {
 
   it("sends a stuck entry again after two minutes (the server drops the repeat)", async () => {
     const a = await enqueue(log("c1", 2), 0);
-    await markSending([a.mutationId], 0);
+    await claimBatch(user, 0);
     await resetStuck(60_000);
     expect(await readyToSend(user, 60_000)).toHaveLength(0);
     await resetStuck(3 * 60_000);
     expect((await readyToSend(user, 3 * 60_000)).map((i) => i.mutationId)).toEqual([a.mutationId]);
+  });
+
+  it("frees an entry stuck on its own when any sync trigger checks for work", async () => {
+    const a = await enqueue(log("c1", 2), 0);
+    await claimBatch(user, 0);
+    // Tab closed mid-send: nothing else is due, so only the check itself can free it
+    expect(await workWaiting(user, 60_000)).toBe(false);
+    expect((await listOutbox(user))[0]!.status).toBe("sending");
+    expect(await workWaiting(user, 3 * 60_000)).toBe(true);
+    expect((await listOutbox(user))[0]).toMatchObject({ mutationId: a.mutationId, status: "pending", handedOff: true });
   });
 
   it("keeps a turned-down entry until the person removes it", async () => {

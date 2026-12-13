@@ -84,6 +84,28 @@ describe("sync API", () => {
     });
   });
 
+  it("takes a later change under a new entry id as an edit only with a version; a create keeps its first copy", async () => {
+    await withApi(async (tx) => {
+      const { owner, manager } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      signInAs(manager);
+      const clientId = crypto.randomUUID();
+      await send([logMutation(manager.id, set.id, {}, clientId)]);
+      // No version: the server sees the same entry again and keeps it as it was (so the phone always adds one)
+      const bare = await send([logMutation(manager.id, set.id, { deaths: 3 }, clientId)]);
+      expect(bare.body.results[0]).toMatchObject({ status: "duplicate", version: 1 });
+      const edit = await send([logMutation(manager.id, set.id, { deaths: 3, baseVersion: 1 }, clientId)]);
+      expect(edit.body.results[0]).toMatchObject({ status: "applied", version: 2 });
+      expect((await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id)))[0]).toMatchObject({ deaths: 3, version: 2 });
+      // A changed create under a new entry id is not applied (so the phone turns it down instead of sending it)
+      const [cat] = await tx.select().from(expenseCategories).where(eq(expenseCategories.key, "litter"));
+      const bill = (amount: number) => ({ mutationId: crypto.randomUUID(), clientId: "8f1c6a52-3d1e-4c43-9b8e-2f6f5d1a7e10", type: "expense.create", userId: manager.id, payload: { date: "2026-09-26", categoryId: cat!.id, description: "Sawdust", amount, setId: set.id, overhead: false } });
+      await send([bill(18_500)]);
+      expect((await send([bill(20_000)])).body.results[0].status).toBe("duplicate");
+      expect((await tx.select().from(expenses).where(eq(expenses.description, "Sawdust"))).map((e) => e.amount)).toEqual([18_500]);
+    });
+  });
+
   it("rejects entries that are wrong, from someone else, or not allowed — without stopping the rest", async () => {
     await withApi(async (tx) => {
       const { owner, manager, recorder } = await readyFarm(tx);
