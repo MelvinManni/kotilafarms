@@ -288,6 +288,39 @@ describe("sync: a fix of your own entry made before it arrived", () => {
     });
   });
 
+  it("follows the usual rules when the log itself was started more than 7 days ago", async () => {
+    await withApi(async (tx) => {
+      const { owner, recorder } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      apiState.today = "2026-09-27";
+      signInAs(recorder);
+      const clientId = crypto.randomUUID();
+      const first = logMutation(recorder.id, set.id, {}, clientId);
+      await send([first]);
+      // The entry is fresh, but the log is old: each fix must not restart the 7 days
+      await tx.update(dailyLogs).set({ createdAt: sql`now() - make_interval(days => 8)` }).where(eq(dailyLogs.setId, set.id));
+      expect((await send([fixOf(first, recorder.id, set.id, clientId)])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "forbidden" } });
+      expect((await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id)))[0]).toMatchObject({ deaths: 2, version: 1 });
+    });
+  });
+
+  it("follows the usual rules when the person fixing the log didn't start it", async () => {
+    await withApi(async (tx) => {
+      const { owner, manager, recorder } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      apiState.today = "2026-09-27";
+      signInAs(recorder);
+      const clientId = crypto.randomUUID();
+      await send([logMutation(recorder.id, set.id, {}, clientId)]);
+      // A manager's reasoned edit of the recorder's log can't vouch for a second edit with no reason
+      signInAs(manager);
+      const edit = logMutation(manager.id, set.id, { deaths: 3, baseVersion: 1, reason: "Counted again" }, clientId);
+      expect((await send([edit])).body.results[0]).toMatchObject({ status: "applied", version: 2 });
+      expect((await send([fixOf(edit, manager.id, set.id, clientId, { deaths: 4, baseVersion: 2 })])).body.results[0]).toMatchObject({ status: "rejected" });
+      expect((await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id)))[0]).toMatchObject({ deaths: 3, version: 2 });
+    });
+  });
+
   it("follows the usual rules when the entry it names is someone else's", async () => {
     await withApi(async (tx) => {
       const { owner, manager, recorder } = await readyFarm(tx);

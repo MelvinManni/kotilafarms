@@ -20,9 +20,12 @@ export function correctionReason(amends: string, typed?: string) {
 
 type LogRow = typeof dailyLogs.$inferSelect;
 
-// `amends` is an entry this person sent from this device in the last 7 days that really saved this log, and nobody changed the log since
-export async function isOwnCorrection(db: Executor, amends: string, actor: SessionUser, deviceId: string | null | undefined, log: LogRow): Promise<boolean> {
-  if (!deviceId) return false;
+const WINDOW_MS = CORRECTION_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+
+// `amends` is an entry this person sent from this device in the last 7 days that really saved this log, and nobody changed the log since.
+// The log must also be theirs and made in the last 7 days, so a correction can't outlive its window or reach a log someone else started.
+export async function isOwnCorrection(db: Executor, amends: string, actor: SessionUser, deviceId: string | null | undefined, log: LogRow, now = Date.now()): Promise<boolean> {
+  if (!deviceId || log.createdBy !== actor.id || now - log.createdAt.getTime() > WINDOW_MS) return false;
   const [entry] = await db
     .select()
     .from(syncMutations)
