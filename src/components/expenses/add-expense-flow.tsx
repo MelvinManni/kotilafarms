@@ -2,11 +2,12 @@
 // Add an expense: pick Feed, Health or Others, then that kind's form, in one step flow (or straight on a form from Feed and Health)
 import { useState } from "react";
 import { AddExpenseFormStep } from "@/components/expenses/add-expense-form-step";
-import { firstSub, startStep, type AddExpenseStart, type ExpenseKind, type ExpenseSub } from "@/components/expenses/add-expense-start";
 import { ExpenseTypeStep } from "@/components/expenses/expense-type-step";
 import { StepFlow } from "@/components/kotila/step-flow/step-flow";
 import { useStepFlow } from "@/components/kotila/step-flow/use-step-flow";
 import { FORM_COPY, PICKER_COPY } from "@/constants/add-expense";
+import type { AddExpenseStart, ExpenseKind, ExpenseSub } from "@/types/add-expense";
+import { firstSub, startStep } from "@/utils/expenses/add-expense-start";
 
 const STEPS = ["pick", "form"] as const;
 

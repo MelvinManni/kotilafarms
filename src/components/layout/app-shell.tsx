@@ -19,6 +19,7 @@ import { can } from "@/lib/auth/roles";
 import { rememberUser } from "@/lib/offline/remembered-user";
 import type { SessionUser } from "@/types/session";
 import { cn } from "@/utils/cn";
+import { addExpenseHref } from "@/utils/expenses/add-expense-start";
 
 export function AppShell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const pathname = usePathname();
@@ -70,7 +71,7 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
               onPress={(id) => {
                 if (id === "more") setSheet("more");
                 // Quick actions sheet lands later in this plan; for now jump straight to Add an expense
-                if (id === "quick") router.push("/expenses?add=1");
+                if (id === "quick") router.push(addExpenseHref());
               }}
             />
           </div>

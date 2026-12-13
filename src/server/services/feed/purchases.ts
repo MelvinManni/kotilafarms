@@ -10,6 +10,7 @@ import { categoryIdByKey } from "@/server/services/expenses/category-by-key";
 import type { FeedPurchaseCreate } from "@/schemas/feed";
 import type { FeedPurchaseRow } from "@/types/feed";
 import type { SessionUser } from "@/types/session";
+import { bags } from "@/utils/format/bags";
 import { feedName } from "@/utils/format/feed-name";
 
 export async function createFeedPurchase(db: Executor, input: FeedPurchaseCreate, actor: SessionUser, meta: EntryMeta = {}) {
@@ -24,10 +25,12 @@ export async function createFeedPurchase(db: Executor, input: FeedPurchaseCreate
     const kgPerBag = input.kgPerBag ?? type.kgPerBag;
     const attribution = { setId: input.setId, overhead: input.overhead, date: input.date, capitalItem: false, enteredOfflineAt: meta.enteredOfflineAt };
     const from = { deviceId: meta.deviceId };
-    const description = supplier ? `${input.bags} bags ${name} · ${supplier}` : `${input.bags} bags ${name}`;
+    // "1 bag starter", "20 bags finisher"
+    const what = `${bags(input.bags)} ${name}`;
+    const description = supplier ? `${what} · ${supplier}` : what;
     const { expense } = await createExpense(tx, { ...attribution, clientId: crypto.randomUUID(), categoryId: await categoryIdByKey(tx, "feed"), description, amount: input.total }, actor, from);
     const transport = input.transportCost > 0
-      ? (await createExpense(tx, { ...attribution, clientId: crypto.randomUUID(), categoryId: await categoryIdByKey(tx, "transport"), description: `Transport for ${input.bags} bags ${name}`, amount: input.transportCost }, actor, from)).expense
+      ? (await createExpense(tx, { ...attribution, clientId: crypto.randomUUID(), categoryId: await categoryIdByKey(tx, "transport"), description: `Transport for ${what}`, amount: input.transportCost }, actor, from)).expense
       : null;
     const { setId: _s, overhead: _o, ...fields } = input;
     const [purchase] = await tx.insert(feedPurchases).values({ ...fields, supplier, kgPerBag, expenseId: expense.id, transportExpenseId: transport?.id ?? null, createdBy: actor.id }).returning();

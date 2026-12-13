@@ -171,7 +171,7 @@ Online-only creates (sales, payments, …) still send a `clientId` made when the
   | `healthRecord.create` | treatments | the treatment, and a Medicine and vaccines expense when it has a cost |
   | `vetVisit.create` | vet visits | the visit, and a Vet visits expense when it has a cost |
 
-  Each service is once per `clientId`, so a resend returns the same rows. `expense.create` refuses the three sectioned categories (Feed, Medicine and vaccines, Vet visits) the same way `POST /api/expenses` does. The sync sheet names them "Feed purchase · Fri 25 Sep", "Ingredients · Fri 25 Sep", "Medicine · Glucose" and "Vet visit · Fri 25 Sep" (`src/lib/offline/describe-item.ts`), and the Feed and Health pages list their own unsent entries ("On this phone").
+  Each service is once per `clientId`, so a resend returns the same rows. `expense.create` refuses the three sectioned categories (Feed, Medicine and vaccines, Vet visits) the same way `POST /api/expenses` does. The sync sheet names them "Feed purchase · Fri 25 Sep", "Ingredients · Fri 25 Sep", "Medicine · Glucose" and "Vet visit · Fri 25 Sep" (`src/lib/offline/describe-item.ts`), and the Feed and Health pages list their own unsent entries ("On this phone"). The Expenses page lists unsent entries of all five money-out kinds (`expense.create` and the four above) in the same shared list (`src/components/offline/on-this-phone.tsx`), named the same way.
 - Code: `src/lib/offline/*` (outbox, worker, submit), `src/server/services/sync/*`, `src/app/api/sync`, `src/app/api/conflicts`, `src/components/offline/*`.
 
 ## Tests that must exist

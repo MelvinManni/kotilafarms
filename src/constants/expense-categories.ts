@@ -14,6 +14,12 @@ export const SECTIONED_COPY: Record<"feed" | "health", string> = {
   health: "Record medicine and vet visits under Health.",
 };
 
+// Settings › Expense categories tags each sectioned category with where it is recorded
+export const SECTION_TAG: Record<"feed" | "health", string> = {
+  feed: "Recorded under Feed",
+  health: "Recorded under Health",
+};
+
 export function isSectionedKey(key: string): key is SectionedKey {
   return (SECTIONED_CATEGORY_KEYS as readonly string[]).includes(key);
 }

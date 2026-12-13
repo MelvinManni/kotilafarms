@@ -12,13 +12,13 @@ export function StepPanel({ step, direction, children, className }: StepPanelPro
   const inner = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | null>(null);
 
-  // Measure the step's content; the wrapper animates to that height (auto until the first measurement)
+  // Measure the step with its 4px inset; the wrapper animates to that height (auto until the first measurement)
   useLayoutEffect(() => {
     const el = inner.current;
     if (!el) return;
     setHeight(el.getBoundingClientRect().height);
-    const watcher = new ResizeObserver(([entry]) => entry && setHeight(entry.contentRect.height));
-    watcher.observe(el);
+    const watcher = new ResizeObserver(([entry]) => entry && setHeight(entry.borderBoxSize?.[0]?.blockSize ?? entry.target.getBoundingClientRect().height));
+    watcher.observe(el, { box: "border-box" });
     return () => watcher.disconnect();
   }, [step]);
 
@@ -29,15 +29,16 @@ export function StepPanel({ step, direction, children, className }: StepPanelPro
     target?.focus({ preventScroll: true });
   }, [step]);
 
+  // The clip box reaches 4px past the content on every side (-m-1 outside, p-1 inside), so focus rings aren't cut
   return (
     <div
-      className={cn("h-(--step-height) overflow-hidden transition-height duration-300 ease-in-out-strong", className)}
+      className={cn("-m-1 h-(--step-height) overflow-hidden transition-height duration-300 ease-in-out-strong", className)}
       style={{ "--step-height": height === null ? "auto" : `${height}px` } as CSSProperties}
     >
       <div
         key={step}
         ref={inner}
-        className={cn("animate-in fade-in duration-250 ease-out-strong motion-reduce:animate-none", direction === "forward" ? "slide-in-from-right-4" : "slide-in-from-left-4")}
+        className={cn("p-1 animate-in fade-in duration-250 ease-out-strong motion-reduce:animate-none", direction === "forward" ? "slide-in-from-right-4" : "slide-in-from-left-4")}
       >
         {children}
       </div>

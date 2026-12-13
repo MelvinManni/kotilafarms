@@ -11,6 +11,7 @@ import { Panel } from "@/components/kotila/panel";
 import { PageHeader } from "@/components/layout/page-header";
 import { GrowthPanel } from "@/components/weights/growth-panel";
 import type { TodayPayload } from "@/types/today";
+import { addExpenseHref } from "@/utils/expenses/add-expense-start";
 import { fullDay } from "@/utils/format/dates";
 
 export function ManagerToday({ data }: { data: TodayPayload }) {
@@ -22,7 +23,7 @@ export function ManagerToday({ data }: { data: TodayPayload }) {
         title="Today on the farm"
         actions={
           <>
-            <Button icon="receipt" href="/expenses?add=1">Add expense</Button>
+            <Button icon="receipt" href={addExpenseHref()}>Add expense</Button>
             {data.sets.length ? <Button variant="primary" icon="plus" href="/log">Log today</Button> : null}
           </>
         }

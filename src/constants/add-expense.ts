@@ -1,11 +1,18 @@
-// Add an expense: the three picks, and each step's title (the progress) and one-line description
+// Add an expense: the three picks, the forms under Feed and Health, and each step's title (the progress) and one-line description
 import type { IconName } from "@/svgs/icon-paths";
+import type { ExpenseKind, ExpenseSub } from "@/types/add-expense";
 
-export const EXPENSE_KINDS: { value: "feed" | "health" | "others"; label: string; hint: string; icon: IconName }[] = [
+export const EXPENSE_KINDS: { value: ExpenseKind; label: string; hint: string; icon: IconName }[] = [
   { value: "feed", label: "Feed", hint: "Bags of feed, raw ingredients", icon: "feed" },
   { value: "health", label: "Health", hint: "Medicine, vaccines, a vet visit", icon: "health" },
   { value: "others", label: "Others", hint: "Birds, transport, brooding, litter, labour, equipment, defeathering and gutting, misc", icon: "receipt" },
 ];
+
+// The two forms under Feed and under Health; the first is where the kind opens
+export const SUB_CHOICES = {
+  feed: [{ value: "bags", label: "Feed bags" }, { value: "ingredients", label: "Ingredients" }],
+  health: [{ value: "medicine", label: "Medicine or vaccine" }, { value: "vet", label: "Vet visit" }],
+} as const satisfies Record<"feed" | "health", readonly { value: ExpenseSub; label: string }[]>;
 
 export const PICKER_COPY = { title: "Add an expense", description: "What did you pay for?" };
 

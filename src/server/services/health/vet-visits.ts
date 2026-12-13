@@ -3,7 +3,7 @@ import "server-only";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Executor, Tx } from "@/db";
 import { expenses, sets, users, vetVisits } from "@/db/schema";
-import { entryWho, recordChange, recordCreate } from "@/server/audit";
+import { entryWho, recordChange, recordCreate, type EntryMeta } from "@/server/audit";
 import { deriveUuid } from "@/server/derive-uuid";
 import { notFound, unprocessable } from "@/server/errors";
 import { categoryIdByKey } from "@/server/services/expenses/category-by-key";
@@ -23,7 +23,7 @@ async function checkDay(tx: Tx, input: VetVisitCreate, today: string) {
   if (input.date < set.startDate || input.date > today) throw unprocessable("Choose a day between the Set's start and today.");
 }
 
-export async function createVetVisit(db: Executor, input: VetVisitCreate, actor: SessionUser, today: string, meta: { deviceId?: string | null } = {}) {
+export async function createVetVisit(db: Executor, input: VetVisitCreate, actor: SessionUser, today: string, meta: Pick<EntryMeta, "deviceId"> = {}) {
   return db.transaction(async (tx) => {
     const [existing] = await tx.select().from(vetVisits).where(eq(vetVisits.clientId, input.clientId));
     if (existing) return { visit: existing, created: false };
@@ -60,11 +60,15 @@ export async function listVetVisits(db: Executor, setId?: string): Promise<VetVi
 // Owners only (checked in the route): the visit and its expense stay, marked removed, with the reason
 export async function removeVetVisit(db: Executor, id: string, reason: string, actor: SessionUser) {
   return db.transaction(async (tx) => {
-    const [before] = await tx.select().from(vetVisits).where(and(eq(vetVisits.id, id), isNull(vetVisits.deletedAt)));
-    if (!before) throw notFound("That vet visit");
     const deletedAt = new Date();
+    // Only a visit not yet removed changes, so two removals at once audit it once and the second gets 404
+    const [before] = await tx
+      .update(vetVisits)
+      .set({ deletedAt, version: sql`${vetVisits.version} + 1` })
+      .where(and(eq(vetVisits.id, id), isNull(vetVisits.deletedAt)))
+      .returning({ expenseId: vetVisits.expenseId });
+    if (!before) throw notFound("That vet visit");
     const removal = { before: { deletedAt: null }, after: { deletedAt: deletedAt.toISOString() }, reason, userId: actor.id };
-    await tx.update(vetVisits).set({ deletedAt, version: sql`${vetVisits.version} + 1` }).where(eq(vetVisits.id, id));
     await recordChange(tx, { table: "vet_visits", rowId: id, ...removal });
     if (!before.expenseId) return;
     // Its expense may already have been removed on its own

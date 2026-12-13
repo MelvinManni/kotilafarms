@@ -18,6 +18,7 @@ import { FARM_TIMEZONE } from "@/constants/farm";
 import { useSet } from "@/hooks/queries/use-sets";
 import { can } from "@/lib/auth/roles";
 import { todayInZone } from "@/utils/dates/today-in-zone";
+import { addExpenseHref, expensesHref } from "@/utils/expenses/add-expense-start";
 import { categoryShare } from "@/utils/metrics/category-share";
 import { naira } from "@/utils/format/naira";
 
@@ -50,7 +51,7 @@ export function SetDetailScreen({ id }: { id: string }) {
         actions={
           <>
             {manage ? <Button onClick={() => setStaging(true)}>Change stage</Button> : null}
-            {manage && s.status !== "closed" ? <Button icon="receipt" href={`/expenses?add=1&set=${s.id}`}>Add expense</Button> : null}
+            {manage && s.status !== "closed" ? <Button icon="receipt" href={addExpenseHref("picker", s.id)}>Add expense</Button> : null}
             {s.status !== "closed" ? <Button variant="primary" icon="plus" href={`/log/${s.id}/${today}`}>Log today</Button> : null}
           </>
         }
@@ -65,7 +66,7 @@ export function SetDetailScreen({ id }: { id: string }) {
           <Panel
             title={s.status === "closed" ? "Spend by category" : "Spend so far by category"}
             subtitle={s.money ? `${naira(s.money.spend)}${feedShare !== null && feedShare > 0 ? ` · feed is ${Math.round(feedShare * 100)}%` : ""}` : undefined}
-            action={{ label: "All expenses", href: `/expenses?set=${s.id}` }}
+            action={{ label: "All expenses", href: expensesHref(s.id) }}
           >
             {s.spendByCategory.length ? <BarList items={s.spendByCategory} /> : <p className="m-0 text-body text-ink-muted">Nothing spent on this Set yet.</p>}
           </Panel>

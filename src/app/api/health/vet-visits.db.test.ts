@@ -1,13 +1,15 @@
-// Vet visits API end to end: a cost becomes a Vet visits expense, saved once per clientId, Set or farm, roles, removal with a reason
-import { and, eq } from "drizzle-orm";
+// Vet visits API end to end: a cost becomes a Vet visits expense, saved once per clientId, Set or farm, roles, removal with a reason (once)
+import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { DELETE as remove } from "@/app/api/health/vet-visits/[id]/route";
 import { GET as list, POST as record } from "@/app/api/health/vet-visits/route";
-import { auditEvents, expenseCategories, expenses, vetVisits } from "@/db/schema";
+import { auditEvents, expenseCategories, expenses, users, vetVisits } from "@/db/schema";
+import { createVetVisit, removeVetVisit } from "@/server/services/health/vet-visits";
 import { signInAs } from "@test/api/state";
 import { call, withApi } from "@test/api/with-api";
 import { readyFarm } from "@test/db/farm";
 import { makeSet } from "@test/db/sets";
+import { testDb } from "@test/db/test-db";
 
 type Tx = Parameters<Parameters<typeof withApi>[0]>[0];
 
@@ -100,7 +102,57 @@ describe("vet visits API", () => {
       const audits = await tx.select().from(auditEvents).where(and(eq(auditEvents.action, "delete"), eq(auditEvents.reason, "Entered twice")));
       expect(audits.map((a) => [a.table, a.rowId]).sort()).toEqual([["expenses", spent!.id], ["vet_visits", made.id]].sort());
       expect((await call(list)).body).toHaveLength(0);
-      expect((await call(remove, { method: "DELETE", params, body: { reason: "Entered twice" } })).status).toBe(404);
     });
+  });
+
+  it("answers 404 to a second removal and audits the removal once", async () => {
+    await withApi(async (tx) => {
+      const { owner, visit } = await farm(tx);
+      const { body: made } = await call(record, { method: "POST", body: visit() });
+      signInAs(owner);
+      const params = { id: made.id };
+      expect((await call(remove, { method: "DELETE", params, body: { reason: "Entered twice" } })).status).toBe(204);
+      const again = await call(remove, { method: "DELETE", params, body: { reason: "Still twice" } });
+      expect(again).toMatchObject({ status: 404, body: { error: { message: "That vet visit wasn't found." } } });
+      const removals = await tx.select().from(auditEvents).where(and(eq(auditEvents.table, "vet_visits"), eq(auditEvents.rowId, made.id), eq(auditEvents.action, "delete")));
+      expect(removals).toHaveLength(1);
+      expect(removals[0]!.reason).toBe("Entered twice");
+      const [row] = await tx.select().from(vetVisits).where(eq(vetVisits.id, made.id));
+      expect(row!.version).toBe(2);
+    });
+  });
+
+  it("refuses a link that isn't a vet visit id", async () => {
+    await withApi(async (tx) => {
+      const { owner } = await farm(tx);
+      signInAs(owner);
+      const bad = await call(remove, { method: "DELETE", params: { id: "not-a-visit" }, body: { reason: "Entered twice" } });
+      expect(bad).toMatchObject({ status: 422, body: { error: { message: "That isn't a vet visit." } } });
+      expect((await call(remove, { method: "DELETE", params: { id: crypto.randomUUID() }, body: { reason: "Entered twice" } })).status).toBe(404);
+    });
+  });
+});
+
+describe("vet visit removal under a race", () => {
+  it("two removals at the same moment: one removes it, the other gets 404, and it is audited once", async () => {
+    const db = testDb();
+    const email = `vet-race-${crypto.randomUUID()}@example.com`;
+    const [owner] = await db.insert(users).values({ name: "Race Owner", email, role: "owner", passwordHash: "x" }).returning();
+    const user = { id: owner!.id, name: owner!.name, email, role: "owner" as const };
+    // A farm visit with no cost needs no Set and writes no expense
+    const { visit } = await createVetVisit(db, { clientId: crypto.randomUUID(), setId: null, overhead: true, date: "2026-09-24", vetName: "Dr Okafor" }, user, "2026-09-26");
+    try {
+      // Open two connections first, so both removals start at once instead of one waiting to connect
+      await Promise.all([db.execute(sql`select pg_sleep(0.05)`), db.execute(sql`select pg_sleep(0.05)`)]);
+      const results = await Promise.allSettled([removeVetVisit(db, visit.id, "Entered twice", user), removeVetVisit(db, visit.id, "Entered twice", user)]);
+      expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+      expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: { status: 404 } });
+      expect(await db.select().from(auditEvents).where(and(eq(auditEvents.rowId, visit.id), eq(auditEvents.action, "delete")))).toHaveLength(1);
+    } finally {
+      // Committed rows: remove them so other tests see a clean database
+      await db.delete(auditEvents).where(eq(auditEvents.userId, owner!.id));
+      await db.delete(vetVisits).where(eq(vetVisits.id, visit.id));
+      await db.delete(users).where(eq(users.id, owner!.id));
+    }
   });
 });

@@ -1,4 +1,4 @@
-// Expense categories: list, add, rename (the ten from the spec come from db:setup)
+// Expense categories: list, add, rename (the spec's fixed list comes from db:setup)
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { asc, eq, isNull } from "drizzle-orm";

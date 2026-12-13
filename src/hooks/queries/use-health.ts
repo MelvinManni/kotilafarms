@@ -9,8 +9,8 @@ import type { RemoveWithReason } from "@/schemas/farm-loan";
 import type { VetVisitCreateInput } from "@/schemas/vet-visit";
 import type { HealthRecordRow, ScheduleDefault, SetVaccineRow, VetVisitRow } from "@/types/health";
 
-// A treatment or vet visit can carry a cost, so money figures refresh with it
-const HEALTH_AND_MONEY = [["health"], ["expenses"], ["finance"], qk.sets.all()];
+// A treatment or vet visit can carry a cost, so money figures (and Today's) refresh with it
+const HEALTH_AND_MONEY = [["health"], ["expenses"], ["finance"], qk.sets.all(), qk.today()];
 
 export function useSetVaccines(setId: string) {
   return useQuery({ queryKey: qk.sets.vaccines(setId), queryFn: ({ signal }) => apiFetch<SetVaccineRow[]>(`/api/sets/${setId}/vaccines`, { signal }) });

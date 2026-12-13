@@ -44,6 +44,16 @@ describe("feed API", () => {
     });
   });
 
+  it("names one bag as a bag on the Feed and Transport expense lines", async () => {
+    await withApi(async (tx) => {
+      const { purchase } = await farm(tx);
+      expect((await call(buy, { method: "POST", body: purchase({ bags: 1, total: 24_800, transportCost: 2_000, supplier: null }) })).status).toBe(201);
+      const cats = await tx.select().from(expenseCategories).where(inArray(expenseCategories.key, ["feed", "transport"]));
+      const spent = await tx.select().from(expenses).where(inArray(expenses.categoryId, cats.map((c) => c.id)));
+      expect(spent.map((e) => e.description).sort()).toEqual(["1 bag finisher · ultima", "Transport for 1 bag finisher · ultima"]);
+    });
+  });
+
   it("refuses totals that don't match, missing bags, and no Set or store", async () => {
     await withApi(async (tx) => {
       const { purchase } = await farm(tx);
