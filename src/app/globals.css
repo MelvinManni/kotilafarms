@@ -300,6 +300,10 @@
 @utility transition-width {
   transition-property: width;
 }
+/* A disclosure chevron turns when its panel opens */
+@utility transition-rotate {
+  transition-property: rotate;
+}
 @utility mask-fade-y {
   mask-image: linear-gradient(to bottom, transparent, black 24px, black calc(100% - 24px), transparent);
 }
