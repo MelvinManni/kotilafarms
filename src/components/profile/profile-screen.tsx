@@ -12,11 +12,10 @@ import { signInWithPassword } from "@/lib/auth/sign-in-with-password";
 export function ProfileScreen({ first }: { first: boolean }) {
   const me = useCurrentUser();
   const gated = first || Boolean(me.mustChangePassword);
-  // Signing in again with the new password gives a token without the gate; then a full load into the app
+  // A change ends older sessions, so sign in again with the new password: this device stays in and the gate lifts
   const changed = async (password: string) => {
-    if (!gated) return;
     const res = await signInWithPassword(me.email, password);
-    window.location.assign(res.ok ? "/today" : "/sign-in");
+    if (gated || !res.ok) window.location.assign(res.ok ? "/today" : "/sign-in");
   };
   return (
     <div className="flex flex-col gap-6">

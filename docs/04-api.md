@@ -7,7 +7,7 @@ All JSON. All require a session except `auth/*`, `invites/accept` and `mobile/si
 | `GET/POST /api/auth/[...nextauth]` | — | NextAuth |
 | `POST /api/invites` | O | Invite by email + role (older flow; the app now adds people directly) |
 | `POST /api/invites/accept` | public (token) | Set name + password |
-| `POST /api/mobile/sign-in` | public | Phone app sign-in: `{ email, password, deviceName? }` → `{ token, user: { id, name, email, role, mustChangePassword } }`. Same password check, 5-tries-per-15-minutes limit (per email + IP, shared with the web) and activity log as the web sign-in. 401 "Email or password is wrong.", 429 "Too many tries. Wait 15 minutes, then try again." |
+| `POST /api/mobile/sign-in` | public | Phone app sign-in: `{ email, password, deviceName? }` → `{ token, user: { id, name, email, role, mustChangePassword } }`. Same password check, limits (5 tries per email + IP and 20 per email, every 15 minutes, shared with the web) and activity log as the web sign-in. 401 "Email or password is wrong." for any miss, 422 for a bad body (password over 200 characters, phone name over 80), 503 `db_unavailable`, 429 "Too many tries. Wait 15 minutes, then try again." |
 | `GET /api/users`, `PATCH /api/users/:id` | O | List, change role, deactivate |
 | `POST /api/users` | O | Add a person: the app makes a starting password and emails it; returns it only if the email didn't go |
 | `POST /api/users/:id/password` | O | Reset someone's password the same way (not your own) |

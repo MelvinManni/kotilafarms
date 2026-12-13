@@ -49,7 +49,7 @@ export async function acceptInvite(db: Executor, input: InviteAcceptInput) {
     const existing = await byEmail(tx, row.invite.email);
     if (existing && !existing.active) throw unprocessable("This account is deactivated. Ask an owner.");
     const [user] = existing
-      ? await tx.update(users).set({ passwordHash }).where(eq(users.id, existing.id)).returning()
+      ? await tx.update(users).set({ passwordHash, tokensValidAfter: new Date() }).where(eq(users.id, existing.id)).returning()
       : await tx
           .insert(users)
           .values({ name: row.invite.name, email: row.invite.email, role: row.invite.role, passwordHash, invitedBy: row.invite.createdBy })

@@ -68,6 +68,9 @@ describe("resetting a password", () => {
       const mail = mailed.mock.calls[0]![0];
       expect(mail.subject).toBe("Your new Kotila Farms password");
       expect(await checkCredentials(tx, recorder.email, passwordIn(mail.text))).toMatchObject({ mustChangePassword: true });
+      // Their phone tokens and browser sessions from before end
+      const [row] = await tx.select({ cutoff: users.tokensValidAfter }).from(users).where(eq(users.id, recorder.id));
+      expect(row!.cutoff).toBeInstanceOf(Date);
       const audit = await tx.select().from(auditEvents).where(eq(auditEvents.rowId, recorder.id));
       expect(audit[0]).toMatchObject({ field: "password", action: "update" });
     });

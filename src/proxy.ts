@@ -7,7 +7,8 @@ export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   if (isPublicPath(pathname)) return NextResponse.next();
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
-  const signedIn = Boolean(token?.id && token.role && token.active !== false);
+  // A phone app token is never a browser session
+  const signedIn = Boolean(token?.id && token.role && token.active !== false && token.kind !== "phone");
   // API routes answer 401/403 themselves as JSON
   if (pathname.startsWith("/api/")) return NextResponse.next();
   if (!signedIn) {

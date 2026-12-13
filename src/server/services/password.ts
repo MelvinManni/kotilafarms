@@ -17,7 +17,8 @@ export async function changePassword(db: Executor, userId: string, input: Passwo
   if (!(await verifyPassword(user.passwordHash, input.current))) {
     throw unprocessable("That isn't your current password.", [{ path: "current", message: "That isn't your current password." }]);
   }
-  await db.update(users).set({ passwordHash: await hashPassword(input.password), mustChangePassword: false }).where(eq(users.id, userId));
+  // Ends phone tokens and browser sessions from before; this browser signs in again with the new password
+  await db.update(users).set({ passwordHash: await hashPassword(input.password), mustChangePassword: false, tokensValidAfter: new Date() }).where(eq(users.id, userId));
   clearAttempts(key);
   await recordAuthEvent(db, { kind: "password_changed", email: user.email, userId });
   return { ok: true as const };

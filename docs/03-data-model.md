@@ -18,7 +18,8 @@ Put these in a helper (`src/db/schema/_common.ts`) and spread into each table.
 
 ```text
 users            id, name, email (unique, lowercased), passwordHash, role enum(owner|manager|recorder),
-                 active bool, mustChangePassword bool (app-made password), lastActiveAt, invitedBy
+                 active bool, mustChangePassword bool (app-made password), lastActiveAt,
+                 tokensValidAfter timestamptz null (sessions issued before it are refused), invitedBy
 invites          id, email, role, tokenHash, expiresAt, acceptedAt, createdBy
 
 stock_types      id, key ('broiler'), name                      -- only broiler seeded in v1

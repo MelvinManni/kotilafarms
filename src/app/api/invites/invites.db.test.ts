@@ -1,7 +1,9 @@
 // Invites end to end through the API: owner invites, person accepts, can sign in; misuse is refused
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { POST as acceptRoute } from "@/app/api/invites/accept/route";
 import { POST as inviteRoute } from "@/app/api/invites/route";
+import { users } from "@/db/schema";
 import { checkCredentials } from "@/server/services/sign-in";
 import { signInAs } from "@test/api/state";
 import { call, withApi } from "@test/api/with-api";
@@ -57,6 +59,9 @@ describe("invites API", () => {
       expect(invite.body.isReset).toBe(true);
       await call(acceptRoute, { method: "POST", body: { token: tokenOf(invite.body.path), password: "new-password-1", confirm: "new-password-1" } });
       expect(await checkCredentials(tx, recorder.email, "new-password-1")).toMatchObject({ id: recorder.id });
+      // Their phone tokens and browser sessions from before end
+      const [row] = await tx.select({ cutoff: users.tokensValidAfter }).from(users).where(eq(users.id, recorder.id));
+      expect(row!.cutoff).toBeInstanceOf(Date);
     });
   });
 });

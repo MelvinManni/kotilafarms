@@ -6,7 +6,7 @@ const role = z.enum(["owner", "manager", "recorder"], { error: "Choose a role." 
 
 export const signInSchema = z.object({
   email: z.email({ error: "Enter the email an owner set up for you." }),
-  password: z.string().check(z.minLength(1, "Enter your password.")),
+  password: z.string().check(z.minLength(1, "Enter your password."), z.maxLength(200, "That password is too long.")),
 });
 
 // The phone app's sign-in: the same fields, plus the phone's name
@@ -21,7 +21,7 @@ export const personCreateSchema = z.object({
 
 export const inviteCreateSchema = personCreateSchema;
 
-export const passwordSchema = z.string().check(z.minLength(10, "Use at least 10 characters."));
+export const passwordSchema = z.string().check(z.minLength(10, "Use at least 10 characters."), z.maxLength(200, "Use 200 characters or fewer."));
 
 export const inviteAcceptSchema = z
   .object({ token: z.string().check(z.minLength(20)), password: passwordSchema, confirm: z.string() })
@@ -31,7 +31,7 @@ type PasswordPair = { current: string; password: string; confirm: string };
 
 // Change your own password: the current one, then the new one twice
 export const passwordChangeSchema = z
-  .object({ current: z.string().check(z.minLength(1, "Enter your current password.")), password: passwordSchema, confirm: z.string() })
+  .object({ current: z.string().check(z.minLength(1, "Enter your current password."), z.maxLength(200, "That password is too long.")), password: passwordSchema, confirm: z.string() })
   .check(
     z.refine<PasswordPair>((v) => v.password === v.confirm, { message: "The two passwords don't match.", path: ["confirm"] }),
     z.refine<PasswordPair>((v) => v.password !== v.current, { message: "Choose a password different from the current one.", path: ["password"] }),

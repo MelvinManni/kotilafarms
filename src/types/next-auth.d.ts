@@ -9,6 +9,10 @@ declare module "next-auth" {
     id: string;
     role: Role;
     mustChangePassword?: boolean;
+    // Phone app tokens say "phone"; browser cookies leave it out
+    kind?: "phone";
+    // When a browser session began, in seconds (iat changes each time the cookie is rewritten)
+    signedInAt?: number;
   }
 }
 
@@ -19,5 +23,9 @@ declare module "next-auth/jwt" {
     active?: boolean;
     checkedAt?: number;
     mustChangePassword?: boolean;
+    // Phone app tokens say "phone"; browser cookies leave it out
+    kind?: "phone";
+    // When a browser session began, in seconds (iat changes each time the cookie is rewritten)
+    signedInAt?: number;
   }
 }

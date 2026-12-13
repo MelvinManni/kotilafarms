@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/today/route";
 import { users } from "@/db/schema";
 import { issueMobileToken } from "@/server/mobile-token";
+import { hashPassword } from "@/server/password";
+import { changePassword } from "@/server/services/password";
+import { updateUser } from "@/server/services/users";
 import { withApi } from "@test/api/with-api";
 import { readyFarm } from "@test/db/farm";
 import type { SessionUser } from "@/types/session";
@@ -19,6 +22,17 @@ vi.mock("@/lib/env", () => ({ env: () => ({ NEXTAUTH_SECRET: SECRET }) }));
 vi.mock("next/headers", () => ({ headers: async () => request.headers }));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("next-auth", () => ({ getServerSession: async () => (request.cookieUser ? { user: request.cookieUser } : null) }));
+
+// A token made a minute ago, so a cut-off set now falls in a later second
+async function tokenFromAMinuteAgo(user: SessionUser) {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.now() - 60_000);
+  try {
+    return `Bearer ${await issueMobileToken(user)}`;
+  } finally {
+    vi.useRealTimers();
+  }
+}
 
 async function today(authorization?: string, cookieUser: SessionUser | null = null) {
   const req = new Request("http://test.local/api/today", { headers: authorization ? { authorization } : {} });
@@ -66,12 +80,57 @@ describe("bearer tokens on /api/today", () => {
   it("answers 401 for a garbage, expired, empty or wrongly signed token", async () => {
     await withApi(async (tx) => {
       const { owner } = await readyFarm(tx);
-      const claims = { id: owner.id, role: owner.role, email: owner.email };
+      const claims = { kind: "phone" as const, id: owner.id, role: owner.role, email: owner.email };
       const expired = await encode({ token: claims, secret: SECRET, maxAge: -60 });
       const otherSecret = await encode({ token: claims, secret: "some-other-secret-0123456789abcdefghij" });
       for (const header of ["Bearer not-a-token", `Bearer ${expired}`, "Bearer", `Bearer ${otherSecret}`]) {
         expect((await today(header)).status).toBe(401);
       }
+    });
+  });
+
+  it("answers 401 for a well-made phone token with no id or an id that isn't a uuid", async () => {
+    await withApi(async (tx) => {
+      const { owner } = await readyFarm(tx);
+      const noId = await encode({ token: { kind: "phone", role: owner.role, email: owner.email }, secret: SECRET });
+      const badId = await encode({ token: { kind: "phone", id: "not-a-uuid", role: owner.role, email: owner.email }, secret: SECRET });
+      expect((await today(`Bearer ${noId}`)).status).toBe(401);
+      expect((await today(`Bearer ${badId}`)).status).toBe(401);
+    });
+  });
+
+  it("answers 401 for a browser session token sent as a bearer token", async () => {
+    await withApi(async (tx) => {
+      const { owner } = await readyFarm(tx);
+      const claims = { id: owner.id, role: owner.role, email: owner.email, active: true, signedInAt: Math.floor(Date.now() / 1000) };
+      expect((await today(`Bearer ${await encode({ token: claims, secret: SECRET })}`)).status).toBe(401);
+      // The same claims marked as a phone token work, so the kind is what's refused
+      expect((await today(`Bearer ${await encode({ token: { ...claims, kind: "phone" }, secret: SECRET })}`)).status).toBe(200);
+    });
+  });
+
+  it("ends a phone token made before a deactivation, even after the person is reactivated", async () => {
+    await withApi(async (tx) => {
+      const { owner, recorder } = await readyFarm(tx);
+      const old = await tokenFromAMinuteAgo(recorder);
+      expect((await today(old)).status).toBe(200);
+      await updateUser(tx, recorder.id, { active: false }, owner);
+      await updateUser(tx, recorder.id, { active: true }, owner);
+      expect(await today(old)).toEqual({ status: 401, body: { error: { code: "unauthorized", message: "Sign in to do this." } } });
+      // Signing in again gives a token that works
+      expect((await today(`Bearer ${await issueMobileToken(recorder)}`)).status).toBe(200);
+    });
+  });
+
+  it("ends a phone token made before a password change", async () => {
+    await withApi(async (tx) => {
+      const { recorder } = await readyFarm(tx);
+      await tx.update(users).set({ passwordHash: await hashPassword("old-password-1") }).where(eq(users.id, recorder.id));
+      const old = await tokenFromAMinuteAgo(recorder);
+      expect((await today(old)).status).toBe(200);
+      await changePassword(tx, recorder.id, { current: "old-password-1", password: "new-password-1", confirm: "new-password-1" });
+      expect((await today(old)).status).toBe(401);
+      expect((await today(`Bearer ${await issueMobileToken(recorder)}`)).status).toBe(200);
     });
   });
 

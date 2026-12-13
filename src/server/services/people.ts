@@ -47,7 +47,8 @@ export async function resetPassword(db: Executor, id: string, actor: SessionUser
   const password = generatePassword();
   const passwordHash = await hashPassword(password);
   const person = await db.transaction(async (tx) => {
-    const [row] = await tx.update(users).set({ passwordHash, mustChangePassword: true }).where(and(eq(users.id, id), eq(users.active, true))).returning(shown);
+    // A reset ends every phone token and browser session the person had
+    const [row] = await tx.update(users).set({ passwordHash, mustChangePassword: true, tokensValidAfter: new Date() }).where(and(eq(users.id, id), eq(users.active, true))).returning(shown);
     if (!row) throw notFound("That active person");
     await recordNote(tx, "users", id, "password", "Password reset; a new one was made by the app", { userId: actor.id });
     return row;

@@ -1,19 +1,19 @@
-// NextAuth v4: email + password, JWT sessions with id and role; role and active re-read every 5 minutes
+// NextAuth v4: email + password, JWT sessions with id and role; role, active and the cut-off re-read every 5 minutes
 import "server-only";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import * as z from "zod/mini";
+import { THIRTY_DAYS } from "@/constants/session";
 import { env } from "@/lib/env";
-import { getDb } from "@/server/db";
-import { allowAttempt, clearAttempts } from "@/server/rate-limit";
+import { signInSchema } from "@/schemas/auth";
 import { recordAuthEvent } from "@/server/auth-events";
-import { checkCredentials, currentStatus } from "@/server/services/sign-in";
-import { describeDbError } from "@/db/describe-db-error";
+import { clientIp } from "@/server/client-ip";
+import { getDb } from "@/server/db";
+import { ApiError } from "@/server/errors";
+import { attemptSignIn } from "@/server/services/sign-in-attempt";
+import { currentStatus } from "@/server/services/sign-in";
+import { issuedBeforeCutoff } from "@/server/token-cutoff";
 
 const REFRESH_MS = 5 * 60 * 1000;
-const THIRTY_DAYS = 30 * 24 * 60 * 60;
-
-const credentialsSchema = z.object({ email: z.email(), password: z.string().check(z.minLength(1)) });
 
 export function authOptions(): NextAuthOptions {
   return {
@@ -25,30 +25,26 @@ export function authOptions(): NextAuthOptions {
         name: "Email and password",
         credentials: { email: { label: "Email", type: "email" }, password: { label: "Password", type: "password" } },
         async authorize(raw, req) {
-          const parsed = credentialsSchema.safeParse(raw);
+          const parsed = signInSchema.safeParse(raw);
           if (!parsed.success) return null;
-          const forwarded = req?.headers?.["x-forwarded-for"];
-          const ip = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim() ?? "local";
-          const key = `${parsed.data.email.toLowerCase()}|${ip}`;
-          // Surfaces as the "rate_limited" error on the sign-in page
-          if (!allowAttempt(key)) throw new Error("rate_limited");
-          const user = await checkCredentials(getDb(), parsed.data.email, parsed.data.password).catch((error: unknown) => {
-            // Log the real reason; the sign-in page only gets "db_unavailable", never the query
-            console.error(`Sign-in could not read the database: ${describeDbError(error)}`);
-            throw new Error("db_unavailable");
+          // The sign-in page shows its own words for "rate_limited" and "db_unavailable"
+          return attemptSignIn(getDb(), parsed.data, clientIp(req?.headers ?? {})).catch((error: unknown) => {
+            throw error instanceof ApiError ? new Error(error.code) : error;
           });
-          if (user) clearAttempts(key);
-          await recordAuthEvent(getDb(), { kind: user ? "sign_in" : "sign_in_failed", email: parsed.data.email, userId: user?.id, ip });
-          return user;
         },
       }),
     ],
     callbacks: {
       async jwt({ token, user, trigger }) {
-        if (user) return { ...token, id: user.id, role: user.role, active: true, mustChangePassword: Boolean(user.mustChangePassword), checkedAt: Date.now() };
+        // A phone app token is never a browser session: an empty token signs nobody in
+        if (token.kind === "phone") return {};
+        // signedInAt stays fixed; NextAuth renews iat each time it rewrites the cookie
+        if (user) return { ...token, id: user.id, role: user.role, active: true, mustChangePassword: Boolean(user.mustChangePassword), checkedAt: Date.now(), signedInAt: Math.floor(Date.now() / 1000) };
         // "update" comes right after a password change, so the gate lifts at once
         if (token.id && (trigger === "update" || Date.now() - (token.checkedAt ?? 0) > REFRESH_MS)) {
           const status = await currentStatus(getDb(), token.id);
+          // Deactivation, a password change or a reset ends sessions that began before it
+          if (status && issuedBeforeCutoff(token.signedInAt, status.tokensValidAfter)) return {};
           return { ...token, role: status?.role, name: status?.name ?? token.name, active: Boolean(status?.active), mustChangePassword: Boolean(status?.mustChangePassword), checkedAt: Date.now() };
         }
         return token;

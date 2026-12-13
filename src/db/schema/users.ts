@@ -17,6 +17,8 @@ export const users = pgTable(
     // Set when the password was made by the app; the person must choose their own at sign-in
     mustChangePassword: boolean().notNull().default(false),
     lastActiveAt: eventTime(),
+    // Phone tokens and browser sessions that began before this are refused (deactivation, password change or reset)
+    tokensValidAfter: eventTime(),
     invitedBy: uuid().references((): AnyPgColumn => users.id),
     ...timestamps(),
   },

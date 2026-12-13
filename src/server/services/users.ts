@@ -27,7 +27,9 @@ export async function updateUser(db: Executor, id: string, input: UserUpdateInpu
       const [others] = await tx.select({ n: count() }).from(users).where(and(eq(users.role, "owner"), eq(users.active, true), ne(users.id, id)));
       if (others!.n === 0) throw unprocessable("The farm needs at least one active owner.");
     }
-    const [after] = await tx.update(users).set(input).where(eq(users.id, id)).returning();
+    // Deactivating ends every phone token and browser session from before, even after reactivation
+    const cutoff = input.active === false ? { tokensValidAfter: new Date() } : {};
+    const [after] = await tx.update(users).set({ ...input, ...cutoff }).where(eq(users.id, id)).returning();
     await recordChange(tx, { table: "users", rowId: id, before: { role: before.role, active: before.active }, after: input, userId: actor.id });
     return { id: after!.id, name: after!.name, email: after!.email, role: after!.role, active: after!.active, lastActiveAt: after!.lastActiveAt };
   });
