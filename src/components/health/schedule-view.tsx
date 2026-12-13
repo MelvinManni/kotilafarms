@@ -22,7 +22,7 @@ export function ScheduleView({ running, vaccines, error, onRetry, onOpen, onEdit
   if (running.length === 0) {
     return (
       <EmptyState title="No Sets running" icon="health" action={{ label: "Start a new Set", icon: "plus", href: "/sets" }}>
-        Each Set gets the vaccine schedule when it starts. Its doses and treatments show here.
+        Each Set gets the vaccine schedule when it starts. Its doses show here.
       </EmptyState>
     );
   }

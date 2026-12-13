@@ -9,7 +9,7 @@ import type { TabItem } from "@/types/nav";
 import type { Role } from "@/types/role";
 
 const rowClasses =
-  "flex min-h-14 items-center gap-4 rounded-2xl px-3 text-body font-medium text-foreground no-underline outline-none hover-fine:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-secondary";
+  "flex min-h-14 items-center gap-4 rounded-2xl px-3 text-body font-medium text-foreground no-underline outline-none hover-fine:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-secondary aria-[current=page]:hover-fine:bg-secondary";
 
 type MoreSheetProps = {
   user: { name: string; role: Role };

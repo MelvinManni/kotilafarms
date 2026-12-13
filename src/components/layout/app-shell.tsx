@@ -32,7 +32,8 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
   const phoneOnly = user.role === "recorder";
   const tabs = phoneOnly ? RECORDER_TABS : MANAGER_TABS;
   const parent = backHref(pathname);
-  const back = parent ? { href: parent, label: backLabel(pathname) ?? "Back" } : undefined;
+  const parentLabel = backLabel(pathname);
+  const back = parent && parentLabel ? { href: parent, label: parentLabel } : undefined;
   const active = activeNavId(pathname);
   // Owed balances show as a badge on Sales for people who see money
   const owed = useOutstanding(can.seeMoney(user.role));

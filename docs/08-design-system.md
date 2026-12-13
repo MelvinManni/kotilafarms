@@ -54,7 +54,9 @@ Where the built components differ from `design/reference-components/index.d.ts`:
 | EmptyState | shadcn `empty` if available, else custom | `components/kotila/empty-state.tsx` |
 | SideRail | shadcn `sidebar`, glass | `components/layout/side-rail.tsx` |
 | TopBar, TabBar | custom, glass, phone only | `components/layout/*` |
+| Quick actions | Base UI `menu` from the rail foot (laptop); `Sheet` with 56px link rows (phone); one list in `constants/quick-actions.ts` | `components/layout/quick-actions-menu.tsx`, `quick-actions-sheet.tsx` |
 | Tabs | shadcn `tabs` (underline style) | re-export |
+| SectionTabs | pill `Tabs` + `ViewSwap`; the view in `?view=` through `useUrlView` (history `replaceState`, no page load) | `components/kotila/section-tabs.tsx` |
 | Sheet | shadcn `dialog` (desktop) / `drawer` or `sheet` bottom (phone), glass surface | `components/kotila/sheet.tsx` |
 | GrowthChart, Sparkline, BarList | hand-written SVG (port from reference; keep the maths) | `components/kotila/charts/*` |
 

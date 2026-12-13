@@ -45,7 +45,6 @@ export function HealthScreen() {
   const editingIndex = running.findIndex((s) => s.id === editing);
   const editingSet = running[editingIndex];
   const editingVaccines = vaccines[editingIndex]?.data;
-  const onlySet = running.length === 1 && vaccines[0]?.data ? running[0] : undefined;
   const scheduleError = sets.error ?? vaccines.find((q) => q.error)?.error ?? null;
   const retrySchedule = () => {
     void sets.refetch();
@@ -57,7 +56,7 @@ export function HealthScreen() {
       <PageHeader
         eyebrow={sets.data ? `${running.length} running ${running.length === 1 ? "Set" : "Sets"}` : undefined}
         title="Health and vaccines"
-        actions={<HealthActions view={view} canTreat={running.length > 0} onChangeSchedule={onlySet ? () => setEditing(onlySet.id) : undefined} onTreat={() => setAdding("medicine")} onVetVisit={() => setAdding("vet")} />}
+        actions={<HealthActions view={view} canTreat={running.length > 0} onTreat={() => setAdding("medicine")} onVetVisit={() => setAdding("vet")} />}
       />
       <OnThisPhone types={HEALTH_TYPES} />
       {notice && pressing ? (

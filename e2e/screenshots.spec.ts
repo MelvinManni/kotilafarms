@@ -5,7 +5,7 @@ import { signIn } from "./helpers";
 
 const OUT = process.env.SCREENSHOTS_DIR ?? "test-results/screens";
 const SIZES = [{ name: "phone", width: 375, height: 812 }, { name: "laptop", width: 1280, height: 800 }];
-const PAGES = ["/sign-in", "/today", "/sets", "/expenses?add=1", "/sales", "/health", "/feed"];
+const PAGES = ["/sign-in", "/today", "/sets", "/expenses?add=1", "/sales", "/sales/buyers", "/health", "/feed", "/reports/weekly"];
 
 test.skip(process.env.SCREENSHOTS !== "1", "set SCREENSHOTS=1 to take screenshots");
 

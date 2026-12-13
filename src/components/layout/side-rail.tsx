@@ -46,7 +46,7 @@ export function SideRail({ groups, items = [], active, badges = {}, user, sync, 
     <nav
       aria-label="Main"
       className={cn(
-        "flex h-full flex-col bg-sidebar px-3 py-5 shadow-md",
+        "flex h-full flex-col bg-sidebar px-3 py-3 shadow-md",
         mounted && "transition-width duration-200 ease-out-strong",
         collapsed ? "w-20" : "w-65",
       )}
@@ -69,12 +69,12 @@ export function SideRail({ groups, items = [], active, badges = {}, user, sync, 
           </button>
         </Tooltip>
       </div>
-      <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-thin">
+      <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-thin">
         {visible.map((g, i) => (
           <RailGroup key={g.id} label={g.label} items={g.items} active={active} badges={badges} collapsed={collapsed} first={i === 0} />
         ))}
       </div>
-      <div className="mt-auto flex flex-col gap-1.5">
+      <div className="mt-auto flex flex-col gap-1">
         {quickActions.length > 0 ? <QuickActionsMenu actions={quickActions} collapsed={collapsed} /> : null}
         {sync ? <SyncStatus variant={collapsed ? "pill" : "block"} compact={collapsed} {...sync} /> : null}
         <RailItem href={settingsHref} icon="settings" label="Settings" current={active === "settings"} collapsed={collapsed} />
@@ -85,7 +85,7 @@ export function SideRail({ groups, items = [], active, badges = {}, user, sync, 
                 href="/profile"
                 aria-label={`Your profile: ${user.name}`}
                 aria-current={active === "profile" ? "page" : undefined}
-                className="flex justify-center rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-white"
+                className="flex justify-center rounded-full p-1 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-white"
               >
                 <Person name={user.name} role={user.role} hideText />
               </Link>
@@ -95,7 +95,7 @@ export function SideRail({ groups, items = [], active, badges = {}, user, sync, 
               href="/profile"
               aria-label={`Your profile: ${user.name}`}
               aria-current={active === "profile" ? "page" : undefined}
-              className="flex rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-white"
+              className="flex rounded-full p-1 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-white"
             >
               <Person name={user.name} role={user.role} />
             </Link>

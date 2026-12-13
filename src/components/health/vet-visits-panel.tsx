@@ -21,13 +21,14 @@ const FILTERS = [
   { key: "by", label: "Entered by" },
 ];
 
+// onRecord shows only on an empty panel; the page header holds the action otherwise
 type VetVisitsPanelProps = { rows?: VetVisitRow[]; loading?: boolean; onRecord: () => void; onOpen: (visit: VetVisitRow) => void };
 
 export function VetVisitsPanel({ rows = [], loading, onRecord, onOpen }: VetVisitsPanelProps) {
   const byId = new Map(rows.map((v) => [v.id, v]));
   const empty = !loading && rows.length === 0;
   return (
-    <Panel flush title="Vet visits" subtitle={loading ? undefined : vetVisitsSummary(rows)} action={{ label: "Record a vet visit", onClick: onRecord }}>
+    <Panel flush title="Vet visits" subtitle={loading ? undefined : vetVisitsSummary(rows)} action={empty ? { label: "Record a vet visit", onClick: onRecord } : undefined}>
       {empty ? (
         <p className="m-0 px-4 pb-5 font-reading text-body-dense text-fg-secondary sm:px-5">No vet visits yet. Record one when the vet comes.</p>
       ) : (

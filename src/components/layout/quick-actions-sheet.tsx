@@ -17,7 +17,7 @@ export function QuickActionsSheet({ role, open, onClose }: QuickActionsSheetProp
             key={a.id}
             href={a.href}
             onClick={onClose}
-            className="flex min-h-14 items-center gap-4 rounded-2xl px-3 text-title-5 font-medium text-foreground no-underline outline-none hover-fine:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex min-h-14 items-center gap-4 rounded-2xl px-3 text-title-6 font-medium text-foreground no-underline outline-none hover-fine:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Icon name={a.icon} size={24} />
             {a.label}

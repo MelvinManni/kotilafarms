@@ -150,9 +150,9 @@ test("Settings tags the categories recorded under Feed and Health", async ({ pag
   await expect(page.getByRole("row", { name: /^Litter/ })).not.toContainText("Recorded under");
 });
 
-test("the + tab opens the picker, and Others adds an overhead expense on a phone @phone", async ({ page }) => {
+test("Quick actions opens the picker, and Others adds an overhead expense on a phone @phone", async ({ page }) => {
   await signIn(page, E2E.manager.email, E2E.manager.password);
-  // The + tab opens Quick actions; its Add an expense row opens the picker
+  // The tab bar's Quick actions button opens the sheet; its Add an expense row opens the picker
   await page.getByRole("button", { name: "Quick actions" }).click();
   await page.getByRole("dialog", { name: "Quick actions" }).getByRole("link", { name: "Add an expense" }).click();
   const sheet = page.getByRole("dialog", { name: /expense/i });

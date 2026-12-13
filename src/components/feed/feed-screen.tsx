@@ -37,10 +37,6 @@ export function FeedScreen() {
     if (purchases.error) void purchases.refetch();
     if (ingredients.error) void ingredients.refetch();
   };
-  const retryAll = () => {
-    if (stock.error) void stock.refetch();
-    retryBuys();
-  };
   const buy = () => setAdding("feed");
   const tabs = FEED_VIEWS.map((v) => ({ value: v, label: FEED_VIEW_LABEL[v], count: v === "purchases" ? bought : undefined }));
   return (
@@ -50,7 +46,7 @@ export function FeedScreen() {
         title="Feed"
         actions={
           <>
-            {view === "purchases" ? <Button icon="bag" onClick={() => setAdding("ingredients")}>Record ingredients</Button> : null}
+            <Button icon="bag" onClick={() => setAdding("ingredients")}>Record ingredients</Button>
             <Button variant="primary" icon="plus" onClick={buy}>Record a feed purchase</Button>
           </>
         }
@@ -59,7 +55,7 @@ export function FeedScreen() {
       {warn ? <Notice tone="warning" title={warn.title} action={{ label: "Record a feed purchase", onClick: buy }}>{warn.body}</Notice> : null}
       <SectionTabs ariaLabel="Feed" items={tabs} value={view} onChange={setView} />
       <ViewSwap viewKey={view} className="flex flex-col gap-4 lg:gap-6">
-        {view === "stock" ? <StockView rows={stock.data?.rows} bought={bought} error={stock.error ?? buyError} onRetry={retryAll} onBuy={buy} /> : null}
+        {view === "stock" ? <StockView rows={stock.data?.rows} bought={bought} buysFailed={Boolean(buyError)} error={stock.error} onRetry={() => void stock.refetch()} onBuy={buy} /> : null}
         {view === "purchases" ? <PurchasesView purchases={purchases.data} ingredients={ingredients.data} error={buyError} onRetry={retryBuys} onBuy={buy} /> : null}
         {view === "prices" ? <PricesView stock={stock.data} error={stock.error} onRetry={() => void stock.refetch()} onBuy={buy} /> : null}
       </ViewSwap>

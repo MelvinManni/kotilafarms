@@ -9,7 +9,7 @@ test("owner records a vet visit with a cost, sees its expense, then removes it",
   await page.goto(`/sets/${setId}`);
   const setName = (await page.getByRole("heading", { level: 1 }).textContent())!.match(/Set \d+/)![0];
 
-  await page.goto("/health");
+  await page.goto("/health?view=vet-visits");
   await page.getByRole("button", { name: "Record a vet visit" }).first().click();
   const sheet = page.getByRole("dialog");
   // Health opens straight on the vet visit form, with no picker and no way back to it
@@ -41,7 +41,7 @@ test("owner records a vet visit with a cost, sees its expense, then removes it",
   await expect(expense).toContainText(setName);
 
   // Owners remove a visit with a reason; its expense goes too
-  await page.goto("/health");
+  await page.goto("/health?view=vet-visits");
   await visits.getByRole("row", { name: /Dr Okafor/ }).click();
   const detail = page.getByRole("dialog", { name: "Vet visit · Dr Okafor" });
   await detail.getByRole("button", { name: "Remove", exact: true }).click();

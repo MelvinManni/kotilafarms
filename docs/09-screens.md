@@ -10,15 +10,15 @@ Each screen has a design in `design/screens/<File>.dc.html`. Those files are des
 | `/today` (recorder, phone) | DashboardPhone | R | `/api/today` (no money) |
 | `/log/[setId]/[date]` | DailyLog | O M R | `/api/sets/:id/logs` |
 | `/weigh/[setId]` | WeightSample | O M R | `/api/sets/:id/weights` |
-| Add an expense (step flow, opened by `/expenses?add=1[&type=][&set=]`, the + tab, the rail button, Today, Feed and Health) | ExpenseQuickAdd (form step only; the Feed / Health / Others picker comes first) | O M | `POST /api/sync` (`expense.create`, `feedPurchase.create`, `ingredientPurchase.create`, `healthRecord.create`, `vetVisit.create`) |
+| Add an expense (step flow, opened by `/expenses?add=1[&type=][&set=]`, Quick actions, Today, Feed and Health) | ExpenseQuickAdd (form step only; the Feed / Health / Others picker comes first) | O M | `POST /api/sync` (`expense.create`, `feedPurchase.create`, `ingredientPurchase.create`, `healthRecord.create`, `vetVisit.create`) |
 | `/sets` | SetsList | O M | `/api/sets` |
 | `/sets/[id]` | SetDetail | O M | `/api/sets/:id` + tabs |
 | Edit history sheet (any record) | RecordHistory | O M | `/api/audit` |
-| `/feed` | Feed | O M | `/api/feed/*` |
+| `/feed` (`?view=` stock, purchases, prices) | Feed | O M | `/api/feed/*` |
 | Feed purchase (a step of Add an expense) | FeedPurchase | O M | `POST /api/sync` (`feedPurchase.create`) |
-| `/health` (schedules, medicine and vaccines, vet visits) | Health | O M | `/api/sets/:id/vaccines`, `/api/health`, `/api/health/vet-visits` |
-| `/sales` | Sales | O M | `/api/sales`, `/api/sales/outstanding` |
-| New sale sheet | NewSale | O M | `POST /api/sales` |
+| `/health` (`?view=` schedule, medicine, vet-visits) | Health | O M | `/api/sets/:id/vaccines`, `/api/health`, `/api/health/vet-visits` |
+| `/sales` (`?view=` all, owed, or a Set such as `set4`) | Sales | O M | `/api/sales`, `/api/sales/outstanding` |
+| New sale sheet (also `/sales?new=1`) | NewSale | O M | `POST /api/sales` |
 | `/sales/buyers/[id]` | Buyer | O M | `/api/buyers/:id` |
 | `/expenses` | Expenses | O M | `/api/expenses` |
 | `/finance` (cash + P&L) | Finance | O (M: cash, P&L) | `/api/finance/cash`, `/api/finance/pnl` |
@@ -27,6 +27,20 @@ Each screen has a design in `design/screens/<File>.dc.html`. Those files are des
 | `/reports/weekly` | WeeklyReview | O M | `/api/reports/weekly` |
 | `/reports/compare` | CompareSets | O M | `/api/reports/compare` |
 | `/settings/*` | Settings | O (M partial) | `/api/users`, `/api/settings/*` |
+
+## Navigation
+
+The lists live in `src/constants/nav.ts` (rail groups and tab bars) and `src/constants/quick-actions.ts` (Quick actions). Roles filter both; `route-access.ts` still decides what a role may open.
+
+| Piece | Laptop (rail) | Phone |
+| --- | --- | --- |
+| Sections | Grouped rail: Today; **Quick access** (Daily log, Expenses, Health, Sales); **Farm** (Sets, Feed, Weights); **Money** (Finance, Reports). Group names are small captions, or hairlines when the rail is collapsed. All ten fit at 1280×800 with no scrolling. | Tab bar. Owners and managers: Today, Log, Quick actions, Sales, More. Recorders: Today, Log, Quick actions, Weigh, History. |
+| Quick actions | "Quick actions" button at the foot of the rail opens a small menu. | The raised ink button in the middle of the tab bar opens a bottom sheet with 56px rows. |
+| What Quick actions holds | Log today, Add an expense, Medicine or vaccine, Vet visit, New sale (`/sales?new=1`), Weigh birds. Recorders get Log today and Weigh birds. | Same list. |
+| Everything else | Settings and your profile at the rail foot, under the sync status. | **More** sheet: the sections not in the tab bar, in the rail's groups, then Settings and your profile. |
+| Where you are | The current section is highlighted in the rail. | The top bar shows the section's name. A nested page shows a back chevron to its parent (for example `/sales/buyers` → "Back to Sales", `/log/[setId]/[date]` → the Set's log list, `/profile` → Today). Top-level pages and Settings tabs show the logo instead. Rules: `src/utils/nav/back-href.ts`, `section-title.ts`. |
+
+**Section views.** Health (Schedule, Medicine, Vet visits), Feed (Stock, Purchases, Prices) and Sales (All sales, Owed, one per Set) show their views as one pill tab strip (`SectionTabs`). The view is kept in the URL as `?view=`, so a link opens the right view; the first view leaves the URL bare. Switching views doesn't load the page again and works with no signal. Each view has its own loading, empty and error state, and one primary action in the page header. Reports, Finance and Settings use the same tab strip, but their tabs are separate pages.
 
 ## Acceptance criteria that matter most
 

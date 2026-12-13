@@ -41,6 +41,9 @@ test("manager adds a feed, buys it, and is warned before it runs out", async ({ 
   await expect(sheet).toHaveCount(0);
 
   await expect(page.getByRole("region", { name: "Grower · Breedwell", exact: true })).toContainText("4 bags");
+  // Every buy is on the Purchases view
+  await page.getByRole("tab", { name: /^Purchases/ }).click();
+  await expect(page).toHaveURL(/\/feed\?view=purchases/);
   await expect(page.getByRole("row", { name: /Grower · Breedwell/ })).toContainText("₦99,200");
 
   // A new feed can be added from the purchase itself, and is picked straight away

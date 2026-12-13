@@ -49,3 +49,20 @@ test("sell 30 birds with ₦10,000 paid, then clear the balance", async ({ page 
   await expect(change).toHaveCount(0);
   await expect(page.getByRole("row", { name: new RegExp(buyer) }).first()).toContainText("₦75,000");
 });
+
+// Runs after the test above, so there are sales and the Owed view has rows
+test("Quick actions opens New sale from the link, and closing it keeps the view", async ({ page }) => {
+  await signIn(page, E2E.manager.email, E2E.manager.password);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Quick actions" }).click();
+  await page.getByRole("menuitem", { name: "New sale" }).click();
+  await expect(page).toHaveURL(/\/sales\?new=1$/);
+  const sheet = page.getByRole("dialog", { name: "New sale" });
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/\/sales$/);
+
+  await page.goto("/sales?view=owed&new=1");
+  await page.getByRole("dialog", { name: "New sale" }).getByRole("button", { name: "Close" }).click();
+  await expect(page).toHaveURL(/\/sales\?view=owed$/);
+  await expect(page.getByRole("tab", { name: /^Owed/ })).toHaveAttribute("aria-selected", "true");
+});

@@ -19,7 +19,7 @@ export function RailGroup({ label, items, active, badges, collapsed, first }: Ra
   return (
     <div role={named ? "group" : undefined} aria-label={named ? label : undefined} className="flex flex-col gap-0.5">
       {named && !collapsed ? (
-        <p aria-hidden className="px-3 pt-3 pb-0.5 text-caption text-fg-secondary select-none">
+        <p aria-hidden className="px-3 pt-2 text-caption text-fg-secondary select-none">
           {label}
         </p>
       ) : null}

@@ -16,6 +16,7 @@ const columns = [
   { key: "by", label: "Entered by" },
 ];
 
+// onRecord shows only on an empty panel; the page header holds the action otherwise
 type TreatmentsPanelProps = { rows?: HealthRecordRow[]; loading?: boolean; onRecord: () => void };
 
 export function TreatmentsPanel({ rows = [], loading, onRecord }: TreatmentsPanelProps) {
@@ -26,7 +27,7 @@ export function TreatmentsPanel({ rows = [], loading, onRecord }: TreatmentsPane
     by: { value: r.by.split(" ")[0]!, sub: `${shortDate(r.enteredAt.slice(0, 10), false)}, ${clockTime(r.enteredAt)}` },
   }));
   return (
-    <Panel flush title="Medicine and vaccines" subtitle={loading ? undefined : treatmentsSummary(rows)} action={{ label: "Record a treatment", onClick: onRecord }}>
+    <Panel flush title="Medicine and vaccines" subtitle={loading ? undefined : treatmentsSummary(rows)} action={empty ? { label: "Record a treatment", onClick: onRecord } : undefined}>
       {empty ? (
         <p className="m-0 px-6 pb-5 font-reading text-body-dense text-fg-secondary">No treatments yet. Record each medicine, vaccine booster or supplement; only what was given is needed. It shows here and on the Set.</p>
       ) : (

@@ -29,6 +29,9 @@ test("manager marks Gumboro given and records a treatment", async ({ page }) => 
   await expect(edit).toHaveCount(0);
   await expect(panel.getByRole("row", { name: /Lasota 1st dose/ })).toContainText("Day 12");
 
+  // Treatments are on the Medicine view, kept in the URL
+  await page.getByRole("tab", { name: /^Medicine/ }).click();
+  await expect(page).toHaveURL(/\/health\?view=medicine/);
   await page.getByRole("button", { name: "Record a treatment" }).first().click();
   const treat = page.getByRole("dialog");
   // Health opens Add an expense straight on the medicine form
