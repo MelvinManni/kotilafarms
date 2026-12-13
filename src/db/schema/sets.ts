@@ -31,8 +31,8 @@ export const sets = pgTable("sets", {
   status: setStatusEnum().notNull().default("brooding"),
   startDate: farmDay().notNull(),
   intake: integer().notNull(),
-  dayOldSupplier: text().notNull(),
-  dayOldUnitCost: money().notNull(),
+  dayOldSupplier: text(),
+  dayOldUnitCost: money(),
   breedCurveId: uuid()
     .notNull()
     .references(() => breedCurves.id),

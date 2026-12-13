@@ -43,6 +43,13 @@
       "when": 1796039158496,
       "tag": "0005_shared_expenses_optional_dose",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797181212136,
+      "tag": "0006_sectioned_categories_vet_visits",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ export * from "@/db/schema/daily-logs";
 export * from "@/db/schema/weights";
 export * from "@/db/schema/feed";
 export * from "@/db/schema/health";
+export * from "@/db/schema/vet-visits";
 export * from "@/db/schema/sales";
 export * from "@/db/schema/expenses";
 export * from "@/db/schema/finance";

@@ -22,8 +22,8 @@ export type SetSummary = {
 };
 
 export type SetDetail = SetSummary & {
-  dayOldSupplier: string;
-  dayOldUnitCost?: number;
+  dayOldSupplier: string | null;
+  dayOldUnitCost?: number | null;
   spendByCategory?: { label: string; value: number }[];
   deathsByDay: { date: string; deaths: number }[];
   counts: { logs: number; weights: number; sales: number; expenses: number };

@@ -86,11 +86,11 @@ describe("expenses API", () => {
     await withApi(async (tx) => {
       const { body, cat } = await farm(tx);
       const wrong = await call(POST, { method: "POST", body: body({ capitalItem: true }) });
-      expect(wrong.body.error.message).toBe("Litter (sawdust) can't be a capital item.");
+      expect(wrong.body.error.message).toBe("Litter can't be a capital item.");
       await call(POST, { method: "POST", body: body({ categoryId: cat("equipment"), description: "Drinker set", amount: 42_000, setId: null, overhead: true, capitalItem: true }) });
       const { body: list } = await call(GET, { query: "?month=2026-09" });
       expect(list.summary.capital).toEqual({ total: 42_000, count: 1 });
-      expect(list.summary.byCategory.map((c: { label: string }) => c.label)).not.toContain("Equipment and structures");
+      expect(list.summary.byCategory.map((c: { label: string }) => c.label)).not.toContain("Equipment");
     });
   });
 

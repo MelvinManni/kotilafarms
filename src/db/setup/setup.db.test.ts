@@ -39,11 +39,31 @@ describe("db setup", () => {
       await insertReferenceData(tx, id);
       await insertReferenceData(tx, id);
       const n = async (table: PgTable) => (await tx.select({ n: count() }).from(table))[0]!.n;
-      expect(await n(expenseCategories)).toBe(10);
+      expect(await n(expenseCategories)).toBe(11);
       expect(await n(stockTypes)).toBe(1);
       expect(await n(vaccineScheduleDefaults)).toBe(4);
       expect(await n(breedCurves)).toBe(1);
       expect(await n(settings)).toBe(3);
+    });
+  });
+
+  it("names categories per the spec, with the new vet category", async () => {
+    await inRollback(async (tx) => {
+      const { id } = await createFirstOwner(tx, { ...owner, passwordHash: "x" });
+      await insertReferenceData(tx, id);
+      const rows = await tx.select({ key: expenseCategories.key, name: expenseCategories.name, isCapitalEligible: expenseCategories.isCapitalEligible }).from(expenseCategories);
+      const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+      expect(byKey.vet).toEqual({ key: "vet", name: "Vet visits", isCapitalEligible: false });
+      expect(byKey.day_olds!.name).toBe("Birds (day-olds)");
+      expect(byKey.drugs!.name).toBe("Medicine and vaccines");
+      expect(byKey.transport!.name).toBe("Transportation");
+      expect(byKey.brooding!.name).toBe("Brooding");
+      expect(byKey.litter!.name).toBe("Litter");
+      expect(byKey.processing!.name).toBe("Defeathering and gutting");
+      expect(byKey.equipment!.name).toBe("Equipment");
+      expect(byKey.other!.name).toBe("Misc");
+      expect(byKey.feed!.name).toBe("Feed");
+      expect(byKey.labour!.name).toBe("Labour");
     });
   });
 });

@@ -23,7 +23,7 @@ describe("sets API", () => {
       expect(dayOlds).toMatchObject({ amount: 475_000, description: "500 day-olds from Chi Farms", overhead: false });
       const detail = await call(getOne, { params: { id: res.body.id } });
       expect(detail.body).toMatchObject({ number: res.body.number, dayOfAge: 24, liveBirds: 500, status: "brooding" });
-      expect(detail.body.spendByCategory).toEqual([{ label: "Day-old chicks", value: 475_000 }]);
+      expect(detail.body.spendByCategory).toEqual([{ label: "Birds (day-olds)", value: 475_000 }]);
     });
   });
 

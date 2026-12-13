@@ -5,15 +5,16 @@ export const STOCK_TYPES = [{ key: "broiler", name: "Broilers" }];
 
 export const EXPENSE_CATEGORIES = [
   { key: "feed", name: "Feed", isCapitalEligible: false },
-  { key: "day_olds", name: "Day-old chicks", isCapitalEligible: false },
-  { key: "drugs", name: "Drugs and vaccines", isCapitalEligible: false },
-  { key: "transport", name: "Transport", isCapitalEligible: false },
-  { key: "brooding", name: "Brooding (charcoal, kerosene, fuel)", isCapitalEligible: false },
-  { key: "litter", name: "Litter (sawdust)", isCapitalEligible: false },
+  { key: "day_olds", name: "Birds (day-olds)", isCapitalEligible: false },
+  { key: "drugs", name: "Medicine and vaccines", isCapitalEligible: false },
+  { key: "vet", name: "Vet visits", isCapitalEligible: false },
+  { key: "transport", name: "Transportation", isCapitalEligible: false },
+  { key: "brooding", name: "Brooding", isCapitalEligible: false },
+  { key: "litter", name: "Litter", isCapitalEligible: false },
   { key: "labour", name: "Labour", isCapitalEligible: false },
-  { key: "processing", name: "Processing", isCapitalEligible: false },
-  { key: "equipment", name: "Equipment and structures", isCapitalEligible: true },
-  { key: "other", name: "Other", isCapitalEligible: false },
+  { key: "processing", name: "Defeathering and gutting", isCapitalEligible: false },
+  { key: "equipment", name: "Equipment", isCapitalEligible: true },
+  { key: "other", name: "Misc", isCapitalEligible: false },
 ];
 
 export const VACCINE_DEFAULTS = [
