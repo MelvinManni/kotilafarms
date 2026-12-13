@@ -4,8 +4,8 @@ export type ChartSwatch = ChartTone | "dashed" | "dashed-grey-2" | "dashed-grey-
 
 const TONES: ChartTone[] = ["ink", "grey-2", "grey-3"];
 
-export const TONE_FILL: Record<ChartTone, string> = { ink: "fill-foreground", "grey-2": "fill-chart-3", "grey-3": "fill-chart-1" };
-export const TONE_STROKE: Record<ChartTone, string> = { ink: "stroke-foreground", "grey-2": "stroke-chart-3", "grey-3": "stroke-chart-1" };
+export const TONE_FILL: Record<ChartTone, string> = { ink: "fill-foreground", "grey-2": "fill-chart-3", "grey-3": "fill-chart-2" };
+export const TONE_STROKE: Record<ChartTone, string> = { ink: "stroke-foreground", "grey-2": "stroke-chart-3", "grey-3": "stroke-chart-2" };
 
 // The nth series' grey, unless the screen picked one (e.g. soft grey for money out)
 export function seriesTone(index: number, tone?: ChartTone): ChartTone {

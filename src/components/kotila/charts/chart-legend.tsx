@@ -7,19 +7,19 @@ type ChartLegendProps = { items: { label: string; swatch: ChartSwatch }[]; shape
 const SQUARE: Record<ChartSwatch, string> = {
   ink: "bg-foreground",
   "grey-2": "bg-chart-3",
-  "grey-3": "bg-chart-1",
+  "grey-3": "bg-chart-2",
   dashed: "bg-foreground",
   "dashed-grey-2": "bg-chart-3",
-  "dashed-grey-3": "bg-chart-1",
+  "dashed-grey-3": "bg-chart-2",
 };
 
 const LINE: Record<ChartSwatch, string> = {
   ink: "border-foreground",
   "grey-2": "border-chart-3",
-  "grey-3": "border-chart-1",
+  "grey-3": "border-chart-2",
   dashed: "border-dashed border-foreground",
   "dashed-grey-2": "border-dashed border-chart-3",
-  "dashed-grey-3": "border-dashed border-chart-1",
+  "dashed-grey-3": "border-dashed border-chart-2",
 };
 
 export function ChartLegend({ items, shape = "square" }: ChartLegendProps) {
