@@ -1,6 +1,9 @@
-// /reports — opens on the weekly review
-import { redirect } from "next/navigation";
+// /reports — the Overview: how the farm is doing right now
+import type { Metadata } from "next";
+import { OverviewScreen } from "@/components/reports/overview-screen";
+
+export const metadata: Metadata = { title: "Reports · Kotila Farm" };
 
 export default function ReportsPage() {
-  redirect("/reports/weekly");
+  return <OverviewScreen />;
 }
