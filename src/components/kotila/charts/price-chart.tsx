@@ -37,7 +37,7 @@ export function PriceChart({ points, label }: { points: PricePoint[]; label: str
         return (
           <g key={`${p.date}-${i}`}>
             <circle cx={x(i)} cy={y(p.pricePerBag)} r={isLast ? 6 : 4.5} strokeWidth={isLast ? 2 : 2.5} className={isLast && rose ? "fill-danger stroke-white" : "fill-white stroke-foreground"} />
-            <text x={isLast ? x(i) + 22 : x(i)} y={isLast ? y(p.pricePerBag) - 15 : y(p.pricePerBag) - 12} fontWeight={isLast ? 800 : 700} textAnchor={isLast ? "end" : "middle"} className={isLast && rose ? "fill-danger text-caption" : "fill-foreground text-caption"}>
+            <text x={isLast ? x(i) + 22 : x(i)} y={isLast ? y(p.pricePerBag) - 15 : y(p.pricePerBag) - 12} fontWeight={isLast ? 700 : 500} textAnchor={isLast ? "end" : "middle"} className={isLast && rose ? "fill-danger text-caption" : "fill-foreground text-caption"}>
               {naira(p.pricePerBag)}
             </text>
             <text x={x(i)} y={H - 8} textAnchor="middle" className="fill-fg-secondary text-caption">{shortDate(p.date, false)}</text>
