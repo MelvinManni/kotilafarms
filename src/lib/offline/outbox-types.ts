@@ -25,6 +25,8 @@ export type OutboxItem = {
   handedOff?: boolean;
   // A later change to a daily log: its baseVersion comes from the version the server gave this earlier change
   follows?: string;
+  // Set when claimed: the person's own earlier change this one fixes, so the server can judge it as part of that entry
+  amends?: string;
   // Version the server gave this change
   serverVersion?: number;
 };

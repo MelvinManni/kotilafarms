@@ -34,7 +34,8 @@ describe("enqueue after the entry has left the phone", () => {
     // The first goes again unchanged (the server answers "duplicate"), then the change as an edit of what it got
     expect((await claimBatch(user, Date.now(), 25, true)).map((i) => i.mutationId)).toEqual([first.mutationId]);
     await applyResults([{ mutationId: first.mutationId, status: "duplicate", id: "log1", version: 1 }]);
-    expect(await claimBatch(user)).toMatchObject([{ mutationId: edit.mutationId, payload: { deaths: 3, baseVersion: 1 } }]);
+    // It goes as a fix of the first, so the server judges it as if it came with that entry
+    expect(await claimBatch(user)).toMatchObject([{ mutationId: edit.mutationId, amends: first.mutationId, payload: { deaths: 3, baseVersion: 1 } }]);
   });
 
   it("treats a send reset after a crash as handed off", async () => {
@@ -76,6 +77,73 @@ describe("enqueue after the entry has left the phone", () => {
     await removeItem(first.mutationId);
     expect(await claimBatch(user)).toEqual([]);
     expect((await listOutbox(user)).find((i) => i.mutationId === edit.mutationId)).toMatchObject({ status: "rejected", error: { code: "ALREADY_SENT" } });
+  });
+
+  it("sends a change queued behind a turned-down log as a plain entry once that one is removed", async () => {
+    await enqueue(log(2));
+    const first = await handOff();
+    const edit = await enqueue(log(3));
+    await claimBatch(user, Date.now(), 25, true);
+    // The server saved nothing (say its feed type was deleted)
+    await applyResults([{ mutationId: first.mutationId, status: "rejected", error: { code: "validation", message: "The farm records refused this entry." } }]);
+    expect(await claimBatch(user, Date.now(), 25, true)).toEqual([]);
+    await removeItem(first.mutationId);
+    const [sent] = await claimBatch(user);
+    expect(sent).toMatchObject({ mutationId: edit.mutationId, status: "sending", payload: { deaths: 3 } });
+    expect(sent!.follows).toBeUndefined();
+    expect(sent!.amends).toBeUndefined();
+    expect(sent!.payload.baseVersion).toBeUndefined();
+  });
+
+  it("goes on from the change before a turned-down one", async () => {
+    await enqueue(log(2));
+    const first = await handOff();
+    const second = await enqueue(log(3));
+    await claimBatch(user, Date.now(), 25, true);
+    await applyResults([{ mutationId: first.mutationId, status: "applied", id: "log1", version: 1 }]);
+    expect(await claimBatch(user)).toMatchObject([{ mutationId: second.mutationId, payload: { baseVersion: 1 } }]);
+    // A third change while the second is on its way; the server turns the second down
+    const third = await enqueue(log(4));
+    await applyResults([{ mutationId: second.mutationId, status: "rejected", error: { code: "validation", message: "The farm records refused this entry." } }]);
+    await removeItem(second.mutationId);
+    expect(await claimBatch(user)).toMatchObject([{ mutationId: third.mutationId, follows: first.mutationId, amends: first.mutationId, payload: { deaths: 4, baseVersion: 1 } }]);
+  });
+
+  it("sends a change that already left the phone again exactly as it went", async () => {
+    await enqueue(log(2));
+    const first = await handOff();
+    const edit = await enqueue(log(3));
+    await claimBatch(user, Date.now(), 25, true);
+    await applyResults([{ mutationId: first.mutationId, status: "applied", id: "log1", version: 1 }]);
+    const [went] = await claimBatch(user);
+    await backOff([edit.mutationId]);
+    // Even if the earlier entry is gone, the copy the server may hold must not change
+    await (await offlineDb()).delete("outbox", first.mutationId);
+    const [again] = await claimBatch(user, Date.now(), 25, true);
+    expect(again).toMatchObject({ mutationId: edit.mutationId, amends: went!.amends, payload: went!.payload });
+  });
+
+  it("adds nothing when the same log is saved again after the earlier copy picked up its version", async () => {
+    await enqueue(log(2));
+    const first = await handOff();
+    await enqueue(log(3));
+    await claimBatch(user, Date.now(), 25, true);
+    await applyResults([{ mutationId: first.mutationId, status: "applied", id: "log1", version: 1 }]);
+    const [second] = await claimBatch(user);
+    expect(second!.payload.baseVersion).toBe(1);
+    // Opened again from the phone's copy (no version) and saved unchanged
+    expect((await enqueue(log(3))).mutationId).toBe(second!.mutationId);
+    expect(await listOutbox(user)).toHaveLength(2);
+  });
+
+  it("still sends the same values when they are built on someone else's newer change", async () => {
+    await enqueue(log(2));
+    const [first] = await claimBatch(user);
+    await applyResults([{ mutationId: first!.mutationId, status: "applied", id: "log1", version: 1 }]);
+    // Someone set it to 5 (version 2); the person puts it back to 2
+    const back = await enqueue(log(2, { baseVersion: 2 }));
+    expect(back.mutationId).not.toBe(first!.mutationId);
+    expect(await claimBatch(user)).toMatchObject([{ mutationId: back.mutationId, payload: { deaths: 2, baseVersion: 2 } }]);
   });
 
   it("turns down a changed create at once, and still sends the first copy", async () => {

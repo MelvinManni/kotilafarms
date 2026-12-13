@@ -6,12 +6,14 @@ import { dailyLogConflicts, dailyLogs, sets } from "@/db/schema";
 import { recordCreate } from "@/server/audit";
 import { conflict, notFound } from "@/server/errors";
 import { editDailyLog } from "@/server/services/daily-logs/edit";
+import { isOwnCorrection } from "@/server/services/daily-logs/own-correction";
 import { assertLoggableDay } from "@/server/services/daily-logs/rules";
 import type { DailyLogUpsert } from "@/schemas/daily-log";
 import type { SessionUser } from "@/types/session";
 
 // "reject": answer 409 (online, the person can open the other log); "record": save a conflict for a manager (offline sync)
-type Options = { onConflict: "reject" | "record"; mutationId?: string; deviceId?: string | null };
+// `amends`: offline sync only, the person's own earlier entry this change fixes
+type Options = { onConflict: "reject" | "record"; mutationId?: string; deviceId?: string | null; amends?: string };
 
 export type UpsertResult =
   | { status: "applied" | "duplicate"; log: typeof dailyLogs.$inferSelect }
@@ -35,7 +37,9 @@ export async function upsertDailyLog(db: Executor, setId: string, input: DailyLo
       // The same entry sent again with no edit: nothing new to save
       if (baseVersion === undefined) return { status: "duplicate", log: existing };
       if (baseVersion === existing.version) {
-        const log = await editDailyLog(tx, existing.id, { ...fields, baseVersion, reason }, actor, today, { deviceId: options.deviceId, enteredOfflineAt: offlineAt });
+        // A fix of the person's own unsent entry is judged as if it had arrived with that entry
+        const correction = options.amends ? await isOwnCorrection(tx, options.amends, actor, existing) : false;
+        const log = await editDailyLog(tx, existing.id, { ...fields, baseVersion, reason }, actor, today, { deviceId: options.deviceId, enteredOfflineAt: offlineAt }, { correction });
         return { status: "applied", log };
       }
     }

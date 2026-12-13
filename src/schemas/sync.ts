@@ -24,6 +24,8 @@ export const mutationSchema = z.object({
   payload: z.unknown(),
   userId: z.uuid(),
   enteredOfflineAt: z.optional(z.iso.datetime()),
+  // A daily-log change that fixes the person's own earlier entry (that entry's mutationId)
+  amends: z.optional(z.uuid()),
 });
 
 export const syncRequestSchema = z.object({

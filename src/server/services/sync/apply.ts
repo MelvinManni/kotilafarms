@@ -35,7 +35,7 @@ export async function applyMutation(tx: Tx, m: SyncMutation, user: SessionUser, 
   if (m.type === "dailyLog.upsert") {
     const { setId } = setPayload.parse(m.payload);
     const input = dailyLogUpsertSchema.parse(withClient);
-    const r = await upsertDailyLog(tx, setId, input, user, today, { onConflict: "record", mutationId: m.mutationId, deviceId });
+    const r = await upsertDailyLog(tx, setId, input, user, today, { onConflict: "record", mutationId: m.mutationId, deviceId, amends: m.amends });
     if (r.status === "conflict") return { status: "conflict", conflictId: r.conflictId, id: r.existingId };
     return { status: r.status, id: r.log.id, version: r.log.version };
   }

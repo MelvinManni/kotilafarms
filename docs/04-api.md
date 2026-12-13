@@ -50,7 +50,7 @@ All JSON. All require a session except `auth/*`, `invites/accept` and `mobile/si
 | `GET /api/reports/weekly?week=` | O M | Weekly review per active Set |
 | `GET /api/reports/compare?setIds=` | O M | Comparison (≥2 ids); each row has `mortalityByDay` for the cumulative mortality chart |
 | `GET /api/audit?table=&rowId=` | O M | Edit history |
-| `POST /api/sync` | O M R | Up to 25 queued mutations; per-item result `applied` / `duplicate` / `conflict` / `rejected`; also the device heartbeat (see offline doc) |
+| `POST /api/sync` | O M R | Up to 25 queued mutations; per-item result `applied` / `duplicate` / `conflict` / `rejected` / `retry`; also the device heartbeat (see offline doc). A `dailyLog.upsert` may carry `amends` (the `mutationId` of the person's own earlier change): when that change saved the log and nobody changed it since, the edit is a correction and skips who-may-edit and the late-reason rule (offline doc › Corrections) |
 | `GET /api/settings/*` , `PATCH` | O (M for feed types, categories, buyers, schedule, curve) | Settings |
 
 ## Conventions

@@ -62,6 +62,24 @@ describe("outbox", () => {
     expect(await listOutbox(user)).toHaveLength(0);
   });
 
+  it("keeps an old sent entry while a change still waiting takes its version from it", async () => {
+    const week = 8 * 24 * 60 * 60_000;
+    const a = await enqueue(log("c1", 2), 0);
+    await claimBatch(user, 0);
+    await backOff([a.mutationId], 0);
+    const b = await enqueue(log("c1", 3), 0);
+    const other = await enqueue(log("c2", 1), 0);
+    await claimBatch(user, 0, 25, true);
+    await applyResults([{ mutationId: a.mutationId, status: "applied", id: "log1", version: 1 }, { mutationId: other.mutationId, status: "applied", id: "log2", version: 1 }], 0);
+    await pruneSent(week);
+    expect((await listOutbox(user)).map((i) => i.mutationId)).toEqual([a.mutationId, b.mutationId]);
+    // Once the change has gone, the old entry can go too
+    await claimBatch(user, week);
+    await applyResults([{ mutationId: b.mutationId, status: "applied", id: "log1", version: 2 }], 0);
+    await pruneSent(week);
+    expect(await listOutbox(user)).toHaveLength(0);
+  });
+
   it("backs off after a failed send and keeps the entry", async () => {
     const a = await enqueue(log("c1", 2), 0);
     await backOff([a.mutationId], 0);

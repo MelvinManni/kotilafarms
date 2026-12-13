@@ -1,18 +1,33 @@
 // Take the next batch to send: pick it and mark it "sending" in one transaction, so no edit can slip in between
 import { ALREADY_SENT } from "@/lib/offline/already-sent";
+import { wasHandedOff } from "@/lib/offline/handed-off";
 import { offlineDb } from "@/lib/offline/idb";
 import { outboxChanged } from "@/lib/offline/outbox-events";
 import type { OutboxItem } from "@/lib/offline/outbox-types";
 import { pickReady } from "@/lib/offline/pick-ready";
 
+// The earlier change a log change goes on from; a turned-down one saved nothing, so look past it
+function earlierOf(item: OutboxItem, all: OutboxItem[]): { id?: string; earlier?: OutboxItem } {
+  let id = item.follows;
+  let earlier = all.find((i) => i.mutationId === id);
+  while (earlier?.status === "rejected") {
+    id = earlier.follows;
+    earlier = id ? all.find((i) => i.mutationId === id) : undefined;
+  }
+  return { id, earlier };
+}
+
 function claim(item: OutboxItem, all: OutboxItem[], now: number): OutboxItem {
   const sending: OutboxItem = { ...item, status: "sending", sendingSince: new Date(now).toISOString(), handedOff: true };
-  if (!item.follows) return sending;
-  // A later change to a log is based on the version its earlier change got
-  const base = all.find((i) => i.mutationId === item.follows)?.serverVersion;
-  if (base !== undefined) return { ...sending, payload: { ...item.payload, baseVersion: base } };
-  if (item.payload.baseVersion !== undefined) return sending;
-  // With no version the server would ignore the change, so turn it down here where the person sees it
+  // Sent before: the server may hold this copy, so it goes again exactly as it was
+  if (!item.follows || wasHandedOff(item)) return sending;
+  const { id, earlier } = earlierOf(item, all);
+  // Everything it followed was turned down and saved nothing: send it as a plain entry
+  if (!id) return { ...sending, follows: undefined };
+  // Based on the version its earlier change got, and sent as a fix of that change
+  if (earlier?.serverVersion !== undefined) return { ...sending, follows: id, amends: id, payload: { ...item.payload, baseVersion: earlier.serverVersion } };
+  if (item.payload.baseVersion !== undefined) return { ...sending, follows: id };
+  // With no version the server would ignore the change (the earlier one clashed, or left no version), so turn it down here
   return { ...item, status: "rejected", error: { ...ALREADY_SENT } };
 }
 

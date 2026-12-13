@@ -10,16 +10,21 @@ export type SyncOutcome = "done" | "offline" | "unauthorized" | "busy";
 
 let running = false;
 
+// A send that hangs this long counts as no signal: the entries stay handed off and back off
+const SEND_TIMEOUT_MS = 60_000;
+
 async function post(userId: string, batch: OutboxItem[]) {
   const all = await listOutbox(userId);
   return fetch("/api/sync", {
     method: "POST",
+    // Older phones lack AbortSignal.timeout; they send without one rather than not at all
+    signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(SEND_TIMEOUT_MS) : undefined,
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       deviceId: await deviceId(),
       userAgent: navigator.userAgent.slice(0, 300),
       pending: { count: pendingSummary(all).length, summary: pendingSummary(all).slice(0, 50) },
-      mutations: batch.map((i) => ({ mutationId: i.mutationId, clientId: i.clientId, type: i.type, payload: i.payload, userId: i.userId, enteredOfflineAt: i.enteredOfflineAt })),
+      mutations: batch.map((i) => ({ mutationId: i.mutationId, clientId: i.clientId, type: i.type, payload: i.payload, userId: i.userId, enteredOfflineAt: i.enteredOfflineAt, amends: i.amends })),
     }),
   });
 }
@@ -37,6 +42,7 @@ async function run(userId: string, results: SyncResult[], force: boolean): Promi
     try {
       res = await post(userId, batch);
     } catch {
+      // No signal, or no answer within the timeout
       await backOff(ids);
       return "offline";
     }

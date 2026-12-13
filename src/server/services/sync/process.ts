@@ -22,7 +22,8 @@ async function fromLedger(db: Executor, m: SyncMutation, hash: string): Promise<
 }
 
 async function processOne(db: Db | Executor, m: SyncMutation, user: SessionUser, today: string, deviceId: string): Promise<SyncResult> {
-  const hash = payloadHash({ type: m.type, clientId: m.clientId, payload: m.payload });
+  // `amends` is left out of the JSON when absent, so older ledger rows hash the same
+  const hash = payloadHash({ type: m.type, clientId: m.clientId, payload: m.payload, amends: m.amends });
   if (m.userId !== user.id) return { mutationId: m.mutationId, status: "rejected", error: { code: "WRONG_USER", message: "This entry belongs to someone else on this phone." } };
   const known = await fromLedger(db, m, hash);
   if (known) return known;

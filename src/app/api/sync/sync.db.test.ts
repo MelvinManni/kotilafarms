@@ -1,11 +1,13 @@
 // Offline sync, server side: every entry arrives exactly once (docs/07-offline-sync.md › Tests that must exist)
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { POST as addFeedType } from "@/app/api/feed/types/route";
+import { PATCH as editLog } from "@/app/api/logs/[id]/route";
 import { POST } from "@/app/api/sync/route";
 import { auditEvents, dailyLogConflicts, dailyLogs, devices, expenseCategories, expenses, feedPurchases, healthRecords, ingredientPurchases, sets, setVaccines, syncMutations, users, vetVisits } from "@/db/schema";
+import { CORRECTION_REASON } from "@/server/services/daily-logs/own-correction";
 import { processSync } from "@/server/services/sync/process";
-import { signInAs } from "@test/api/state";
+import { apiState, signInAs } from "@test/api/state";
 import { call, withApi } from "@test/api/with-api";
 import { readyFarm } from "@test/db/farm";
 import { makeSet } from "@test/db/sets";
@@ -179,6 +181,70 @@ describe("sync API", () => {
       const expense = { mutationId: crypto.randomUUID(), clientId: crypto.randomUUID(), type: "expense.create", userId: manager.id, payload: { date: "2026-09-25", categoryId: feed!.id, amount: 99_200, setId: set.id, overhead: false } };
       expect((await send([expense])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "validation", message: "Record feed under Feed." } });
       expect(await tx.select().from(vetVisits)).toHaveLength(0);
+    });
+  });
+});
+
+describe("sync: a fix of your own entry made before it arrived", () => {
+  // Logged on the 26th with no signal, fixed on the phone, and both arrive the next morning
+  const fixOf = (first: { mutationId: string }, userId: string, setId: string, clientId: string, over: Record<string, unknown> = {}) => ({
+    ...logMutation(userId, setId, { deaths: 3, baseVersion: 1, ...over }, clientId),
+    amends: first.mutationId,
+  });
+
+  it("applies a recorder's or manager's fix the next morning, with a reason in the history", async () => {
+    await withApi(async (tx) => {
+      const { owner, manager, recorder } = await readyFarm(tx);
+      apiState.today = "2026-09-27";
+      for (const person of [recorder, manager]) {
+        const set = await makeSet(tx, owner, { pen: `${person.role} pen` });
+        signInAs(person);
+        const clientId = crypto.randomUUID();
+        const first = logMutation(person.id, set.id, {}, clientId);
+        expect((await send([first])).body.results[0]).toMatchObject({ status: "applied", version: 1 });
+        // The same change, not marked as a fix, is a next-day edit: recorders can't, managers must say why
+        const plain = logMutation(person.id, set.id, { deaths: 3, baseVersion: 1 }, clientId);
+        expect((await send([plain])).body.results[0]).toMatchObject({ status: "rejected", error: { code: person.role === "recorder" ? "forbidden" : "validation" } });
+        expect((await send([fixOf(first, person.id, set.id, clientId)])).body.results[0]).toMatchObject({ status: "applied", version: 2 });
+        const [log] = await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id));
+        expect(log).toMatchObject({ deaths: 3, version: 2 });
+        const [change] = await tx.select().from(auditEvents).where(and(eq(auditEvents.rowId, log!.id), eq(auditEvents.field, "deaths")));
+        expect(change).toMatchObject({ oldValue: 2, newValue: 3, reason: CORRECTION_REASON, userId: person.id });
+      }
+    });
+  });
+
+  it("makes a fix a conflict when someone else changed the log in between, and never applies it", async () => {
+    await withApi(async (tx) => {
+      const { owner, manager, recorder } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      apiState.today = "2026-09-27";
+      signInAs(recorder);
+      const clientId = crypto.randomUUID();
+      const first = logMutation(recorder.id, set.id, {}, clientId);
+      const { id } = (await send([first])).body.results[0];
+      signInAs(manager);
+      expect((await call(editLog, { method: "PATCH", params: { id }, body: { baseVersion: 1, deaths: 4, reason: "Counted again" } })).status).toBe(200);
+      signInAs(recorder);
+      expect((await send([fixOf(first, recorder.id, set.id, clientId)])).body.results[0].status).toBe("conflict");
+      // Built on the manager's version it is no fix of the recorder's entry, so the usual rules hold
+      expect((await send([fixOf(first, recorder.id, set.id, clientId, { baseVersion: 2 })])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "forbidden" } });
+      expect((await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id)))[0]).toMatchObject({ deaths: 4, version: 2 });
+    });
+  });
+
+  it("follows the usual rules when the entry it names is someone else's", async () => {
+    await withApi(async (tx) => {
+      const { owner, manager, recorder } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      apiState.today = "2026-09-27";
+      signInAs(manager);
+      const clientId = crypto.randomUUID();
+      const theirs = logMutation(manager.id, set.id, {}, clientId);
+      await send([theirs]);
+      signInAs(recorder);
+      expect((await send([fixOf(theirs, recorder.id, set.id, clientId)])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "forbidden" } });
+      expect((await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id)))[0]).toMatchObject({ deaths: 2, version: 1 });
     });
   });
 });

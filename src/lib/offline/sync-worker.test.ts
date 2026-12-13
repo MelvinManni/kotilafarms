@@ -9,7 +9,7 @@ import { syncNow } from "@/lib/offline/sync-worker";
 const user = "u1";
 const entry = (clientId: string) => ({ type: "dailyLog.upsert" as const, clientId, userId: user, payload: { setId: "s4", date: "2026-09-26", deaths: 1 } });
 
-type Body = { mutations: { mutationId: string; payload: Record<string, unknown> }[] };
+type Body = { mutations: { mutationId: string; payload: Record<string, unknown>; amends?: string }[] };
 const reply = (fn: (body: Body) => unknown) =>
   vi.fn(async (_url: string, init: RequestInit) => Response.json(fn(JSON.parse(String(init.body)) as Body)));
 
@@ -70,6 +70,8 @@ describe("syncNow", () => {
     }));
     await syncNow(user);
     expect(posted.map((batch) => batch.map((m) => [m.payload.deaths, m.payload.baseVersion]))).toEqual([[[1, undefined]], [[4, 1]]]);
+    // The change says which of the person's entries it fixes
+    expect(posted[1]![0]!.amends).toBe(posted[0]![0]!.mutationId);
     const items = await listOutbox(user);
     // What is marked sent is exactly what was posted
     expect(items.map((i) => [i.status, i.payload.deaths])).toEqual([["sent", 1], ["sent", 4]]);
@@ -93,6 +95,21 @@ describe("syncNow", () => {
     vi.stubGlobal("fetch", reply((b) => ({ results: b.mutations.slice(0, 1).map((m) => ({ mutationId: m.mutationId, status: "applied", id: "x", version: 1 })) })));
     await syncNow(user);
     expect((await listOutbox(user)).map((i) => [i.status, i.attempts])).toEqual([["sent", 0], ["pending", 1]]);
+  });
+
+  it("gives up on a send with no answer after 60 seconds and keeps the entry to try later", async () => {
+    await enqueue(entry("c1"));
+    const timer = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timer.signal);
+    // A send that never answers until its signal gives up
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => init.signal?.addEventListener("abort", () => reject(init.signal?.reason)))));
+    const sync = syncNow(user);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+    timer.abort(new DOMException("The send took too long.", "TimeoutError"));
+    expect((await sync).outcome).toBe("offline");
+    expect(timeout).toHaveBeenCalledWith(60_000);
+    expect((await listOutbox(user))[0]).toMatchObject({ status: "pending", attempts: 1, handedOff: true });
+    timeout.mockRestore();
   });
 
   it("backs off everything when the reply isn't the server's (a Wi-Fi sign-in page)", async () => {

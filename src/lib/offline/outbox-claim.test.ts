@@ -53,4 +53,19 @@ describe("claimBatch", () => {
       else expect(items.find((i) => i.mutationId === edit.mutationId)).toMatchObject({ status: "pending", payload: { deaths: 3 } });
     }
   });
+
+  it("never marks sent a payload that wasn't posted when the edit starts first", async () => {
+    for (let round = 0; round < 10; round++) {
+      indexedDB = new IDBFactory();
+      resetOfflineDbForTests();
+      await enqueue(log(2));
+      const [edit, claimed] = await Promise.all([enqueue(log(3)), claimBatch(user)]);
+      const posted = claimed[0]!;
+      await applyResults([{ mutationId: posted.mutationId, status: "applied", id: "log1", version: 1 }]);
+      const items = await listOutbox(user);
+      expect(items.filter((i) => i.status === "sent").map((i) => i.payload)).toEqual([posted.payload]);
+      if (edit.mutationId === posted.mutationId) expect(posted.payload.deaths).toBe(3);
+      else expect(items.find((i) => i.mutationId === edit.mutationId)).toMatchObject({ status: "pending", payload: { deaths: 3 } });
+    }
+  });
 });

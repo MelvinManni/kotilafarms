@@ -52,7 +52,7 @@ For each mutation the server, inside one transaction:
 | Found | Action | Result |
 | --- | --- | --- |
 | Nothing | Insert | `applied` |
-| Row with the **same** `clientId`, `version = baseVersion` | Update, `version + 1`, audit | `applied` |
+| Row with the **same** `clientId`, `version = baseVersion` | Update, `version + 1`, audit (a fix of the person's own entry skips the edit rules, see [Corrections](#corrections)) | `applied` |
 | Row with the same `clientId`, `version ≠ baseVersion` | Save to `daily_log_conflicts` | `conflict` |
 | Row with a **different** `clientId` | Save to `daily_log_conflicts` | `conflict` |
 
@@ -85,6 +85,7 @@ type OutboxItem = {
   sendingSince?: string;
   handedOff?: boolean;         // has left the phone at least once (set by the claim, never cleared)
   follows?: string;            // a later daily-log change: takes its baseVersion from this earlier change
+  amends?: string;             // set when claimed: the person's earlier change this one fixes (sent to the server)
   serverId?: string;
   serverVersion?: number;      // version the server gave this change
   error?: { code: string; message: string };
@@ -100,11 +101,14 @@ Rules:
 - **One transaction for every read-then-write.** `enqueue` reads the record's entries and writes the change in one IndexedDB readwrite transaction. The worker takes a batch with `claimBatch`, which picks the due entries **and** marks them `sending` (and `handedOff`) in one readwrite transaction, then posts exactly the copies it claimed. IndexedDB runs the two one after the other, so an edit lands either before the claim (and is in the post) or after it (and becomes a new change). Nothing is ever marked `sent` with a payload the server didn't get.
 - **Edit in place only what never left the phone.** If the entry is `pending` and not `handedOff`, change its payload (same `mutationId`; the server has never seen it). Once handed off, the server may already hold that `mutationId` (a timeout or a 5xx after it saved, a send reset after a crash), and the same id with a new payload would be refused as `MUTATION_ID_REUSED`. So a change to a handed-off entry is never written into it:
   - **Same payload again:** nothing new; the earlier entry is returned.
-  - **Daily log:** a new mutation (new `mutationId`, same `clientId`) that `follows` the earlier one. It waits until the earlier one is `sent`, then is claimed with `baseVersion` = the version the server gave the earlier one, so the server applies it as an edit (or records a conflict if someone else changed the log meanwhile). If the earlier change was already confirmed and the form gave its own `baseVersion` (from the server's copy), that one is kept. With no version at all the server would quietly keep the first copy, so such a change is turned down on the phone instead (`ALREADY_SENT`).
-  - **Creates** (expense, weights, feed, ingredients, medicine, vet visit): the server keeps the first copy of a `clientId` and answers `duplicate` to any later one, so the change could never apply. The new entry is saved straight away as `rejected`, code `ALREADY_SENT`: *This entry was already sent, so this change wasn't saved. Open the saved entry to change it.* The first copy still goes. The form shows the message; nothing is lost quietly.
+  - **Daily log:** a new mutation (new `mutationId`, same `clientId`) that `follows` the earlier one. It waits until the earlier one is `sent`, then is claimed with `baseVersion` = the version the server gave the earlier one and `amends` = the earlier one's `mutationId`, so the server applies it as a fix of the person's own entry (see [Corrections](#corrections)), or records a conflict if someone else changed the log meanwhile. If the earlier change was already confirmed and the form gave its own `baseVersion` (from the server's copy), that one is kept and there is no `follows` or `amends`: it is an ordinary edit. Once claimed, the copy is frozen: a resend goes exactly as it went, `baseVersion` and `amends` included.
+    - **The earlier change was turned down** (`rejected`): it saved nothing. The later change stays behind it until the person removes it (the sync sheet says *Waiting: the earlier change was turned down*). `removeItem` then, in the same transaction, points the later change at whatever the turned-down one followed, or at nothing, so it goes as a plain entry. The claim also looks past a turned-down change.
+    - **The earlier change clashed** (`conflict`, sheet: *Waiting: the earlier change clashed*), or it was sent but left no version: with no version the server would quietly keep the first copy, so a later change with no `baseVersion` of its own is turned down on the phone (`ALREADY_SENT`).
+  - **Creates** (expense, weights, feed, ingredients, medicine, vet visit): the server keeps the first copy of a `clientId` and answers `duplicate` to any later one, so the change could never apply. The new entry is saved straight away as `rejected`, code `ALREADY_SENT`: *This entry is already on its way, so this change can't be added. Once it has arrived, open it and change it there.* The first copy still goes. The form shows the message; nothing is lost quietly.
+  - **Same entry again** is judged on its values (`same-payload.ts` ignores `baseVersion`, `amends` and `follows`), unless the new copy is built on a newer server version than the earlier change: that newer copy holds someone else's change, so it is sent.
 - **Order per record.** A mutation is not sent until earlier mutations for the same `clientId` are `sent`.
 - **Keep the queue safe.** Call `navigator.storage.persist()` after sign-in. If IndexedDB is not available, say so plainly: *This browser can't keep entries offline.*
-- **Keep sent items 7 days** so lists can show what came from this phone, then prune.
+- **Keep sent items 7 days** so lists can show what came from this phone, then prune. A sent item that a change not yet sent `follows` or `amends` is kept until that change has gone (it takes its version from it).
 
 ## Sync worker
 
@@ -119,11 +123,26 @@ Rules:
 | `applied` / `duplicate` | `sent`, store `serverId`, refresh queries | Tag disappears |
 | `conflict` | `conflict` | *1 entry needs a look* |
 | `rejected` (validation, permission) | `rejected` with the message | The entry with the reason and **Fix** or **Remove** (remove asks first) |
-| Network error, timeout, 5xx | stays `pending`; `attempts + 1`; `nextAttemptAt` = now + min(30 s × 2^attempts, 30 min) ± 20 % | *Offline · 3 waiting* |
+| Network error, timeout (no answer within 60 s, `AbortSignal.timeout`), 5xx | stays `pending` and handed off; `attempts + 1`; `nextAttemptAt` = now + min(30 s × 2^attempts, 30 min) ± 20 % | *Offline · 3 waiting* |
 | `200` with no result for an entry, or a reply that isn't JSON (a Wi-Fi sign-in page) | that entry backs off like a network error; never left `sending` | *Offline · 3 waiting* |
 | 401 | pause the worker | *Sign in again to send 3 entries* (queue kept) |
 
 - An item is **never deleted automatically** unless it is `sent` and older than 7 days.
+
+## Corrections
+
+A recorder logs at 7pm, the send fails, and they fix the deaths. Next morning both arrive. Judged as an ordinary edit, the fix would be refused: recorders may only change their own log on the same day, and managers must say why they change a count after the day. But the person was only fixing their own entry before it reached the farm records.
+
+So a `dailyLog.upsert` that carries `amends` (the `mutationId` of the earlier change) is applied as a **correction** when all of these hold:
+
+- the `sync_mutations` row for `amends` exists, is a `dailyLog.upsert` with status `applied`, and belongs to the same user;
+- that row saved this log (its `entityId` is the log, so the log's `clientId` is the fix's `clientId`);
+- the version that row gave (`result.version`) is still the log's version, so nobody changed it since;
+- and, as for every edit, `baseVersion` equals the log's version.
+
+A correction skips who-may-edit and the late-reason rule. Its audit rows carry the reason *Corrected before it reached the farm records* (with the person's own reason after it, if they gave one). If any check fails, the usual rules apply: someone else's change in between makes a conflict, and an `amends` naming someone else's entry is an ordinary edit.
+
+Code: `src/server/services/daily-logs/own-correction.ts`, used by `upsert.ts`; `editDailyLog(..., { correction })`.
 
 ## People and devices
 
@@ -138,7 +157,7 @@ Rules:
 
 ## `POST /api/sync`
 
-Request: `{ deviceId, pending: { count, summary }, mutations: [{ mutationId, clientId, type, payload, baseVersion?, enteredOfflineAt? }] }`
+Request: `{ deviceId, pending: { count, summary }, mutations: [{ mutationId, clientId, type, payload, userId, enteredOfflineAt?, amends? }] }` (`baseVersion` travels inside `payload`; `amends` is part of the ledger's `payloadHash` when present)
 Response: `{ results: [{ mutationId, status: 'applied' | 'duplicate' | 'conflict' | 'rejected', id?, version?, conflictId?, possibleDuplicateOf?, error? }] }`
 
 - Max 25 mutations per call (`413` above that).
@@ -167,7 +186,7 @@ Online-only creates (sales, payments, …) still send a `clientId` made when the
 - Service worker: Serwist (`@serwist/turbopack`), `src/app/sw.ts`, served at `/serwist/sw.js`; pages are cached as they are opened, `/~offline` when a page isn't on the phone yet. Off in development. It never reloads the page when signal returns (that would lose a half-typed log).
 - Screens read the signed-in person from the page (`useCurrentUser`), not a session fetch, so they open offline.
 - Results also include `"retry"`: the server hit a problem it may not hit next time; the phone backs off and tries again.
-- The sync sheet (tap the sync status) lists what is on the phone, entries turned down (with why, and Remove), clashes, and **Send now**, which ignores the backoff.
+- The sync sheet (tap the sync status) lists what is on the phone, entries turned down (with why, and Remove), clashes, and **Send now**, which ignores the backoff. An entry held behind a turned-down or clashing entry for the same record says so under its name.
 - Saving with no signal confirms in place ("Saved on this phone") instead of loading another page. If the send right after a save throws, the save still answers "on this phone"; the entry is already in the outbox.
 - Managers settle clashes from the sync sheet: both versions side by side, keep one; the choice is audited.
 - The React Query cache is kept in IndexedDB for 7 days and refreshed as soon as the app opens; signing out clears it and the cached pages.
@@ -201,5 +220,8 @@ Unit (Vitest, server service against a test database, and the outbox with `fake-
 11. An edit saved between the claim and the post is either in the post or a new change; what is marked `sent` is always what was posted (`outbox-claim.test.ts`, `sync-worker.test.ts`).
 12. An entry stuck in `sending` on its own is freed by the next trigger (`outbox.test.ts`).
 13. A change to a handed-off entry: a daily log becomes a new mutation with the right `baseVersion`; a create is turned down with `ALREADY_SENT` and the first copy still goes (`outbox-enqueue.test.ts`); the server's side of both (`sync.db.test.ts`).
+14. A change behind a turned-down log goes as a plain entry once that one is removed, or on from the change before it; never `ALREADY_SENT` (`outbox-enqueue.test.ts`).
+15. Corrections: a recorder's and a manager's next-morning fix applies with the correction reason; a manager's change in between makes a conflict; `amends` naming someone else's entry follows the usual rules (`sync.db.test.ts`).
+16. A sent entry that a waiting change follows is not pruned (`outbox.test.ts`); a send with no answer in 60 s backs off and keeps the entry handed off (`sync-worker.test.ts`).
 
 Playwright (P3.5): log offline, reload, go online → one row; kill the network mid-sync → one row.

@@ -63,14 +63,30 @@ export async function workWaiting(userId: string, now = Date.now()): Promise<boo
 
 // Only the person, on purpose, removes an entry that was turned down or that clashed
 export async function removeItem(mutationId: string) {
-  await (await offlineDb()).delete("outbox", mutationId);
+  const db = await offlineDb();
+  const tx = db.transaction("outbox", "readwrite");
+  const item = await tx.store.get(mutationId);
+  // A turned-down change saved nothing, so a change queued behind it goes on from what it followed (or alone)
+  if (item?.status === "rejected") {
+    for (const next of await tx.store.index("byClient").getAll(item.clientId)) {
+      if (next.follows === mutationId) await tx.store.put({ ...next, follows: item.follows });
+    }
+  }
+  await tx.store.delete(mutationId);
+  await tx.done;
   outboxChanged();
 }
 
+// Sent entries go after 7 days, unless a change not yet sent still takes its version from one
 export async function pruneSent(now = Date.now()) {
-  const old = (await listOutbox()).filter((i) => i.status === "sent" && now - Date.parse(i.sentAt ?? i.createdAt) > KEEP_SENT_MS);
   const db = await offlineDb();
-  for (const i of old) await db.delete("outbox", i.mutationId);
+  const tx = db.transaction("outbox", "readwrite");
+  const all = await tx.store.getAll();
+  const needed = new Set(all.filter((i) => i.status !== "sent").flatMap((i) => [i.follows, i.amends]));
+  for (const i of all) {
+    if (i.status === "sent" && !needed.has(i.mutationId) && now - Date.parse(i.sentAt ?? i.createdAt) > KEEP_SENT_MS) await tx.store.delete(i.mutationId);
+  }
+  await tx.done;
 }
 
 // What the phone tells the server is still waiting here (for "on Chinedu's phone")

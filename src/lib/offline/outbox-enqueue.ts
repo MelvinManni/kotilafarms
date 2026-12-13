@@ -22,6 +22,10 @@ const fresh = (entry: NewEntry, now: number): OutboxItem => ({
   handedOff: false,
 });
 
+// The same values again, not built on a newer server copy than the earlier change was (that copy holds someone else's change)
+const repeats = (last: OutboxItem, payload: OutboxItem["payload"]) =>
+  samePayload(last.payload, payload) && (payload.baseVersion === undefined || payload.baseVersion === (last.serverVersion ?? last.payload.baseVersion));
+
 // `same`: earlier entries for this record and type, oldest first
 function nextItem(same: OutboxItem[], entry: NewEntry, now: number): { item: OutboxItem; write: boolean } {
   const open = same.find((i) => i.status === "pending" && !wasHandedOff(i));
@@ -31,7 +35,7 @@ function nextItem(same: OutboxItem[], entry: NewEntry, now: number): { item: Out
   const last = same.filter((i) => wasHandedOff(i) && i.status !== "rejected").at(-1);
   if (!last) return { item: fresh(entry, now), write: true };
   // The same entry again: nothing new to send
-  if (samePayload(last.payload, entry.payload)) return { item: last, write: false };
+  if (repeats(last, entry.payload)) return { item: last, write: false };
   if (entry.type === "dailyLog.upsert") {
     // Built on a change not yet confirmed, or sent with no version: take the version that change gets
     const unconfirmed = last.status === "pending" || last.status === "sending";

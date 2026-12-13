@@ -12,10 +12,14 @@ import { unsent, useOutboxItems } from "@/hooks/use-outbox-items";
 import { useOnline } from "@/hooks/use-online";
 import { can } from "@/lib/auth/roles";
 import { describeItem } from "@/lib/offline/describe-item";
+import { heldBehind } from "@/lib/offline/held-behind";
 import { removeItem } from "@/lib/offline/outbox";
 import { syncActivity } from "@/lib/offline/sync-activity";
 import { syncNow } from "@/lib/offline/sync-worker";
 import type { SessionUser } from "@/types/session";
+
+// Why an entry is still waiting, when an earlier one for the same record holds it back
+const HELD = { rejected: "Waiting: the earlier change was turned down", conflict: "Waiting: the earlier change clashed" } as const;
 
 export function SyncSheet({ user, onClose }: { user: SessionUser; onClose: () => void }) {
   const items = useOutboxItems(user.id);
@@ -37,12 +41,18 @@ export function SyncSheet({ user, onClose }: { user: SessionUser; onClose: () =>
   return (
     <Sheet variant="sheet" title="On this phone" description={online ? "Entries send by themselves. Nothing here is lost." : "No signal. Keep working: entries are saved here and send when signal returns."} onClose={onClose} footer={<>{online && waiting.length ? <Button variant="primary" icon="sync" onClick={() => void sendNow()}>Send now</Button> : null}<Button onClick={onClose}>Close</Button></>}>
       {waiting.length === 0 && rejected.length === 0 && clashing.length === 0 ? <Notice tone="success" compact>Everything on this phone has reached the farm records.</Notice> : null}
-      {waiting.map((i) => (
-        <div key={i.mutationId} className="flex items-center justify-between gap-3">
-          <span className="text-body">{describeItem(i, setNumber)}</span>
-          <Tag dot tone="warning">{i.status === "sending" ? "Sending" : "On this phone"}</Tag>
-        </div>
-      ))}
+      {waiting.map((i) => {
+        const held = heldBehind(i, items);
+        return (
+          <div key={i.mutationId} className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-col">
+              <span className="text-body">{describeItem(i, setNumber)}</span>
+              {held ? <span className="text-caption text-ink-muted">{HELD[held]}</span> : null}
+            </div>
+            <Tag dot tone="warning">{i.status === "sending" ? "Sending" : "On this phone"}</Tag>
+          </div>
+        );
+      })}
       {rejected.map((i) => (
         <Notice key={i.mutationId} tone="alert" title={`${describeItem(i, setNumber)} couldn’t be saved`} action={{ label: "Remove", onClick: () => void removeItem(i.mutationId) }}>
           {i.error?.message ?? "The farm records turned it down."} Enter it again with the fix.
