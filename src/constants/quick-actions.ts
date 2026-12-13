@@ -6,7 +6,7 @@ import { addExpenseHref } from "@/utils/expenses/add-expense-start";
 export const QUICK_ACTIONS: QuickAction[] = [
   { id: "log", label: "Log today", icon: "log", href: "/log" },
   { id: "expense", label: "Add an expense", icon: "plus", href: addExpenseHref(), roles: ["owner", "manager"] },
-  { id: "medicine", label: "Medicine or vaccine", icon: "health", href: addExpenseHref("medicine"), roles: ["owner", "manager"] },
+  { id: "medicine", label: "Medicine or vaccine", icon: "syringe", href: addExpenseHref("medicine"), roles: ["owner", "manager"] },
   { id: "vet", label: "Vet visit", icon: "health", href: addExpenseHref("vet"), roles: ["owner", "manager"] },
   { id: "sale", label: "New sale", icon: "sales", href: "/sales?new=1", roles: ["owner", "manager"] },
   { id: "weigh", label: "Weigh birds", icon: "weight", href: "/weigh" },

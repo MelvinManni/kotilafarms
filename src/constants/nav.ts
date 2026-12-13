@@ -43,7 +43,8 @@ export const RECORDER_TABS: TabItem[] = [
   { id: "today", label: "Today", icon: "home", href: "/today" },
   { id: "log", label: "Log", icon: "log", href: "/log" },
   { id: "quick", label: "Quick actions", icon: "plus", primary: true },
-  { id: "weigh", label: "Weigh", icon: "weight", href: "/weigh" },
+  // Same id as the rail's Weights item, so activeNavId lights it on /weigh
+  { id: "weights", label: "Weigh", icon: "weight", href: "/weigh" },
   { id: "history", label: "History", icon: "clock", href: "/log/history" },
 ];
 
@@ -58,6 +59,6 @@ export const MANAGER_TABS: TabItem[] = [
 
 // Which nav item a path belongs to (longest prefix wins)
 export function activeNavId(pathname: string): string | undefined {
-  const all = [...RAIL_NAV.map((n) => [n.id, n.href]), ["settings", "/settings"], ["history", "/log/history"]] as [string, string][];
+  const all = [...RAIL_NAV.map((n) => [n.id, n.href]), ["settings", "/settings"], ["history", "/log/history"], ["profile", "/profile"]] as [string, string][];
   return all.filter(([, href]) => pathname === href || pathname.startsWith(`${href}/`)).sort((a, b) => b[1].length - a[1].length)[0]?.[0];
 }

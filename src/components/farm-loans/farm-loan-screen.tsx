@@ -36,7 +36,8 @@ export function FarmLoanScreen({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        eyebrow={`Farm loans · received ${longDate(loan.receivedOn)}`}
+        crumb="Farm loans"
+        eyebrow={`received ${longDate(loan.receivedOn)}`}
         title={`Loan from ${loan.lender}`}
         actions={
           <>

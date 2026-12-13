@@ -11,6 +11,12 @@ describe("quickActionsFor", () => {
     expect(quickActionsFor("owner").map((a) => a.id)).toEqual(QUICK_ACTIONS.map((a) => a.id));
   });
 
+  it("gives Medicine and Vet visit icons of their own", () => {
+    const icon = (id: string) => QUICK_ACTIONS.find((a) => a.id === id)?.icon;
+    expect(icon("medicine")).toBe("syringe");
+    expect(icon("medicine")).not.toBe(icon("vet"));
+  });
+
   it("gives a manager every action", () => {
     expect(quickActionsFor("manager").map((a) => a.id)).toEqual(QUICK_ACTIONS.map((a) => a.id));
   });

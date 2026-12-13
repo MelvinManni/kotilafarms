@@ -28,9 +28,16 @@ export function backHref(pathname: string): string | undefined {
   return undefined;
 }
 
+// Parents that are pages inside a section, named by the page rather than the section
+const PARENT_LABELS: Record<string, string> = {
+  "/sales/buyers": "Buyers",
+  "/finance/capital": "Capital and loans",
+  "/finance/loans": "Farm loans",
+};
+
 // The aria-label for the back chevron, e.g. "Back to Sets"
 export function backLabel(pathname: string): string | undefined {
   const parent = backHref(pathname);
   if (!parent) return undefined;
-  return `Back to ${sectionTitle(parent)}`;
+  return `Back to ${PARENT_LABELS[parent] ?? sectionTitle(parent)}`;
 }

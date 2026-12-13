@@ -34,7 +34,8 @@ export function ShareholderScreen({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        eyebrow={`Capital and loans · on the register since ${longDate(d.addedOn)}`}
+        crumb="Capital and loans"
+        eyebrow={`on the register since ${longDate(d.addedOn)}`}
         title={s.removedOn ? `${s.name} (removed)` : s.name}
         actions={
           <>

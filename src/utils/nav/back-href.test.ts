@@ -31,6 +31,14 @@ describe("backLabel", () => {
     expect(backLabel("/profile")).toBe("Back to Today");
   });
 
+  it("names a parent page inside a section by the page", () => {
+    expect(backLabel("/sales/buyers/abc")).toBe("Back to Buyers");
+    expect(backLabel("/finance/capital/abc")).toBe("Back to Capital and loans");
+    expect(backLabel("/finance/loans/abc")).toBe("Back to Farm loans");
+  });
+
+  it("still names a section parent by the section", () => expect(backLabel("/sales/buyers")).toBe("Back to Sales"));
+
   it("is undefined when there is no back", () => {
     expect(backLabel("/today")).toBeUndefined();
     expect(backLabel("/log/history")).toBeUndefined();

@@ -6,6 +6,12 @@ describe("activeNavId", () => {
   it("matches the section", () => expect(activeNavId("/sets/abc")).toBe("sets"));
   it("prefers the longer match", () => expect(activeNavId("/log/history")).toBe("history"));
   it("finds settings", () => expect(activeNavId("/settings/users")).toBe("settings"));
+  it("finds the profile", () => expect(activeNavId("/profile")).toBe("profile"));
+  it("lights the recorder's Weigh tab on a Set's weights", () => {
+    const id = activeNavId("/weigh/abc");
+    expect(id).toBe("weights");
+    expect(RECORDER_TABS.some((t) => t.id === id)).toBe(true);
+  });
   it("is undefined elsewhere", () => expect(activeNavId("/dev/components")).toBeUndefined());
 });
 
@@ -30,7 +36,7 @@ describe("RAIL_GROUPS", () => {
 
 describe("RECORDER_TABS", () => {
   it("is Today, Daily log, Quick actions, Weigh, History", () => {
-    expect(RECORDER_TABS.map((t) => t.id)).toEqual(["today", "log", "quick", "weigh", "history"]);
+    expect(RECORDER_TABS.map((t) => t.id)).toEqual(["today", "log", "quick", "weights", "history"]);
   });
 
   it("has no href on the Quick actions tab", () => {

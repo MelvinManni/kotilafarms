@@ -50,7 +50,7 @@ export function MoreSheet({ user, tabs, active, open, onClose }: MoreSheetProps)
           Settings
           <Icon name="chevron-right" size={18} className="ml-auto text-fg-disabled" />
         </Link>
-        <Link href="/profile" onClick={onClose} aria-label={`Your profile: ${user.name}`} className={rowClasses}>
+        <Link href="/profile" onClick={onClose} aria-label={`Your profile: ${user.name}`} aria-current={current("profile")} className={rowClasses}>
           <Person name={user.name} role={user.role} />
           <Icon name="chevron-right" size={18} className="ml-auto text-fg-disabled" />
         </Link>

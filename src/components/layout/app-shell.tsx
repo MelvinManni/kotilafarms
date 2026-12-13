@@ -1,6 +1,6 @@
 "use client";
 // App frame: grey rail and a white canvas that scrolls inside on desktop; white top bar and tab bar on phones (recorders always get the phone frame)
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { SyncRunner } from "@/components/offline/sync-runner";
 import { SyncSheet } from "@/components/offline/sync-sheet";
@@ -25,7 +25,6 @@ import { sectionTitle } from "@/utils/nav/section-title";
 
 export function AppShell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const conflicts = useConflicts(can.manageOperations(user.role));
   const sync = useSyncSummary(user.id, conflicts.data?.length ?? 0);
   const [sheet, setSheet] = useState<"quick" | "more" | "sync" | null>(null);
@@ -65,7 +64,7 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
         )}
         <div className={cn("relative flex min-w-0 grow flex-col", phoneOnly && "mx-auto w-full max-w-120")}>
           <div className={cn("fixed inset-x-0 top-0 z-30", phoneOnly ? "mx-auto max-w-120" : "lg:hidden")}>
-            <TopBar title={sectionTitle(pathname)} back={back} sync={syncWithAction} user={user} onAccount={() => router.push("/profile")} />
+            <TopBar title={sectionTitle(pathname)} back={back} sync={syncWithAction} user={user} />
           </div>
           <main className={cn("relative flex min-h-0 flex-col px-4 pt-20 pb-28", !phoneOnly && "lg:flex-1 lg:overflow-y-auto lg:px-8 lg:pt-8 lg:pb-8 lg:scroll-thin")}>
             <ContentEnter>{children}</ContentEnter>
@@ -74,6 +73,8 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
             <TabBar
               items={tabs}
               active={active}
+              openSheet={sheet}
+              more={phoneOnly ? undefined : "more"}
               onPress={(id) => {
                 if (id === "quick" || id === "more") setSheet(id);
               }}

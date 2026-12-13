@@ -40,7 +40,7 @@ export function SetDetailScreen({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        eyebrow={`Sets › Set ${s.number}`}
+        crumb="Sets ›"
         title={
           <span className="flex flex-wrap items-center gap-3">
             Set {s.number}

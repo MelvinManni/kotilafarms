@@ -1,6 +1,7 @@
 "use client";
 // /sales/buyers: every buyer with birds bought, average price (against the bulk rate) and what they owe
 import { useRouter } from "next/navigation";
+import { EmptyState } from "@/components/kotila/empty-state";
 import { LedgerTable } from "@/components/kotila/ledger-table";
 import { Notice } from "@/components/kotila/notice";
 import { Panel } from "@/components/kotila/panel";
@@ -26,20 +27,28 @@ export function BuyersScreen() {
     rate: b.vsBulk !== null && b.vsBulk < 0 ? "Under the bulk rate" : "At the bulk rate or above",
     last: b.lastSale ? shortDate(b.lastSale) : none,
   }));
+  const empty = !!buyers.data && rows.length === 0;
   return (
     <>
-      <PageHeader eyebrow="Sales ›" title="Buyers" />
-      {buyers.isError ? <Notice tone="alert">{buyers.error.message}</Notice> : null}
-      <Panel flush title="Every buyer" subtitle="Select a buyer to see every sale to them.">
-        <LedgerTable
-          caption="Buyers"
-          columns={[{ key: "name", label: "Buyer" }, { key: "birds", label: "Birds bought", align: "right" }, { key: "avg", label: "Average per bird", align: "right" }, { key: "spent", label: "Spent", align: "right" }, { key: "owed", label: "Owes", align: "right" }, { key: "last", label: "Last sale" }]}
-          rows={rows}
-          filters={[{ key: "owes", label: "Balance" }, { key: "rate", label: "Price per bird" }]}
-          loading={buyers.isPending}
-          onRowClick={(r) => router.push(`/sales/buyers/${r.id}`)}
-        />
-      </Panel>
+      <PageHeader crumb="Sales ›" title="Buyers" />
+      {buyers.isError ? <Notice tone="alert" action={{ label: "Try again", onClick: () => buyers.refetch() }}>{buyers.error.message}</Notice> : null}
+      {empty && !buyers.isError ? (
+        <EmptyState title="No buyers yet" icon="sales" action={{ label: "New sale", href: "/sales?new=1" }}>
+          A buyer is added with their first sale. Each one shows here with birds bought, the average price and what they owe.
+        </EmptyState>
+      ) : null}
+      {buyers.isError || empty ? null : (
+        <Panel flush title="Every buyer" subtitle="Select a buyer to see every sale to them.">
+          <LedgerTable
+            caption="Buyers"
+            columns={[{ key: "name", label: "Buyer" }, { key: "birds", label: "Birds bought", align: "right" }, { key: "avg", label: "Average per bird", align: "right" }, { key: "spent", label: "Spent", align: "right" }, { key: "owed", label: "Owes", align: "right" }, { key: "last", label: "Last sale" }]}
+            rows={rows}
+            filters={[{ key: "owes", label: "Balance" }, { key: "rate", label: "Price per bird" }]}
+            loading={buyers.isPending}
+            onRowClick={(r) => router.push(`/sales/buyers/${r.id}`)}
+          />
+        </Panel>
+      )}
     </>
   );
 }

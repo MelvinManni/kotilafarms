@@ -38,7 +38,8 @@ export function BuyerScreen({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        eyebrow={`Sales › Buyers · ${buyer.phone ? `${buyer.phone} · ` : ""}${since}`}
+        crumb="Sales › Buyers"
+        eyebrow={`${buyer.phone ? `${buyer.phone} · ` : ""}${since}`}
         title={buyer.name}
         actions={
           <>

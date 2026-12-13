@@ -1,7 +1,7 @@
 "use client";
 // Desktop side rail: wordmark, role-filtered nav in groups with badges, the Quick actions menu, sync status, settings and the signed-in person. Collapses to icons.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Person } from "@/components/kotila/person";
 import { SyncStatus } from "@/components/kotila/sync-status";
 import { Tooltip } from "@/components/kotila/tooltip";
@@ -17,6 +17,7 @@ import type { NavGroup, NavItem, QuickAction } from "@/types/nav";
 import type { Role } from "@/types/role";
 import type { SyncSummary } from "@/types/sync-state";
 import { cn } from "@/utils/cn";
+import { revealInScroller } from "@/utils/dom/reveal-in-scroller";
 
 type SyncWithAction = SyncSummary & { onClick?: () => void };
 
@@ -39,6 +40,12 @@ export function SideRail({ groups, items = [], active, badges = {}, user, sync, 
   const [mounted, setMounted] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot mount flag, not syncing with anything external
   useEffect(() => setMounted(true), []);
+  const links = useRef<HTMLDivElement>(null);
+  // On a short screen the links scroll: keep the current page's link in view when the page changes or the rail opens or closes
+  useEffect(() => {
+    const box = links.current;
+    if (box) revealInScroller(box, box.querySelector('[aria-current="page"]'));
+  }, [active, collapsed]);
   const allowed = (it: NavItem) => !it.roles || !user || it.roles.includes(user.role);
   // Groups left empty for this role are dropped, so no caption sits over nothing
   const visible = (groups ?? [{ id: "main", items }]).map((g) => ({ ...g, items: g.items.filter(allowed) })).filter((g) => g.items.length > 0);
@@ -69,7 +76,8 @@ export function SideRail({ groups, items = [], active, badges = {}, user, sync, 
           </button>
         </Tooltip>
       </div>
-      <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-thin">
+      {/* The 4px inside the scroll box keeps focus rings from being cut off */}
+      <div ref={links} className="-mx-1 mt-1 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-thin px-1 py-1">
         {visible.map((g, i) => (
           <RailGroup key={g.id} label={g.label} items={g.items} active={active} badges={badges} collapsed={collapsed} first={i === 0} />
         ))}
