@@ -28,7 +28,7 @@ export function summarizeSet(set: SetRow, totals: SetTotals, logs: DayDeaths[], 
     mortalityRate: mortalityRate(totals.deaths, set.intake),
     birdsSold: totals.sold,
     liveBirds: liveBirds(set.intake, totals.deaths, totals.sold),
-    trend: { thisWeek: trend.thisWeek, lastWeek: trend.lastWeek, perWeekAverage: trend.perWeekAverage },
+    trend: { thisWeek: trend.thisWeek, lastWeek: trend.lastWeek, perWeekAverage: trend.perWeekAverage, logsThisWeek: trend.logsThisWeek, logsLastWeek: trend.logsLastWeek },
   };
   if (!can.seeMoney(role)) return summary;
   const pnl = setPnl({ intake: set.intake, birdsSold: totals.sold, birdRevenue: totals.birdRevenue, manureRevenue: totals.manure, expensesByCategory: { all: totals.spend } });

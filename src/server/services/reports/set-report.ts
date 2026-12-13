@@ -20,7 +20,8 @@ import { setPerformance } from "@/utils/metrics/set-performance";
 
 const LARGEST = 7;
 
-export async function setReportFor(db: Executor, setIds: string[], today: string): Promise<SetReportPayload> {
+// charts: false skips deaths by week and spend by month (Compare Sets draws its own and doesn't need them)
+export async function setReportFor(db: Executor, setIds: string[], today: string, { charts = true }: { charts?: boolean } = {}): Promise<SetReportPayload> {
   const money = await pnlFor(db, setIds);
   const one = setIds.length === 1;
   const [totals, logs, spent, unpaid, weights, deathRows] = await queries(db, [
@@ -29,7 +30,7 @@ export async function setReportFor(db: Executor, setIds: string[], today: string
     () => db.select({ date: expenses.date, description: expenses.description, category: expenseCategories.name, amount: expenses.amount, capital: expenses.capitalItem, spread: expenses.spreadOverSets }).from(expenses).innerJoin(expenseCategories, eq(expenseCategories.id, expenses.categoryId)).where(and(inArray(expenses.setId, setIds), isNull(expenses.deletedAt))).orderBy(desc(expenses.amount)),
     () => saleRows(db, [inArray(sales.setId, setIds)], today),
     () => eachQuery(db, setIds, (id) => listWeights(db, id)),
-    () => (one ? deathsByDay(db, setIds) : null),
+    () => (one && charts ? deathsByDay(db, setIds) : null),
   ]);
   const deaths = setIds.reduce((a, id) => a + totals.get(id)!.deaths, 0);
   const live = liveBirds(money.intake, deaths, money.birdsSold);
@@ -40,7 +41,7 @@ export async function setReportFor(db: Executor, setIds: string[], today: string
   const feedKg = logs.reduce((a, l) => a + toKg({ qty: l.qty!, unit: l.unit }, l.kgPerBag), 0);
   const feedSpend = money.byCategory.find((c) => c.label === "Feed")?.value ?? 0;
   const period = { from: money.sets.map((s) => s.startDate).sort()[0]!, to: closed ? money.sets.map((s) => s.closedOn!).sort().at(-1)! : null };
-  const months = monthWindow(period.from, period.to ?? today, spent.map((e) => e.date));
+  const chartMonths = monthWindow(period.from, period.to ?? today, spent.map((e) => e.date));
   return {
     ...money,
     prepared: today,
@@ -51,7 +52,8 @@ export async function setReportFor(db: Executor, setIds: string[], today: string
     performance: { feedKg: Math.round(feedKg), feedSpend, ...setPerformance({ feedKg, birdsSold: money.birdsSold, liveBirds: live, averageGrams: saleWeight?.averageGrams ?? null, feedSpend, closed }) },
     growth: one ? { samples: latestPerDay(weights[0]!.samples).map((s) => ({ day: s.ageDays, grams: s.averageGrams })), standard: weights[0]!.standard } : null,
     deathsByWeek: deathRows ? groupByWeek(deathRows, money.sets[0]!.startDate, (l) => l.deaths) : null,
-    spendByMonth: groupByMonth(spent, { ...months, value: setShareOf }).map(({ label, value }) => ({ label, value })),
+    spendByMonth: charts ? groupByMonth(spent, { months: chartMonths.months, today: chartMonths.today, value: setShareOf }).map(({ label, value }) => ({ label, value })) : [],
+    spendCapped: charts && chartMonths.capped,
     largestExpenses: { rows: spent.slice(0, LARGEST).map(({ date, description, category, amount }) => ({ date, description, category, amount })).sort((a, b) => a.date.localeCompare(b.date)), of: spent.length },
     unpaid: { count: unpaid.filter((r) => r.balance > 0).length, total: unpaid.reduce((a, r) => a + Math.max(0, r.balance), 0) },
   };

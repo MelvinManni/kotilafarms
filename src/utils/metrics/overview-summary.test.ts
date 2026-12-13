@@ -15,7 +15,7 @@ const row = (over: Partial<OverviewSetRow>): OverviewSetRow => ({
   dayOfAge: 21,
   liveBirds: 480,
   mortalityRate: 0.031,
-  trend: { thisWeek: 2, lastWeek: 3, perWeekAverage: 4 },
+  trend: { thisWeek: 2, lastWeek: 3, perWeekAverage: 4, logsThisWeek: 7, logsLastWeek: 7 },
   ...over,
 });
 

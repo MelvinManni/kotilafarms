@@ -2,6 +2,7 @@
 // Money in (sales and manure) and out (every expense) for the last six months, with the net under it
 import { BarChart } from "@/components/kotila/charts/bar-chart";
 import { Panel } from "@/components/kotila/panel";
+import { OVERVIEW_PANELS } from "@/constants/overview-panels";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { OverviewMonth } from "@/types/overview";
 import { TYPE } from "@/lib/type-roles";
@@ -16,8 +17,8 @@ export function OverviewMoneyChart({ months }: { months: OverviewMonth[] }) {
     { id: "out", label: "Money out", values: months.map((m) => m.out), tone: "grey-2" as const },
   ];
   return (
-    <Panel title="Money in and out by month" subtitle="Sales and manure in, every expense out">
-      <BarChart categories={months.map((m) => m.label)} series={series} format="naira" ariaLabel="Money in and out by month" height={phone ? 260 : 200} />
+    <Panel title={OVERVIEW_PANELS.money} subtitle="Sales and manure in, every expense out">
+      <BarChart categories={months.map((m) => m.label)} series={series} format="naira" ariaLabel={OVERVIEW_PANELS.money} height={phone ? 260 : 200} />
       <p className={cn(TYPE.caption, "m-0")}>Net over six months: {naira(netOverMonths(months))}</p>
     </Panel>
   );

@@ -81,7 +81,7 @@ export async function overviewFor(db: Executor, role: Role, today: string): Prom
     sets,
     deathsByWeek: charted.map((s) => ({ setNumber: s.number, points: groupByWeek(logs.filter((l) => l.setId === s.id), s.startDate, (l) => l.deaths) })),
     moneyByMonth: months,
-    growth: growth && growthSet ? { setNumber: growthSet.number, samples: latestPerDay(growth.weights.samples).map((s) => ({ day: s.ageDays, grams: s.averageGrams })), standard: growth.weights.standard } : null,
+    growth: growth && growthSet ? { setNumber: growthSet.number, dayOfAge: growthSet.dayOfAge, samples: latestPerDay(growth.weights.samples).map((s) => ({ day: s.ageDays, grams: s.averageGrams })), standard: growth.weights.standard } : null,
     feedPrice,
   };
 }

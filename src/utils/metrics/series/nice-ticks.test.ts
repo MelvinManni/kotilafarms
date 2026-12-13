@@ -34,6 +34,12 @@ describe("niceTicks", () => {
   it("honours a different tick count", () => {
     expect(niceTicks(10, 5)).toEqual([0, 2, 4, 6, 8, 10]);
   });
+
+  it("a count below 1 or with a fraction still gives whole steps", () => {
+    expect(niceTicks(10, 0)).toEqual([0, 10]);
+    expect(niceTicks(10, -3)).toEqual([0, 10]);
+    expect(niceTicks(10, 2.7)).toEqual([0, 5, 10]);
+  });
 });
 
 describe("niceMax", () => {

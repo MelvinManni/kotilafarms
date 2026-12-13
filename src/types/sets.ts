@@ -17,7 +17,8 @@ export type SetSummary = {
   mortalityRate: number;
   birdsSold: number;
   liveBirds: number;
-  trend: { thisWeek: number; lastWeek: number; perWeekAverage: number };
+  // Deaths this week and last week, the weekly average, and how many days each week has a log
+  trend: { thisWeek: number; lastWeek: number; perWeekAverage: number; logsThisWeek: number; logsLastWeek: number };
   money?: SetMoney;
 };
 

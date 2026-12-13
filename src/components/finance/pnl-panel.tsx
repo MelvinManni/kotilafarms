@@ -8,11 +8,13 @@ import { Panel } from "@/components/kotila/panel";
 import { Rows } from "@/components/kotila/rows";
 import { Segmented } from "@/components/kotila/segmented";
 import { usePnl } from "@/hooks/queries/use-finance";
+import { TYPE } from "@/lib/type-roles";
 import type { SetSummary } from "@/types/sets";
 import { count } from "@/utils/format/count";
 import { naira } from "@/utils/format/naira";
 import { pct } from "@/utils/format/percent";
 import { pnlHeadline } from "@/utils/metrics/finance-headlines";
+import { cn } from "@/utils/cn";
 import { defaultPnlChoice, pnlChoices } from "@/utils/sets/pnl-choices";
 
 const money = (n: number) => (Number.isFinite(n) ? naira(n) : "—");
@@ -47,7 +49,7 @@ export function PnlPanel({ sets }: { sets: SetSummary[] }) {
             </div>
           </div>
           <div className="flex flex-col gap-3">
-            <strong className="text-[17px] leading-6 text-ink">Expenses by category</strong>
+            <strong className={cn(TYPE.heading, "text-foreground")}>Expenses by category</strong>
             {p.byCategory.length ? <BarList items={p.byCategory} /> : <p className="m-0 text-body text-ink-muted">Nothing spent on {ids.length > 1 ? "these Sets" : "this Set"} yet.</p>}
           </div>
         </div>

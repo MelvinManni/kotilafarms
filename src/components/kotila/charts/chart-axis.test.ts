@@ -82,4 +82,9 @@ describe("xTicks", () => {
   it("an empty axis has one tick", () => {
     expect(xTicks(0)).toEqual([0]);
   });
+
+  it("steps in whole units on a short axis", () => {
+    expect(xTicks(1)).toEqual([0, 1]);
+    expect(xTicks(3)).toEqual([0, 1, 2, 3]);
+  });
 });

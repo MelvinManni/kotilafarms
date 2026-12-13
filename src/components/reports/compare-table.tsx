@@ -4,18 +4,17 @@ import { LedgerTable } from "@/components/kotila/ledger-table";
 import { Panel } from "@/components/kotila/panel";
 import type { CompareRow } from "@/types/compare";
 import { compareValue } from "@/utils/format/compare-value";
-import { bestIn, COMPARE_METRICS, compareTitle, gapToBest, type CompareMetric } from "@/utils/metrics/compare";
+import { bestIn, COMPARE_METRICS, compareTitle, gapToBest, takesPart, type CompareMetric } from "@/utils/metrics/compare";
 
 // "so far" on running Sets, then the gap to the best for Sets that take part in the row
 function cellSub(m: CompareMetric, r: CompareRow, best: CompareRow | null): ReactNode {
   const soFar = !r.closed && m.runningCounts ? "so far" : null;
-  const takesPart = r.closed || m.runningCounts;
-  const gap = best && takesPart ? gapToBest(m, m.value(r), m.value(best)) : null;
+  const gap = best && takesPart(m, r) ? gapToBest(m, m.value(r), m.value(best)) : null;
   if (!gap) return soFar ?? undefined;
   return (
     <>
       {soFar}
-      {gap ? <span className="block text-caption text-fg-secondary">{gap}</span> : null}
+      <span className="block text-caption text-fg-secondary">{gap}</span>
     </>
   );
 }

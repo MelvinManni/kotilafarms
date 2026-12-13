@@ -5,7 +5,7 @@ import { setsOverview } from "@/utils/metrics/sets-overview";
 
 const set = (number: number, status: SetSummary["status"], liveBirds: number, birdsSold: number, profit?: number, margin?: number, intake = 500): SetSummary => ({
   id: String(number), number, name: null, pen: null, status, startDate: "2026-01-01", closedOn: null, intake, dayOfAge: 0, deaths: 0,
-  mortalityRate: 0, birdsSold, liveBirds, trend: { thisWeek: 0, lastWeek: 0, perWeekAverage: 0 },
+  mortalityRate: 0, birdsSold, liveBirds, trend: { thisWeek: 0, lastWeek: 0, perWeekAverage: 0, logsThisWeek: 0, logsLastWeek: 0 },
   money: profit === undefined ? undefined : { spend: 0, revenue: 0, profit, margin: margin ?? null },
 });
 

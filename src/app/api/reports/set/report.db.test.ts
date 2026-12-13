@@ -35,6 +35,7 @@ describe("Set report API", () => {
       expect(body.deathsByWeek).toEqual([1, 2, 3, 4, 5].map((week) => ({ week, value: 0 })).concat({ week: 6, value: 35 }));
       // Day-olds on 20 Jul, everything else on 1 Sep; adds up to the ₦2,994,800 spent
       expect(body.spendByMonth).toEqual([{ label: "Jul 2026", value: 445_000 }, { label: "Aug 2026", value: 0 }, { label: "Sep 2026", value: 2_549_800 }]);
+      expect(body.spendCapped).toBe(false);
       const other = await makeSet(tx, owner, { startDate: "2026-09-20", intake: 600 });
       const both = (await call(report, { query: `?setIds=${set.id},${other.id}` })).body;
       expect(both.deathsByWeek).toBeNull();

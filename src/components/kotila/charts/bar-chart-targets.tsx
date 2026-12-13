@@ -15,7 +15,7 @@ export function BarChartTargets({ layout, height, describe, bind }: BarChartTarg
   return (
     <svg viewBox={`0 0 ${BAR_CHART_WIDTH} ${height}`} className="absolute inset-0 size-full">
       {bars.map((bar) => (
-        <g key={bar.index} tabIndex={0} aria-label={describe(bar)} className="group outline-none" {...bind(bar.index)}>
+        <g key={bar.index} role="img" tabIndex={0} aria-label={describe(bar)} className="group outline-none" {...bind(bar.index)}>
           <rect x={bar.x - 3} y={top} width={bar.width + 6} height={bottom - top} rx={3} strokeWidth={2} className="fill-transparent stroke-transparent group-focus-visible:stroke-foreground" />
         </g>
       ))}

@@ -38,6 +38,7 @@ export function LineChartTargets({ layout, height, describe, bind }: LineChartTa
             cx={point.px}
             cy={point.py}
             r={HIT_RADIUS}
+            role="img"
             tabIndex={point.index === tabStop ? 0 : -1}
             aria-label={describe(point)}
             strokeWidth={2}

@@ -28,9 +28,10 @@ export function axisTicks(min: number, max: number, count = 4): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => Math.round((first + i) * step * 1e6) / 1e6);
 }
 
-// Ticks for a numeric x axis that stop at the last value instead of running past it
+// Ticks for a numeric x axis (whole days or weeks) that stop at the last value instead of running past it
 export function xTicks(max: number, count = 6): number[] {
   if (max <= 0) return [0];
-  const step = niceTicks(max, count)[1]!;
+  // Never a fraction of a day
+  const step = Math.max(1, niceTicks(max, count)[1]!);
   return Array.from({ length: Math.floor(max / step + 1e-9) + 1 }, (_, i) => Math.round(i * step * 1e6) / 1e6);
 }

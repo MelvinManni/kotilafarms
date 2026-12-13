@@ -27,6 +27,13 @@ describe("lineLayout", () => {
     expect(layout.xTicks.at(-1)).toBe(40);
     expect(layout.yTicks.at(-1)!).toBeGreaterThanOrEqual(9);
   });
+
+  it("a new Set with one log and no deaths: whole-day ticks and a zero baseline", () => {
+    const layout = lineLayout([set("Set 3", [0]), set("Set 4", [0])], 260);
+    expect(layout.xTicks).toEqual([0, 1]);
+    expect(layout.yTicks).toEqual([0]);
+    expect(layout.lines[0]![0]!.py).toBe(layout.bottom);
+  });
 });
 
 describe("spreadLabels", () => {

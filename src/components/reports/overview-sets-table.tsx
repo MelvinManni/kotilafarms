@@ -4,13 +4,14 @@ import { useRouter } from "next/navigation";
 import { LedgerTable } from "@/components/kotila/ledger-table";
 import { StatusChip } from "@/components/kotila/status-chip";
 import { OverviewSetRows } from "@/components/reports/overview-set-rows";
+import { OVERVIEW_PANELS } from "@/constants/overview-panels";
 import { SET_STATUS_LABEL } from "@/constants/set-status-labels";
 import type { OverviewSetRow } from "@/types/overview";
 import { count } from "@/utils/format/count";
 import { shortDate } from "@/utils/format/dates";
 import { naira } from "@/utils/format/naira";
 import { pct } from "@/utils/format/percent";
-import { deathsWeekChange } from "@/utils/metrics/deaths-week-change";
+import { deathsWeekChange, deathsWeekChangeLabel } from "@/utils/metrics/deaths-week-change";
 
 const muted = { value: "—", tone: "muted" as const };
 
@@ -25,7 +26,7 @@ function row(s: OverviewSetRow) {
     live: count(s.liveBirds),
     mort: {
       value: pct(s.mortalityRate),
-      delta: change ? { direction: change.direction, tone: change.direction === "up" ? ("bad" as const) : ("good" as const), label: `${change.change} ${change.direction === "up" ? "more" : "fewer"} this week` } : undefined,
+      delta: change ? { direction: change.direction, tone: change.direction === "up" ? ("bad" as const) : ("good" as const), label: deathsWeekChangeLabel(change) } : undefined,
     },
     spend: s.spend === undefined ? muted : { value: naira(s.spend), sub: running ? "to date" : undefined },
     rev: s.revenue === undefined ? muted : naira(s.revenue),
@@ -52,7 +53,7 @@ export function OverviewSetsTable({ sets, money }: OverviewSetsTableProps) {
   ];
   return (
     <LedgerTable
-      caption="Sets at a glance"
+      caption={OVERVIEW_PANELS.sets}
       columns={columns}
       rows={(sets ?? []).map(row)}
       loading={!sets}

@@ -5,10 +5,18 @@ import { barLayout } from "@/components/kotila/charts/bar-chart-layout";
 const weeks = ["Week 1", "Week 2", "Week 3"];
 
 describe("barLayout", () => {
-  it("is empty with no categories, or only unknown and zero values", () => {
+  it("is empty with no categories, or only unknown values", () => {
     expect(barLayout([], [{ id: "a", label: "Set 5", values: [] }], 200, false).empty).toBe(true);
-    expect(barLayout(weeks, [{ id: "a", label: "Set 5", values: [null, 0, null] }], 200, false).empty).toBe(true);
+    expect(barLayout(weeks, [{ id: "a", label: "Set 5", values: [null, null, null] }], 200, false).empty).toBe(true);
     expect(barLayout(weeks, [{ id: "a", label: "Set 5", values: [null, 0, 3] }], 200, false).empty).toBe(false);
+  });
+
+  it("only zeros are real figures: a zero baseline and no bars", () => {
+    const layout = barLayout(weeks, [{ id: "a", label: "Set 5", values: [0, null, 0] }], 200, false);
+    expect(layout.empty).toBe(false);
+    expect(layout.ticks).toEqual([0]);
+    expect(layout.zero).toBe(layout.bottom);
+    expect(layout.bars.every((b) => b.height === 0)).toBe(true);
   });
 
   it("an unknown value draws no bar but keeps its slot", () => {

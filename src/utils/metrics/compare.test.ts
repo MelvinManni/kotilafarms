@@ -1,7 +1,7 @@
 // Comparing Sets 1–3 and a running Set 4 (design: CompareSets)
 import { describe, expect, it } from "vitest";
 import type { CompareRow } from "@/types/compare";
-import { bestIn, COMPARE_METRICS, compareFindings, gapToBest } from "@/utils/metrics/compare";
+import { bestIn, COMPARE_METRICS, compareFindings, gapToBest, takesPart } from "@/utils/metrics/compare";
 
 const row = (n: number, over: Partial<CompareRow>): CompareRow => ({ id: `s${n}`, number: n, status: "closed", closed: true, closedOn: "2026-01-01", dayOfAge: 42, mortalityByDay: [], intake: 500, deaths: 0, sold: 0, fcr: null, weightAtSale: null, costPerBirdSold: null, revenuePerBird: null, marginPerBird: null, margin: null, feedShare: null, profit: null, ...over });
 const s1 = row(1, { intake: 200, deaths: 19, sold: 181, fcr: 1.88, weightAtSale: 2_210, revenuePerBird: 7_123, margin: 0.0721, profit: 92_900 });
@@ -18,6 +18,13 @@ describe("compare", () => {
     expect(bestIn(metric("margin"), [s3, s4])).toBeNull();
     expect(bestIn(metric("intake"), [s1, s2])).toBeNull();
     expect(bestIn(metric("mortality"), [row(7, { deaths: 0 }), row(8, { deaths: 0 })])).toBeNull();
+  });
+
+  it("a Set takes part in a row when it has the figure, and running Sets only where the row counts them", () => {
+    expect(takesPart(metric("fcr"), s1)).toBe(true);
+    expect(takesPart(metric("fcr"), s4)).toBe(false);
+    expect(takesPart(metric("mortality"), s4)).toBe(true);
+    expect(takesPart(metric("cost"), s1)).toBe(false);
   });
 
   it("writes the three findings", () => {

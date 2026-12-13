@@ -50,12 +50,14 @@ describe("overview API", () => {
       const { body } = await call(overview);
       expect(body.sets.map((s: { number: number }) => s.number)).toEqual([c.number, b.number, a.number, closed.number]);
       expect(body.sets[2]).toMatchObject({ status: "brooding", dayOfAge: 24, liveBirds: 494, mortalityRate: 0.012 });
+      // Set A has no log this week (20–26 Sep) and one last week (17 Sep), so the Overview shows no week-on-week change
+      expect(body.sets[2].trend).toMatchObject({ thisWeek: 0, lastWeek: 2, logsThisWeek: 0, logsLastWeek: 1 });
       expect(body.deathsByWeek).toEqual([
         { setNumber: c.number, points: [] },
         { setNumber: b.number, points: [{ week: 1, value: 1 }] },
         { setNumber: a.number, points: [{ week: 1, value: 4 }, { week: 2, value: 0 }, { week: 3, value: 2 }] },
       ]);
-      expect(body.growth).toMatchObject({ setNumber: a.number, samples: [{ day: 24, grams: 1030 }] });
+      expect(body.growth).toMatchObject({ setNumber: a.number, dayOfAge: 24, samples: [{ day: 24, grams: 1030 }] });
       expect(body.growth.standard.length).toBeGreaterThan(0);
       expect(body.summary).toBe(`3 Sets running. Set ${c.number} is on day 6 with no deaths so far.`);
     });

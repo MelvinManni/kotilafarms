@@ -13,6 +13,11 @@ describe("mortalityTrend", () => {
     expect(t).toMatchObject({ thisWeek: 4, lastWeek: 2, total: 18 });
     expect(t.perWeekAverage).toBeCloseTo(5.04, 2);
   });
+
+  it("counts the days logged in each week", () => {
+    expect(mortalityTrend(logs, "2026-09-02", "2026-09-26")).toMatchObject({ logsThisWeek: 6, logsLastWeek: 7 });
+    expect(mortalityTrend(logs.slice(0, 3), "2026-09-02", "2026-09-26")).toMatchObject({ logsThisWeek: 0, logsLastWeek: 0 });
+  });
 });
 
 describe("dayOfAge", () => {

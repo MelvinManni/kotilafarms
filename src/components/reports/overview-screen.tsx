@@ -12,6 +12,7 @@ import { OverviewMoneyChart } from "@/components/reports/overview-money-chart";
 import { OverviewPrice } from "@/components/reports/overview-price";
 import { OverviewSetsTable } from "@/components/reports/overview-sets-table";
 import { ReportTabs } from "@/components/reports/report-tabs";
+import { OVERVIEW_PANELS } from "@/constants/overview-panels";
 import { useOverview } from "@/hooks/queries/use-reports";
 import { useCurrentUser } from "@/lib/auth/current-user";
 import { can } from "@/lib/auth/roles";
@@ -35,7 +36,6 @@ export function OverviewScreen() {
   const overview = useOverview();
   const data = overview.data;
   const running = data?.sets.filter((s) => s.status !== "closed") ?? [];
-  const growthDay = data?.growth ? running.find((s) => s.number === data.growth!.setNumber)?.dayOfAge : undefined;
   return (
     <>
       <PageHeader title="Reports" />
@@ -48,20 +48,20 @@ export function OverviewScreen() {
       {!data && overview.isPending ? <OverviewLoading money={can.seeMoney(role)} /> : null}
       {data && data.sets.length === 0 ? (
         <EmptyState title="No Sets yet" icon="reports" action={can.manageOperations(role) ? { label: "Start a new Set", icon: "plus", href: "/sets" } : undefined}>
-          {data.summary}
+          Start a Set and its deaths, money and growth show here.
         </EmptyState>
       ) : null}
       {data && data.sets.length > 0 ? (
         <>
           <p className={cn(TYPE.prose, "m-0 max-w-160 text-pretty text-foreground")}>{data.summary}</p>
-          <Panel flush title="Sets at a glance" subtitle={running.length ? "Running Sets first. Select a Set to open it." : "No Set is running right now. Select a Set to open it."}>
+          <Panel flush title={OVERVIEW_PANELS.sets} subtitle={running.length ? "Running Sets first. Select a Set to open it." : "No Set is running right now. Select a Set to open it."}>
             <OverviewSetsTable sets={data.sets} money={data.moneyByMonth !== null} />
           </Panel>
           {pair(
             data.deathsByWeek.length ? <OverviewDeathsChart sets={data.deathsByWeek} running={running.length} /> : null,
             data.moneyByMonth ? <OverviewMoneyChart months={data.moneyByMonth} /> : null,
           )}
-          {pair(data.growth ? <OverviewGrowth growth={data.growth} today={growthDay} /> : null, data.feedPrice?.points.length ? <OverviewPrice price={data.feedPrice} /> : null)}
+          {pair(data.growth ? <OverviewGrowth growth={data.growth} /> : null, data.feedPrice?.points.length ? <OverviewPrice price={data.feedPrice} /> : null)}
         </>
       ) : null}
     </>

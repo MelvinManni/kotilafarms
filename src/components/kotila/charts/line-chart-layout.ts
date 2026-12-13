@@ -42,7 +42,10 @@ export function lineLayout(series: LineSeries[], height: number, maxX?: number, 
   const bottom = height - 34;
   const all = series.flatMap((s) => s.points);
   const xMax = Math.max(1, maxX ?? 0, ...all.map((p) => p.x));
-  const yTicks = axisTicks(Math.min(0, ...all.map((p) => p.y)), Math.max(maxY ?? 0, ...all.map((p) => p.y)), 4);
+  const yLow = Math.min(0, ...all.map((p) => p.y));
+  const yHigh = Math.max(maxY ?? 0, ...all.map((p) => p.y));
+  // Only zeros: a zero baseline and no made-up scale above it (no "100%" over a Set with no deaths)
+  const yTicks = yLow === 0 && yHigh === 0 ? [0] : axisTicks(yLow, yHigh, 4);
   const x = linearScale(xMax, LEFT, RIGHT);
   const y = linearScale(yTicks.at(-1)!, bottom, top, yTicks[0]);
   let index = 0;

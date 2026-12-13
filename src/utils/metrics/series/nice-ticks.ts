@@ -8,11 +8,13 @@ function clean(n: number): number {
 
 export function niceTicks(max: number, count = 4): number[] {
   if (max <= 0) return [0, 1];
-  const rawStep = max / count;
+  // At least one step, so a zero, negative or fractional count never divides by zero
+  const steps = Math.max(1, Math.trunc(count));
+  const rawStep = max / steps;
   const magnitude = 10 ** Math.floor(Math.log10(rawStep));
   const normalized = rawStep / magnitude;
   const step = (STEPS.find((candidate) => candidate >= normalized) ?? 10) * magnitude;
-  return Array.from({ length: count + 1 }, (_, i) => clean(i * step));
+  return Array.from({ length: steps + 1 }, (_, i) => clean(i * step));
 }
 
 export function niceMax(max: number, count = 4): number {

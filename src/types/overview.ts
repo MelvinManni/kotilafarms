@@ -1,6 +1,7 @@
 // Reports Overview: how the farm is doing right now (no money fields for recorders)
 import type { SetReportPayload } from "@/types/report";
 import type { SetStatus } from "@/types/set-status";
+import type { SetSummary } from "@/types/sets";
 import type { PricePoint } from "@/utils/metrics/price-trend";
 
 export type OverviewSetRow = {
@@ -11,7 +12,8 @@ export type OverviewSetRow = {
   dayOfAge: number;
   liveBirds: number;
   mortalityRate: number;
-  trend: { thisWeek: number; lastWeek: number; perWeekAverage: number };
+  // Deaths this week and last week, and how many days each week has a log
+  trend: SetSummary["trend"];
   spend?: number;
   revenue?: number;
   profit?: number;
@@ -23,7 +25,8 @@ export type OverviewDeathsByWeek = { setNumber: number; points: { week: number; 
 
 export type OverviewMonth = { month: string; label: string; in: number; out: number };
 
-export type OverviewGrowth = NonNullable<SetReportPayload["growth"]> & { setNumber: number };
+// dayOfAge marks today on the chart
+export type OverviewGrowth = NonNullable<SetReportPayload["growth"]> & { setNumber: number; dayOfAge: number };
 
 export type OverviewFeedPrice = { feedName: string; points: PricePoint[] };
 

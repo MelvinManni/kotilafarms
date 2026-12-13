@@ -14,6 +14,8 @@ export type SetReportPayload = PnlPayload & {
   deathsByWeek: { week: number; value: number }[] | null;
   // Spend in each month of the period (at most the last 12), counted the way the category list counts it
   spendByMonth: { label: string; value: number }[];
+  // The period ran past 12 months, so spendByMonth holds only the last 12
+  spendCapped: boolean;
   largestExpenses: { rows: { date: string; description: string; category: string; amount: number }[]; of: number };
   unpaid: { count: number; total: number };
 };

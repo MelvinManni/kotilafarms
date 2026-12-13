@@ -37,7 +37,7 @@ export function ReportMoney({ r }: { r: SetReportPayload }) {
         <Section title="Expenses by category">
           {r.byCategory.length ? <BarList items={r.byCategory} /> : <p className="m-0 text-body text-ink-muted">Nothing spent yet.</p>}
         </Section>
-        <ReportSpendChart months={r.spendByMonth} />
+        <ReportSpendChart months={r.spendByMonth} capped={r.spendCapped} />
       </div>
     </div>
   );

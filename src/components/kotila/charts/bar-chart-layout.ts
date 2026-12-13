@@ -34,8 +34,10 @@ export function barLayout(categories: string[], series: BarSeries[], height: num
   const top = valueLabels ? 44 : 16;
   const bottom = height - 34;
   const known = series.flatMap((s) => s.values.slice(0, categories.length)).filter((v): v is number => v !== null && Number.isFinite(v));
-  const empty = categories.length === 0 || known.every((v) => v === 0);
-  const ticks = axisTicks(Math.min(0, ...known), Math.max(0, ...known), 4);
+  // Zeros are real figures; only no categories or nothing known is "No data yet"
+  const empty = categories.length === 0 || known.length === 0;
+  // Only zeros: a zero baseline and no made-up scale above it
+  const ticks = known.some((v) => v !== 0) ? axisTicks(Math.min(0, ...known), Math.max(0, ...known), 4) : [0];
   const y = linearScale(ticks.at(-1)!, bottom, top, ticks[0]);
   const zero = y(0);
   const band = bandScale(categories.length, LEFT, RIGHT, 0.3);

@@ -1,4 +1,5 @@
 // Borrowing capacity: loans outstanding against the agreed share of equity
+import type { CSSProperties } from "react";
 import { Figure } from "@/components/kotila/figure";
 import { Panel } from "@/components/kotila/panel";
 import type { CapitalPayload } from "@/types/capital";
@@ -17,7 +18,7 @@ export function CapacityPanel({ c }: { c: CapitalPayload }) {
     <Panel title="Borrowing capacity" subtitle={capacityLine(k)}>
       <div className="flex flex-col gap-1.5">
         <div className="h-3 overflow-hidden rounded-full bg-surface-sunken" role="img" aria-label={`${pct(used, 0)} of the cap used`}>
-          <div className={cn("h-full rounded-full", k.overCap ? "bg-alert" : "bg-green-600")} style={{ width: `${used * 100}%` }} />
+          <div className={cn("h-full w-(--used) rounded-full", k.overCap ? "bg-alert" : "bg-brand")} style={{ "--used": `${used * 100}%` } as CSSProperties} />
         </div>
         <div className="flex justify-between gap-3 text-caption text-ink-muted"><span>{naira(0)}</span><span>{pct(used, 0)} used</span><span>Cap {naira(k.cap)}</span></div>
       </div>

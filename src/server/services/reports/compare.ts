@@ -10,7 +10,8 @@ import { cumulativeRate } from "@/utils/metrics/series/cumulative-rate";
 const finite = (n: number) => (Number.isFinite(n) ? n : null);
 
 export async function compareFor(db: Parameters<typeof setReportFor>[0], setIds: string[], today: string): Promise<CompareRow[]> {
-  const [reports, logs] = await queries(db, [() => eachQuery(db, setIds, (id) => setReportFor(db, [id], today)), () => deathsByDay(db, setIds)]);
+  // One deaths query for every Set; the per-Set reports skip their own charts
+  const [reports, logs] = await queries(db, [() => eachQuery(db, setIds, (id) => setReportFor(db, [id], today, { charts: false })), () => deathsByDay(db, setIds)]);
   return reports.map((r) => {
     const s = r.sets[0]!;
     const closed = s.status === "closed";
