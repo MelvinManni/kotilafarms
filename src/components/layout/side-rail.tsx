@@ -7,7 +7,7 @@ import { Person } from "@/components/kotila/person";
 import { SyncStatus } from "@/components/kotila/sync-status";
 import { Tooltip } from "@/components/kotila/tooltip";
 import { Wordmark } from "@/components/kotila/wordmark";
-import { RailItem, itemClasses } from "@/components/layout/rail-item";
+import { RailItem } from "@/components/layout/rail-item";
 import type { Badge } from "@/components/layout/rail-item";
 import { useRailCollapsed } from "@/hooks/use-rail-collapsed";
 import { KotilaIcon } from "@/svgs/kotila-icon";
@@ -42,21 +42,35 @@ export function SideRail({ items, active, badges = {}, user, sync, settingsHref 
     <nav
       aria-label="Main"
       className={cn(
-        "flex h-full flex-col bg-sidebar px-3 py-7.5 shadow-md",
+        "flex h-full flex-col bg-sidebar px-3 py-5 shadow-md",
         mounted && "transition-width duration-200 ease-out-strong",
         collapsed ? "w-20" : "w-65",
       )}
     >
       <div className={cn("flex items-center gap-2.5 px-2", collapsed && "justify-center px-0")}>
-        <KotilaIcon className="w-9 shrink-0" title="Kotila Farms" />
+        {collapsed ? null : <KotilaIcon className="w-9 shrink-0" title="Kotila Farms" />}
         {collapsed ? null : <Wordmark />}
+        <Tooltip label={collapsed ? "Open the menu (⌘B)" : "Collapse the menu (⌘B)"}>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-keyshortcuts="Meta+B Control+B"
+            aria-label={collapsed ? "Open menu" : "Collapse menu"}
+            className={cn(
+              "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/50",
+              !collapsed && "ml-auto",
+            )}
+          >
+            <Icon name={collapsed ? "chevron-right" : "chevron-left"} size={20} />
+          </button>
+        </Tooltip>
       </div>
-      <div className="mt-10 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto scroll-thin">
+      <div className="mt-6 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto scroll-thin">
         {visible.map((it) => (
           <RailItem key={it.id} href={it.href} icon={it.icon} label={it.label} current={active === it.id} badge={badges[it.id]} collapsed={collapsed} />
         ))}
       </div>
-      <div className="mt-auto flex flex-col gap-2">
+      <div className="mt-auto flex flex-col gap-1.5">
         {action ? (
           collapsed ? (
             <Tooltip label={action.label}>
@@ -71,12 +85,6 @@ export function SideRail({ items, active, badges = {}, user, sync, settingsHref 
           )
         ) : null}
         {sync ? <SyncStatus variant={collapsed ? "pill" : "block"} compact={collapsed} {...sync} /> : null}
-        <Tooltip label={collapsed ? "Open the menu (⌘B)" : "Collapse the menu (⌘B)"}>
-          <button type="button" onClick={toggle} aria-keyshortcuts="Meta+B Control+B" aria-label={collapsed ? "Open menu" : "Collapse menu"} className={cn(itemClasses, collapsed && "justify-center")}>
-            <Icon name={collapsed ? "chevron-right" : "chevron-left"} size={20} />
-            {collapsed ? null : "Collapse menu"}
-          </button>
-        </Tooltip>
         <RailItem href={settingsHref} icon="settings" label="Settings" current={active === "settings"} collapsed={collapsed} />
         {user ? (
           collapsed ? (
