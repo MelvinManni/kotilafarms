@@ -79,3 +79,15 @@ describe("allowSignIn", () => {
     for (let i = 0; i < 15; i++) expect(allowSignIn("kosi@farm.ng", `41.3.1.${i}`, t)).toBe(true);
   });
 });
+
+// Runs last: it leaves 50,000 live lockouts in the shared store
+describe("a store full of lockouts", () => {
+  it("keeps counting a new key even when every other key in a full store is locked", () => {
+    const t = 100_000_000;
+    // Fill the store with 50,000 live lockouts (older keys from the tests above have aged out)
+    for (let i = 0; i < 50_000; i++) for (let n = 0; n < 5; n++) allowAttempt(`locked-${i}`, t);
+    // A fresh key must still lock after five tries, not be dropped each time it's written
+    for (let i = 0; i < 5; i++) expect(allowAttempt("fresh", t)).toBe(true);
+    expect(allowAttempt("fresh", t)).toBe(false);
+  }, 30_000);
+});

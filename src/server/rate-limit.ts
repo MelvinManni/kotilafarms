@@ -21,11 +21,12 @@ function limitFor(key: string): number {
 // A key with nothing left in the window is always "under its limit" too, so this one check covers both:
 // keys whose window has passed go first, simply because being empty puts them straight under any limit;
 // only once every one of those is gone does this start trimming the longest-unused keys that are merely
-// under their limit. A key at its limit right now is a live lockout and is never touched by either case.
-function makeRoom(now: number) {
+// under their limit. A key at its limit right now is a live lockout and is never touched by either case,
+// nor is the key just written (if every other key is locked, the store grows past the cap instead).
+function makeRoom(now: number, keep: string) {
   for (const [key] of attempts) {
     if (attempts.size <= MAX_KEYS) break;
-    if (recent(key, now).length < limitFor(key)) attempts.delete(key);
+    if (key !== keep && recent(key, now).length < limitFor(key)) attempts.delete(key);
   }
 }
 
@@ -33,7 +34,7 @@ function makeRoom(now: number) {
 function save(key: string, times: number[], now: number) {
   attempts.delete(key);
   attempts.set(key, times);
-  makeRoom(now);
+  makeRoom(now, key);
 }
 
 // Record an attempt; false when this key has had too many recently (a refused try isn't recorded)
