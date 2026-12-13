@@ -58,7 +58,7 @@ describe("blank optional fields", () => {
       const res = await call(buyFeed, { method: "POST", body });
       expect(res.status).toBe(201);
       const [purchase] = await tx.select().from(feedPurchases).where(eq(feedPurchases.id, res.body.id));
-      expect(purchase).toMatchObject({ kgPerBag: 50, supplier: "", transportCost: 0 });
+      expect(purchase).toMatchObject({ kgPerBag: 50, supplier: null, transportCost: 0 });
       const [expense] = await tx.select().from(expenses).where(eq(expenses.id, purchase!.expenseId));
       expect(expense!.description).toBe("4 bags grower · breedwell");
     });
@@ -69,7 +69,7 @@ describe("blank optional fields", () => {
       const { set } = await farm(tx);
       const body = { clientId: id(), setId: set.id, date: "2026-09-21", item: "Glucose" };
       expect((await call(record, { method: "POST", body })).status).toBe(201);
-      expect((await call(records, { query: `?setId=${set.id}` })).body).toMatchObject([{ item: "Glucose", reason: "", dose: null, cost: null }]);
+      expect((await call(records, { query: `?setId=${set.id}` })).body).toMatchObject([{ item: "Glucose", reason: null, dose: null, cost: null }]);
       const nothing = await call(record, { method: "POST", body: { ...body, clientId: id(), item: "" } });
       expect(nothing.body.error.issues[0].message).toBe("What was given?");
     });

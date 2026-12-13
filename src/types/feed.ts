@@ -9,7 +9,7 @@ export type FeedPurchaseRow = {
   pricePerBag: number;
   total: number;
   transportCost: number;
-  supplier: string;
+  supplier: string | null;
   set: { id: string; number: number } | null;
   by: string;
 };
@@ -29,4 +29,4 @@ export type FeedStockRow = {
 
 export type FeedStockPayload = { rows: FeedStockRow[]; bagsPer500Birds: number | null };
 
-export type FeedPrice = { date: string; pricePerBag: number; supplier: string };
+export type FeedPrice = { date: string; pricePerBag: number; supplier: string | null };

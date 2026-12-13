@@ -19,7 +19,7 @@ const columns = [
 export function TreatmentsPanel({ rows, onRecord }: { rows: HealthRecordRow[]; onRecord: () => void }) {
   const table = rows.map((r) => ({
     id: r.id, date: farmDay(r.date), set: `Set ${r.set.number}`, item: r.item, dose: r.dose ?? { value: "—", tone: "muted" as const },
-    cost: r.cost ? naira(r.cost) : { value: "—", tone: "muted" as const }, why: r.reason,
+    cost: r.cost ? naira(r.cost) : { value: "—", tone: "muted" as const }, why: r.reason ?? { value: "—", tone: "muted" as const },
     by: { value: r.by.split(" ")[0]!, sub: `${shortDate(r.enteredAt.slice(0, 10), false)}, ${clockTime(r.enteredAt)}` },
   }));
   return (

@@ -27,13 +27,15 @@ All JSON. All require a session except `auth/*` and `invites/accept`. Roles: **O
 | `GET /api/feed/prices?feedTypeId=` | O M | Price-per-bag history |
 | `GET/POST /api/feed/types`, `PATCH /api/feed/types/:id` | GET all; O M to add, change or retire | Feed types (`?all=1` includes retired) |
 | `GET/PATCH /api/sets/:id/vaccines` | O M | Schedule; mark given |
-| `GET/POST /api/health` | O M | Drug and supplement records |
+| `GET/POST /api/health` | O M | Medicine and supplement records |
+| `GET/POST /api/health/vet-visits` | O M | Vet visits to one Set or the whole farm (`?setId=` filters); a cost becomes a Vet visits expense on the same Set or overhead. Once per clientId |
+| `DELETE /api/health/vet-visits/:id` | O | Remove a vet visit and its expense; needs `{ reason }`; audited |
 | `GET/POST /api/buyers`, `GET /api/buyers/:id` | O M | Buyers; buyer page with analytics |
 | `GET/POST /api/sales`, `GET/PATCH /api/sales/:id` | O M | Sales (any two of birds/price/total → third). PATCH checks the Set, its live birds and the buyer again; changes after the day need a reason |
 | `POST /api/sales/:id/payments` | O M | Record a payment |
 | `GET /api/sales/outstanding` | O M | Balances owed |
 | `POST /api/other-sales` | O M | Manure |
-| `GET/POST /api/expenses`, `PATCH /api/expenses/:id` | O M | Filters: `setId`, `overhead`, `categoryId`, `from`, `to`. POST with `setIds` (two or more) shares one bill evenly, one row per Set |
+| `GET/POST /api/expenses`, `PATCH /api/expenses/:id` | O M | Filters: `setId`, `overhead`, `categoryId`, `from`, `to`. POST with `setIds` (two or more) shares one bill evenly, one row per Set. POST (and PATCH moving the category) refuses Feed, Medicine and vaccines, and Vet visits with 422: those are recorded under Feed or Health |
 | `POST /api/uploads/receipt` | O M | Receipt photo. Server checks role, type and size, puts it in the private S3 bucket, returns the object key |
 | `GET /api/uploads/receipt/:key` | O M | Redirects to a short-lived signed S3 URL for the photo |
 | `GET /api/finance/cash` , `POST /api/finance/reconciliations` | O (M read cash) | Cash position |

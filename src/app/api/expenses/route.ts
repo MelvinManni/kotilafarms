@@ -1,4 +1,4 @@
-// GET /api/expenses?set=&categoryId=&month=&show= — filtered list with totals; POST — add an expense
+// GET /api/expenses?set=&categoryId=&month=&show= — filtered list with totals; POST — add an expense (not feed or health ones)
 import { eq } from "drizzle-orm";
 import { expenses } from "@/db/schema";
 import { OWNER_MANAGER } from "@/lib/auth/roles";
@@ -19,7 +19,7 @@ export const GET = route(async (req) => {
 export const POST = route(async (req) => {
   const user = requireRole(await requireSession(), OWNER_MANAGER);
   const input = expenseCreateSchema.parse(await req.json());
-  const { expense, created } = await createExpense(getDb(), input, user);
+  const { expense, created } = await createExpense(getDb(), input, user, { manual: true });
   const [row] = await expenseRows(getDb(), [eq(expenses.id, expense.id)]);
   return Response.json(row, { status: created ? 201 : 200 });
 });

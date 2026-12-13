@@ -1,6 +1,7 @@
 // Change or remove an expense: version check, reason for late amount changes, audit per field
 import "server-only";
 import { and, eq, isNull, sql } from "drizzle-orm";
+import { isSectionedKey, SECTION_OF_KEY, SECTIONED_COPY } from "@/constants/expense-categories";
 import type { Executor } from "@/db";
 import { expenseCategories, expenses } from "@/db/schema";
 import { recordChange } from "@/server/audit";
@@ -19,7 +20,10 @@ export async function editExpense(db: Executor, id: string, input: ExpenseEdit, 
     const categoryId = rest.categoryId ?? before.categoryId;
     const capital = rest.capitalItem ?? before.capitalItem;
     const blank = description !== undefined && !description?.trim();
-    const [category] = capital || blank ? await tx.select().from(expenseCategories).where(eq(expenseCategories.id, categoryId)) : [];
+    const moved = rest.categoryId !== undefined && rest.categoryId !== before.categoryId;
+    const [category] = capital || blank || moved ? await tx.select().from(expenseCategories).where(eq(expenseCategories.id, categoryId)) : [];
+    // Feed and health spending is recorded in its own section, so an expense can't be moved into it here
+    if (moved && category && isSectionedKey(category.key)) throw unprocessable(SECTIONED_COPY[SECTION_OF_KEY[category.key]]);
     if (capital && !category?.isCapitalEligible) throw unprocessable(`${category?.name ?? "This category"} can't be a capital item.`);
     // A description cleared to blank is saved as the category name
     const changes = description === undefined ? rest : { ...rest, description: description?.trim() || category?.name || before.description };

@@ -3,22 +3,22 @@ import "server-only";
 import { desc, eq, isNull } from "drizzle-orm";
 import type { Executor } from "@/db";
 import { ingredientPurchases, sets, users } from "@/db/schema";
-import { recordCreate } from "@/server/audit";
+import { entryWho, recordCreate, type EntryMeta } from "@/server/audit";
 import { createExpense } from "@/server/services/expenses/create";
 import { categoryIdByKey } from "@/server/services/expenses/category-by-key";
 import type { IngredientPurchaseCreate } from "@/schemas/feed";
 import type { IngredientRow } from "@/types/feed";
 import type { SessionUser } from "@/types/session";
 
-export async function createIngredientPurchase(db: Executor, input: IngredientPurchaseCreate, actor: SessionUser) {
+export async function createIngredientPurchase(db: Executor, input: IngredientPurchaseCreate, actor: SessionUser, meta: EntryMeta = {}) {
   return db.transaction(async (tx) => {
     const [existing] = await tx.select().from(ingredientPurchases).where(eq(ingredientPurchases.clientId, input.clientId));
     if (existing) return { purchase: existing, created: false };
     const description = `${input.ingredient}, ${input.quantity} ${input.unit}${input.supplier ? ` · ${input.supplier}` : ""}`;
-    const { expense } = await createExpense(tx, { clientId: crypto.randomUUID(), date: input.date, categoryId: await categoryIdByKey(tx, "feed"), description, amount: input.total, setId: input.setId, overhead: false, capitalItem: false }, actor);
+    const { expense } = await createExpense(tx, { clientId: crypto.randomUUID(), date: input.date, categoryId: await categoryIdByKey(tx, "feed"), description, amount: input.total, setId: input.setId, overhead: false, capitalItem: false, enteredOfflineAt: meta.enteredOfflineAt }, actor, { deviceId: meta.deviceId });
     const { supplier: _s, ...fields } = input;
     const [purchase] = await tx.insert(ingredientPurchases).values({ ...fields, expenseId: expense.id, createdBy: actor.id }).returning();
-    await recordCreate(tx, "ingredient_purchases", purchase!.id, { userId: actor.id });
+    await recordCreate(tx, "ingredient_purchases", purchase!.id, entryWho(actor.id, meta));
     return { purchase: purchase!, created: true };
   });
 }

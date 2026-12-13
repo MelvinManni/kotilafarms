@@ -36,9 +36,10 @@ export const healthRecords = pgTable("health_records", {
   item: text().notNull(),
   dose: text(),
   cost: money(),
-  reason: text().notNull(),
+  // Why it was given; optional
+  reason: text(),
   setVaccineId: uuid().references(() => setVaccines.id),
-  // The Drugs and vaccines expense, when a cost was entered
+  // The Medicine and vaccines expense, when a cost was entered
   expenseId: uuid()
     .unique("health_records_expense_id_unique")
     .references(() => expenses.id),

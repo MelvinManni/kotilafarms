@@ -37,7 +37,7 @@ export function PricePanel({ feeds, bagsPer500Birds }: PricePanelProps) {
           <PriceChart points={points} label={`${feed.feed} price per bag over the last ${points.length} purchases, from ${naira(trend.first.pricePerBag)} on ${shortDate(trend.first.date, false)} to ${naira(trend.latest.pricePerBag)} on ${shortDate(trend.latest.date, false)}.`} />
           <div className="flex flex-col gap-4.5 lg:border-l lg:border-line lg:pl-6">
             <div className="flex flex-col items-start gap-1.5">
-              <Figure label="Latest price per bag" value={naira(latest.pricePerBag)} sub={`${shortDate(latest.date, false)} · ${latest.supplier}`} size="xl" />
+              <Figure label="Latest price per bag" value={naira(latest.pricePerBag)} sub={latest.supplier ? `${shortDate(latest.date, false)} · ${latest.supplier}` : shortDate(latest.date, false)} size="xl" />
               {trend.previous && trend.lastMove !== 0 ? (
                 <Delta direction={trend.lastMove > 0 ? "up" : "down"} goodWhen="down" tooltip={`${naira(trend.previous.pricePerBag)} a bag on ${shortDate(trend.previous.date, false)}, ${naira(latest.pricePerBag)} on ${shortDate(latest.date, false)}.`}>
                   {naira(Math.abs(trend.lastMove))} since {shortDate(trend.previous.date, false)}

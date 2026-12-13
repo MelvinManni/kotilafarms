@@ -37,7 +37,7 @@ describe("health API", () => {
     });
   });
 
-  it("records a treatment once, with its cost as a Drugs and vaccines expense on the Set", async () => {
+  it("records a treatment once, with its cost as a Medicine and vaccines expense on the Set", async () => {
     await withApi(async (tx) => {
       const { set } = await farm(tx);
       const body = { clientId: crypto.randomUUID(), setId: set.id, date: "2026-09-21", item: "Elrox", dose: "100 g in drinking water · 5 days", cost: 4_500, reason: "Cover day-olds in the first week" };

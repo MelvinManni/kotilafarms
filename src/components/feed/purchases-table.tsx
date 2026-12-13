@@ -32,7 +32,7 @@ export function PurchasesTable({ purchases, ingredients }: { purchases: FeedPurc
       id: p.id, sort: p.date, kind: "Feed", where: p.set ? `Set ${p.set.number}` : "Farm store",
       date: shortDate(p.date), feed: { value: p.feed, sub: p.set ? `Set ${p.set.number}` : "Farm store" }, bags: decimal(p.bags, p.bags % 1 ? 1 : 0),
       per: rose.has(p.id) ? { value: naira(p.pricePerBag), tone: "alert" as const } : naira(p.pricePerBag),
-      total: { value: naira(p.total), figure: true }, transport: p.transportCost ? naira(p.transportCost) : { value: "—", tone: "muted" as const }, supplier: p.supplier, by: first(p.by),
+      total: { value: naira(p.total), figure: true }, transport: p.transportCost ? naira(p.transportCost) : { value: "—", tone: "muted" as const }, supplier: p.supplier ?? { value: "—", tone: "muted" as const }, by: first(p.by),
     })),
     ...ingredients.map((g) => ({
       id: g.id, sort: g.date, kind: "Ingredients", where: `Set ${g.set.number}`,

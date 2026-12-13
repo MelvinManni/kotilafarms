@@ -1,8 +1,10 @@
-// Expenses API end to end: Set or overhead, bills shared by Sets, duplicates, capital items, late changes, removal, receipts
+// Expenses API end to end: Set or overhead, bills shared by Sets, duplicates, feed and health kept to their sections, capital items, late changes, removal, receipts
 import { describe, expect, it, vi } from "vitest";
 import { DELETE, PATCH } from "@/app/api/expenses/[id]/route";
 import { GET, POST } from "@/app/api/expenses/route";
 import { GET as categories } from "@/app/api/expense-categories/route";
+import { POST as buyFeed } from "@/app/api/feed/purchases/route";
+import { POST as addFeedType } from "@/app/api/feed/types/route";
 import { POST as upload } from "@/app/api/uploads/receipt/route";
 import { signInAs } from "@test/api/state";
 import { call, withApi } from "@test/api/with-api";
@@ -79,6 +81,24 @@ describe("expenses API", () => {
       const second = await call(POST, { method: "POST", body: body() });
       expect(second.status).toBe(201);
       expect(second.body.possibleDuplicateOf).toBe(first.body.id);
+    });
+  });
+
+  it("refuses feed, medicine and vet visits on the expense form; the Feed section still writes its Feed expense", async () => {
+    await withApi(async (tx) => {
+      const { body, cat, set, owner } = await farm(tx);
+      const feed = await call(POST, { method: "POST", body: body({ categoryId: cat("feed") }) });
+      expect(feed).toMatchObject({ status: 422, body: { error: { message: "Record feed under Feed." } } });
+      for (const key of ["drugs", "vet"]) expect((await call(POST, { method: "POST", body: body({ categoryId: cat(key) }) })).body.error.message).toBe("Record medicine and vet visits under Health.");
+      const second = await makeSet(tx, owner, { startDate: "2026-09-10", pen: "Front pen" });
+      expect((await call(POST, { method: "POST", body: body({ setId: null, setIds: [set.id, second.id], categoryId: cat("feed") }) })).body.error.message).toBe("Record feed under Feed.");
+      // Moving an expense into one of them is refused too
+      const { body: e } = await call(POST, { method: "POST", body: body() });
+      expect((await call(PATCH, { method: "PATCH", params: { id: e.id }, body: { categoryId: cat("vet"), baseVersion: 1 } })).body.error.message).toBe("Record medicine and vet visits under Health.");
+      const finisher = (await call(addFeedType, { method: "POST", body: { kind: "finisher", brand: "Ultima", kgPerBag: 25 } })).body;
+      const bought = await call(buyFeed, { method: "POST", body: { clientId: crypto.randomUUID(), date: "2026-09-22", feedTypeId: finisher.id, bags: 2, pricePerBag: 24_800, total: 49_600, setId: set.id, overhead: false } });
+      expect(bought.status).toBe(201);
+      expect((await call(GET, { query: `?categoryId=${cat("feed")}` })).body.rows).toMatchObject([{ amount: 49_600, description: "2 bags finisher · ultima", setId: set.id }]);
     });
   });
 

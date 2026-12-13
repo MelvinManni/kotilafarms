@@ -2,7 +2,15 @@
 import * as z from "zod/mini";
 import { whole } from "@/schemas/checks";
 
-export const MUTATION_TYPES = ["dailyLog.upsert", "expense.create", "weightSample.create"] as const;
+export const MUTATION_TYPES = [
+  "dailyLog.upsert",
+  "expense.create",
+  "weightSample.create",
+  "feedPurchase.create",
+  "ingredientPurchase.create",
+  "healthRecord.create",
+  "vetVisit.create",
+] as const;
 export type MutationType = (typeof MUTATION_TYPES)[number];
 
 export const MAX_BATCH = 25;

@@ -10,6 +10,13 @@ const SKIP = new Set(["id", "clientId", "version", "createdAt", "updatedAt", "cr
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
+// Who made an entry, from which device, and when it was typed if that was offline
+export type EntryMeta = { deviceId?: string | null; enteredOfflineAt?: string };
+
+export function entryWho(userId: string, meta: EntryMeta = {}): Who {
+  return { userId, deviceId: meta.deviceId ?? null, enteredOfflineAt: meta.enteredOfflineAt ? new Date(meta.enteredOfflineAt) : null };
+}
+
 export async function recordCreate(tx: Tx, table: string, rowId: string, who: Who) {
   await tx.insert(auditEvents).values({ table, rowId, action: "create", ...who });
 }

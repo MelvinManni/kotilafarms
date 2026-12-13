@@ -1,8 +1,9 @@
 // Offline sync, server side: every entry arrives exactly once (docs/07-offline-sync.md › Tests that must exist)
 import { eq, inArray } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { POST as addFeedType } from "@/app/api/feed/types/route";
 import { POST } from "@/app/api/sync/route";
-import { auditEvents, dailyLogConflicts, dailyLogs, devices, expenseCategories, expenses, sets, setVaccines, syncMutations, users } from "@/db/schema";
+import { auditEvents, dailyLogConflicts, dailyLogs, devices, expenseCategories, expenses, feedPurchases, healthRecords, ingredientPurchases, sets, setVaccines, syncMutations, users, vetVisits } from "@/db/schema";
 import { processSync } from "@/server/services/sync/process";
 import { signInAs } from "@test/api/state";
 import { call, withApi } from "@test/api/with-api";
@@ -112,6 +113,50 @@ describe("sync API", () => {
       signInAs(manager);
       const second = await send([expense(manager.id)]);
       expect(second.body.results[0]).toMatchObject({ status: "applied", possibleDuplicateOf: first.body.results[0].id });
+    });
+  });
+
+  it("applies a feed purchase, ingredient buy, treatment and vet visit once each, however often they are sent", async () => {
+    await withApi(async (tx) => {
+      const { owner, manager } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      signInAs(manager);
+      const grower = (await call(addFeedType, { method: "POST", body: { kind: "grower", brand: "Breedwell", kgPerBag: 50 } })).body;
+      const entry = (type: string, payload: Record<string, unknown>) => ({ mutationId: crypto.randomUUID(), clientId: crypto.randomUUID(), type, userId: manager.id, enteredOfflineAt: "2026-09-26T07:15:00.000Z", payload });
+      const entries = [
+        entry("feedPurchase.create", { date: "2026-09-25", feedTypeId: grower.id, bags: 4, pricePerBag: 24_800, total: 99_200, setId: set.id, overhead: false }),
+        entry("ingredientPurchase.create", { date: "2026-09-25", setId: set.id, ingredient: "Maize", quantity: 50, unit: "kg", unitCost: 600, total: 30_000 }),
+        entry("healthRecord.create", { date: "2026-09-25", setId: set.id, item: "Elrox", cost: 4_500 }),
+        entry("vetVisit.create", { date: "2026-09-25", setId: null, overhead: true, vetName: "Dr Okafor", cost: 15_000 }),
+      ];
+      type Result = { status: string; id: string; version: number };
+      const first = (await send(entries)).body.results as Result[];
+      expect(first.map((r) => [r.status, r.version])).toEqual(Array(4).fill(["applied", 1]));
+      // The same entries again (lost reply), and the same records under new entry ids (sent from the form twice)
+      const again = (await send(entries)).body.results as Result[];
+      const resent = (await send(entries.map((e) => ({ ...e, mutationId: crypto.randomUUID() })))).body.results as Result[];
+      for (const replay of [again, resent]) expect(replay.map((r) => [r.status, r.id])).toEqual(first.map((r) => ["duplicate", r.id]));
+      for (const table of [feedPurchases, ingredientPurchases, healthRecords, vetVisits]) expect(await tx.select().from(table)).toHaveLength(1);
+      // The Set's day-olds, then one expense for each entry
+      const amounts = (await tx.select().from(expenses)).map((e) => e.amount).sort((a, b) => a - b);
+      expect(amounts).toEqual([4_500, 15_000, 30_000, 99_200, 475_000]);
+      // The audit trail says which phone sent it and when it was typed
+      for (const r of [first[0]!, first[3]!]) expect((await tx.select().from(auditEvents).where(eq(auditEvents.rowId, r.id)))[0]).toMatchObject({ deviceId: device, enteredOfflineAt: new Date("2026-09-26T07:15:00.000Z") });
+    });
+  });
+
+  it("keeps feed, medicine and vet entries to owners and managers, and feed off an offline expense", async () => {
+    await withApi(async (tx) => {
+      const { owner, manager, recorder } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      signInAs(recorder);
+      const vet = { mutationId: crypto.randomUUID(), clientId: crypto.randomUUID(), type: "vetVisit.create", userId: recorder.id, payload: { date: "2026-09-25", setId: set.id, vetName: "Dr Okafor" } };
+      expect((await send([vet])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "forbidden" } });
+      signInAs(manager);
+      const [feed] = await tx.select().from(expenseCategories).where(eq(expenseCategories.key, "feed"));
+      const expense = { mutationId: crypto.randomUUID(), clientId: crypto.randomUUID(), type: "expense.create", userId: manager.id, payload: { date: "2026-09-25", categoryId: feed!.id, amount: 99_200, setId: set.id, overhead: false } };
+      expect((await send([expense])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "validation", message: "Record feed under Feed." } });
+      expect(await tx.select().from(vetVisits)).toHaveLength(0);
     });
   });
 });

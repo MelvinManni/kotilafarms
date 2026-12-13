@@ -28,7 +28,8 @@ export const feedPurchases = pgTable(
     pricePerBag: money().notNull(),
     total: money().notNull(),
     transportCost: money().notNull().default(0),
-    supplier: text().notNull(),
+    // Optional; null when nobody was named
+    supplier: text(),
     // The Feed expense for `total`; Set or overhead lives there
     expenseId: uuid()
       .notNull()
