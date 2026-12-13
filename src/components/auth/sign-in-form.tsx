@@ -50,7 +50,7 @@ export function SignInForm() {
   return (
     <form onSubmit={submit} noValidate className="flex w-full max-w-105 flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h2 className="m-0 font-display text-page-title font-normal text-balance">Sign in</h2>
+        <h1 className="m-0 font-display text-page-title font-normal text-balance">Sign in</h1>
         <p className="m-0 font-reading text-body-dense text-fg-secondary">Use the email an owner set up for you.</p>
       </div>
       {error ? <Notice tone="alert" compact>{error}</Notice> : null}
