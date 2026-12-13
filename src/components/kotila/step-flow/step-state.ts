@@ -14,3 +14,10 @@ export function stepBefore<S extends string>(steps: readonly S[], step: S): S | 
   const i = steps.indexOf(step);
   return i > 0 ? steps[i - 1] : undefined;
 }
+
+// The first step, or a clear error when the flow has none
+export function firstStep<S extends string>(steps: readonly S[]): S {
+  const first = steps[0];
+  if (first === undefined) throw new Error("A step flow needs at least one step");
+  return first;
+}

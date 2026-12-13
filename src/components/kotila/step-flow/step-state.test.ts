@@ -1,6 +1,6 @@
 // Step maths for multi-step flows: direction follows the order of the steps
 import { describe, expect, it } from "vitest";
-import { moveTo, stepAfter, stepBefore } from "@/components/kotila/step-flow/step-state";
+import { firstStep, moveTo, stepAfter, stepBefore } from "@/components/kotila/step-flow/step-state";
 
 const STEPS = ["type", "details", "done"] as const;
 
@@ -16,5 +16,9 @@ describe("step state", () => {
     expect(stepAfter(STEPS, "done")).toBeUndefined();
     expect(stepBefore(STEPS, "details")).toBe("type");
     expect(stepBefore(STEPS, "type")).toBeUndefined();
+  });
+  it("refuses an empty list of steps", () => {
+    expect(() => firstStep([])).toThrow("A step flow needs at least one step");
+    expect(firstStep(STEPS)).toBe("type");
   });
 });
