@@ -69,7 +69,7 @@ export function SideRail({ groups, items = [], active, badges = {}, user, sync, 
           </button>
         </Tooltip>
       </div>
-      <div className="mt-6 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-thin">
+      <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-thin">
         {visible.map((g, i) => (
           <RailGroup key={g.id} label={g.label} items={g.items} active={active} badges={badges} collapsed={collapsed} first={i === 0} />
         ))}
