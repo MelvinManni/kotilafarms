@@ -38,10 +38,10 @@ export function AcceptInviteForm({ token, invite }: { token: string; invite: Inv
   return (
     <form onSubmit={submit} noValidate className="flex w-full max-w-105 flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <h2 className="m-0 font-display text-title-lg font-semibold">
+        <h2 className="m-0 font-display text-page-title font-normal text-balance">
           {invite.isReset ? "Set a new password" : `${invite.invitedBy} added you as ${role === "owner" ? "an" : "a"} ${role}`}
         </h2>
-        <p className="m-0 text-body text-ink-muted">{invite.isReset ? "Choose a new password for your account." : "Set a password to finish setting up your account."}</p>
+        <p className="m-0 font-reading text-body-dense text-fg-secondary">{invite.isReset ? "Choose a new password for your account." : "Set a password to finish setting up your account."}</p>
       </div>
       {invite.isReset ? null : <RoleAbilities role={invite.role} />}
       {accept.error ? <Notice tone="alert" compact>{accept.error.message}</Notice> : null}

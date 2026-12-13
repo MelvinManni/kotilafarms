@@ -6,7 +6,7 @@ import { useInvite } from "@/hooks/queries/use-invite";
 
 export function AcceptInvite({ token }: { token: string }) {
   const invite = useInvite(token);
-  if (invite.isPending) return <p className="text-body text-ink-muted">Checking your invite…</p>;
+  if (invite.isPending) return <p className="text-body text-fg-secondary">Checking your invite…</p>;
   if (invite.isError)
     return (
       <EmptyState title="This link can’t be used" icon="lock" action={{ label: "Go to sign in", icon: "user", href: "/sign-in" }}>

@@ -12,7 +12,7 @@ export function OfflineSignIn({ user }: { user: RememberedUser }) {
   const last = new Date(user.lastOnlineAt);
   return (
     <div className="flex w-full max-w-105 flex-col gap-5">
-      <h2 className="m-0 font-display text-title-lg font-semibold">Welcome back, {first}.</h2>
+      <h2 className="m-0 font-display text-title-lg font-normal">Welcome back, {first}.</h2>
       <Notice tone="warning" icon="wifi-off" title="No signal">
         You can keep working as {first} on this device. Signing in as someone else needs a connection.
       </Notice>
@@ -26,7 +26,7 @@ export function OfflineSignIn({ user }: { user: RememberedUser }) {
         <Button full disabled>
           Sign in as someone else
         </Button>
-        <span className="text-caption text-ink-muted">Available when you’re back online</span>
+        <span className="text-caption text-fg-secondary">Available when you’re back online</span>
       </div>
     </div>
   );

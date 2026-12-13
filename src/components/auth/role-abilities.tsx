@@ -7,7 +7,7 @@ export function RoleAbilities({ role }: { role: Role }) {
   const { can, cannot } = ROLE_ABILITIES[role];
   return (
     <div className="flex flex-col gap-2.5 rounded-lg bg-surface-sunken p-4">
-      <strong className="text-[15px]">What {role === "owner" ? "an" : "a"} {ROLE_LABEL[role].toLowerCase()} can do</strong>
+      <strong className="text-label">What {role === "owner" ? "an" : "a"} {ROLE_LABEL[role].toLowerCase()} can do</strong>
       {can.map((line) => (
         <div key={line} className="flex items-start gap-2.5 text-body text-ink-2">
           <Icon name="check" size={18} strokeWidth={2.6} color="var(--green-600)" />

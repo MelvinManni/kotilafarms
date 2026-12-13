@@ -50,8 +50,8 @@ export function SignInForm() {
   return (
     <form onSubmit={submit} noValidate className="flex w-full max-w-105 flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h2 className="m-0 font-display text-display font-semibold tracking-[-0.02em]">Sign in</h2>
-        <p className="m-0 text-base text-ink-muted">Use the email an owner set up for you.</p>
+        <h2 className="m-0 font-display text-page-title font-normal text-balance">Sign in</h2>
+        <p className="m-0 font-reading text-body-dense text-fg-secondary">Use the email an owner set up for you.</p>
       </div>
       {error ? <Notice tone="alert" compact>{error}</Notice> : null}
       <Controller
@@ -73,7 +73,7 @@ export function SignInForm() {
             error={fieldState.error?.message}
             hint={showHelp ? "Ask an owner to send you a reset link from Settings › Users." : undefined}
             aside={
-              <button type="button" onClick={() => setShowHelp(true)} className="cursor-pointer text-sm font-semibold text-green-700 hover:text-green-800">
+              <button type="button" onClick={() => setShowHelp(true)} className="cursor-pointer text-label font-medium text-brand-deep underline-offset-3 hover-fine:underline">
                 Forgot password?
               </button>
             }
@@ -83,8 +83,8 @@ export function SignInForm() {
       <Button type="submit" variant="primary" size="lg" full disabled={!hydrated || form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Signing in…" : "Sign in"}
       </Button>
-      <div className="h-px bg-line" />
-      <p className="m-0 text-sm leading-relaxed text-ink-muted">
+      <div className="h-px bg-border-soft" />
+      <p className="m-0 font-reading text-body-dense text-fg-secondary">
         No account? There’s no sign-up — an owner adds each person and chooses their role: owner, manager or recorder.
       </p>
     </form>
