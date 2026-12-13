@@ -9,6 +9,7 @@ import {
   calculatedField,
   initialLinkedAmounts,
   solveLinkedAmounts,
+  type LinkedAmountsValue,
   type LinkedField,
 } from "@/utils/linked-amounts/solve-linked-amounts";
 import { parseNumber } from "@/utils/parse/parse-number";
@@ -24,7 +25,7 @@ type LinkedAmountsProps = {
   defaultTotal?: number;
   stacked?: boolean;
   note?: string;
-  onChange?: (value: { quantity: number | null; unitPrice: number | null; total: number | null }) => void;
+  onChange?: (value: LinkedAmountsValue) => void;
 };
 
 export function LinkedAmounts(props: LinkedAmountsProps) {

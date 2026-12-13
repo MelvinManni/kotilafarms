@@ -9,6 +9,7 @@ import { attributionToApi, expenseFormSchema, type ExpenseFormValues } from "@/c
 import { Button } from "@/components/kotila/button";
 import { Notice } from "@/components/kotila/notice";
 import { Sheet } from "@/components/kotila/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { OVERHEAD } from "@/constants/attribution";
 import { FARM_TIMEZONE } from "@/constants/farm";
 import { useAddExpense, useCategories, useEditExpense } from "@/hooks/queries/use-expenses";
@@ -75,7 +76,9 @@ export function ExpenseSheet({ expense, presetSet, onClose, extraActions }: Expe
           {categories.data && sets.data ? (
             <ExpenseFields categories={categories.data} sets={attributionSets(sets.data, date)} askReason={askReason} showAttributionError={Boolean(form.formState.errors.attribution)} multiple={!expense} />
           ) : (
-            <p className="m-0 text-body text-ink-muted">Loading…</p>
+            <div aria-hidden className="flex flex-col gap-5">
+              {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 rounded-lg md:h-11" />)}
+            </div>
           )}
         </form>
       </FormProvider>

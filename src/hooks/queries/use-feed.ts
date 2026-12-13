@@ -1,5 +1,7 @@
-// Feed: purchases, ingredient buys, stock, price history, and recording new buys
+// Feed: purchases, ingredient buys, stock, price history, and recording new buys (through the outbox)
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCurrentUser } from "@/lib/auth/current-user";
+import { submitViaOutbox } from "@/lib/offline/submit";
 import { apiFetch } from "@/lib/query/fetcher";
 import { qk } from "@/lib/query/query-keys";
 import type { FeedPurchaseCreateInput, IngredientPurchaseCreateInput } from "@/schemas/feed";
@@ -29,12 +31,25 @@ function useRefreshFeed() {
   };
 }
 
+// Buys go through the outbox, so they save with no signal and can never be recorded twice
 export function useAddFeedPurchase() {
   const refresh = useRefreshFeed();
-  return useMutation({ mutationFn: (input: FeedPurchaseCreateInput) => apiFetch<{ id: string }>("/api/feed/purchases", { method: "POST", body: input }), onSuccess: refresh });
+  const user = useCurrentUser();
+  return useMutation({
+    mutationFn: ({ clientId, ...payload }: FeedPurchaseCreateInput) => submitViaOutbox({ type: "feedPurchase.create", clientId, userId: user.id, payload }),
+    onSuccess: ({ state }) => {
+      if (state === "sent") refresh();
+    },
+  });
 }
 
 export function useAddIngredientPurchase() {
   const refresh = useRefreshFeed();
-  return useMutation({ mutationFn: (input: IngredientPurchaseCreateInput) => apiFetch<{ id: string }>("/api/feed/ingredients", { method: "POST", body: input }), onSuccess: refresh });
+  const user = useCurrentUser();
+  return useMutation({
+    mutationFn: ({ clientId, ...payload }: IngredientPurchaseCreateInput) => submitViaOutbox({ type: "ingredientPurchase.create", clientId, userId: user.id, payload }),
+    onSuccess: ({ state }) => {
+      if (state === "sent") refresh();
+    },
+  });
 }

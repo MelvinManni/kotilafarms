@@ -4,7 +4,7 @@ import { addDays } from "@/utils/dates/add-days";
 import { cn } from "@/utils/cn";
 
 export function DeathsByDay({ set, today }: { set: SetDetail; today: string }) {
-  if (set.dayOfAge < 1) return <p className="m-0 text-body text-ink-muted">Day-olds arrived today. Each day’s deaths show here once it is logged.</p>;
+  if (set.dayOfAge < 1) return <p className="m-0 text-body text-fg-secondary">Day-olds arrived today. Each day’s deaths show here once it is logged.</p>;
   const byDate = new Map(set.deathsByDay.map((d) => [d.date, d.deaths]));
   const days = Array.from({ length: Math.max(1, set.dayOfAge) }, (_, i) => i + 1);
   const max = Math.max(1, ...set.deathsByDay.map((d) => d.deaths));
@@ -22,22 +22,22 @@ export function DeathsByDay({ set, today }: { set: SetDetail; today: string }) {
               key={d}
               title={label}
               className={cn(
-                "min-w-0 flex-1 rounded-t-[3px]",
-                deaths === undefined ? "h-full border border-dashed border-line-strong bg-transparent" : d >= recentFrom ? "bg-ink" : "bg-bar-soft",
+                "min-w-0 flex-1 rounded-t-sm",
+                deaths === undefined ? "h-full border border-dashed border-border bg-transparent" : d >= recentFrom ? "bg-foreground" : "bg-bar-soft",
               )}
               style={deaths === undefined ? undefined : { height: `${Math.max(4, (deaths / max) * 100)}%` }}
             />
           );
         })}
       </div>
-      <div className="flex justify-between text-caption text-ink-muted">
+      <div className="flex justify-between text-caption text-fg-secondary">
         <span>Day 1</span>
         <span>Day {set.dayOfAge}</span>
       </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-caption text-ink-2">
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-ink" />Last 7 days · {recent}</span>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-caption text-foreground">
+        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-foreground" />Last 7 days · {recent}</span>
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-bar-soft" />Earlier · {set.deaths - recent}</span>
-        {missing.length ? <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-dashed border-line-strong" />{missing.length} {missing.length === 1 ? "day" : "days"} not in yet</span> : null}
+        {missing.length ? <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-dashed border-border" />{missing.length} {missing.length === 1 ? "day" : "days"} not in yet</span> : null}
       </div>
     </div>
   );

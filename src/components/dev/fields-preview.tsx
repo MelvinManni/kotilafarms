@@ -16,7 +16,7 @@ export function FieldsPreview() {
         <TextInput label="Temperature" optional suffix="°C" inputMode="decimal" defaultValue="31" />
         <MoneyInput label="Amount" required defaultValue={12000} />
         <MoneyInput label="Deposit" error="Deposit can't be more than the total." defaultValue={400000} />
-        <Select label="Category" required placeholder="Choose a category" options={["Feed", "Drugs and vaccines", "Brooding", "Transport", "Litter (sawdust)", "Labour", "Other"]} />
+        <Select label="Category" required placeholder="Choose a category" options={["Birds (day-olds)", "Transportation", "Brooding", "Litter", "Labour", "Equipment", "Defeathering and gutting", "Misc"]} />
         <TextInput label="Note" optional multiline placeholder="Anything the others should know" />
       </div>
       <Checkbox label="Capital item (lasts more than one Set)" />

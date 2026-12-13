@@ -7,8 +7,10 @@ test("manager starts a Set and moves it to growing", async ({ page }) => {
   await signIn(page, E2E.manager.email, E2E.manager.password);
   await page.goto("/sets");
   await page.getByRole("button", { name: "Start a new Set" }).first().click();
-  await page.getByRole("button", { name: "Back pen" }).click();
   await page.getByLabel("Day-olds", { exact: true }).fill("500");
+  // Pen, supplier and price are optional, under More details
+  await page.getByRole("button", { name: "More details" }).click();
+  await page.getByRole("button", { name: "Back pen" }).click();
   await page.getByLabel("Supplier").fill("Chi Farms");
   await page.getByLabel("Price per day-old").fill("950");
   await expect(page.getByText("₦475,000 in all")).toBeVisible();
@@ -20,7 +22,7 @@ test("manager starts a Set and moves it to growing", async ({ page }) => {
   const setName = (await heading.textContent())!.match(/Set \d+/)![0];
   await expect(page.getByText("of 500 started")).toBeVisible();
   await expect(page.getByText("₦475,000").first()).toBeVisible();
-  await expect(page.getByText("Day-old chicks")).toBeVisible();
+  await expect(page.getByText("Birds (day-olds)")).toBeVisible();
 
   await page.getByRole("button", { name: "Change stage" }).click();
   await page.getByRole("button", { name: "Growing" }).click();

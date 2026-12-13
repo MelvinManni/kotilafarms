@@ -1,12 +1,10 @@
 // Quantity × price each = total: the two most recently typed fields set the third
 export type LinkedField = "quantity" | "unitPrice" | "total";
 
-export type LinkedAmountsState = {
-  quantity: number | null;
-  unitPrice: number | null;
-  total: number | null;
-  lastTyped: [LinkedField, LinkedField];
-};
+// What a form keeps: null until typed or worked out
+export type LinkedAmountsValue = { quantity: number | null; unitPrice: number | null; total: number | null };
+
+export type LinkedAmountsState = LinkedAmountsValue & { lastTyped: [LinkedField, LinkedField] };
 
 const FIELDS: LinkedField[] = ["quantity", "unitPrice", "total"];
 

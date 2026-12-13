@@ -1,5 +1,5 @@
 "use client";
-// /health: the most pressing vaccine, each running Set's schedule, and drugs and supplements given
+// /health: the most pressing vaccine, each running Set's schedule, and medicine and vaccines given
 import { useState } from "react";
 import { MarkGivenSheet } from "@/components/health/mark-given-sheet";
 import { SchedulePanel } from "@/components/health/schedule-panel";

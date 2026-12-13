@@ -1,72 +1,51 @@
 "use client";
-// Record a feed purchase: feed, bags × price per bag = total (none blank), bag size, transport as its own line, supplier, date, Set or store
+// Record a feed purchase in a sheet; it saves through the outbox, so it works with no signal
 import { useState } from "react";
-import { AttributionField } from "@/components/kotila/attribution-field";
+import { checkFeedPurchase, emptyFeedPurchase } from "@/components/feed/feed-purchase-form";
+import { FeedPurchaseFields } from "@/components/feed/feed-purchase-fields";
 import { Button } from "@/components/kotila/button";
-import { MoneyInput } from "@/components/kotila/fields/money-input";
-import { DateInput } from "@/components/kotila/fields/date-input";
-import { TextInput } from "@/components/kotila/fields/text-input";
-import { LinkedAmounts } from "@/components/kotila/linked-amounts";
 import { Notice } from "@/components/kotila/notice";
 import { Sheet } from "@/components/kotila/sheet";
+import { SavedOnPhone } from "@/components/offline/saved-on-phone";
 import { FARM_TIMEZONE } from "@/constants/farm";
-import { FeedTypeField } from "@/components/feed/feed-type-field";
 import { useAddFeedPurchase } from "@/hooks/queries/use-feed";
 import { useFeedTypes } from "@/hooks/queries/use-feed-types";
 import { useSets } from "@/hooks/queries/use-sets";
-import { feedPurchaseCreateSchema } from "@/schemas/feed";
-import { fieldErrors } from "@/schemas/field-errors";
+import { useOutboxResult } from "@/hooks/use-outbox-result";
 import { todayInZone } from "@/utils/dates/today-in-zone";
-import { parseNumber } from "@/utils/parse/parse-number";
-import { attributionSets } from "@/utils/sets/attribution-sets";
-
-type Amounts = { quantity: number | null; unitPrice: number | null; total: number | null };
+import { feedName } from "@/utils/format/feed-name";
 
 export function FeedPurchaseSheet({ onClose }: { onClose: () => void }) {
   const types = useFeedTypes();
   const sets = useSets();
   const add = useAddFeedPurchase();
+  const saved = useOutboxResult(onClose);
   // Fixed per open form, so a double tap or retry records it once
   const [clientId] = useState(() => crypto.randomUUID());
-  const [feedTypeId, setFeedTypeId] = useState("");
-  const [amounts, setAmounts] = useState<Amounts>({ quantity: null, unitPrice: null, total: null });
-  const [kgPerBag, setKgPerBag] = useState("");
-  const [transport, setTransport] = useState<number | null>(null);
-  const [supplier, setSupplier] = useState("");
-  const [date, setDate] = useState(() => todayInZone(FARM_TIMEZONE));
-  const [attribution, setAttribution] = useState("");
+  const [values, setValues] = useState(() => emptyFeedPurchase(todayInZone(FARM_TIMEZONE)));
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const chosen = types.data?.find((t) => t.id === feedTypeId);
+  const error = saved.rejected ?? add.error?.message ?? null;
+  const chosen = types.data?.find((t) => t.id === values.feedTypeId);
 
-  const save = () => {
-    const body = {
-      clientId, date, feedTypeId, supplier,
-      bags: amounts.quantity ?? undefined, pricePerBag: amounts.unitPrice ?? undefined, total: amounts.total ?? undefined,
-      kgPerBag: parseNumber(kgPerBag) ?? chosen?.kgPerBag, transportCost: transport ?? 0,
-      setId: attribution && attribution !== "overhead" ? attribution : null, overhead: attribution === "overhead",
-    };
-    const result = feedPurchaseCreateSchema.safeParse(body);
-    if (!result.success) return setErrors(fieldErrors(result.error));
-    setErrors({});
-    add.mutate(result.data, { onSuccess: onClose });
+  const save = async () => {
+    const check = checkFeedPurchase(values, clientId);
+    setErrors(check.errors);
+    if (!check.body) return;
+    saved.clear();
+    await saved.handle(await add.mutateAsync(check.body));
   };
 
   return (
-    <Sheet wide title="Record a feed purchase" description="Every purchase needs bags, price per bag and total." onClose={onClose}
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" icon="check" onClick={save} disabled={add.isPending || !types.data}>{add.isPending ? "Saving…" : "Save purchase"}</Button></>}>
-      {add.error ? <Notice tone="alert" compact>{add.error.message}</Notice> : null}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FeedTypeField label="Feed" required feeds={types.data ?? []} value={feedTypeId || null} onChange={setFeedTypeId} error={errors.feedTypeId} />
-        <TextInput label="Weight per bag" suffix="kg" inputMode="decimal" value={kgPerBag} placeholder={chosen ? String(chosen.kgPerBag) : "25"} onChange={setKgPerBag} error={errors.kgPerBag} hint="Leave empty for the usual bag size" />
-      </div>
-      <LinkedAmounts quantityLabel="Bags" quantityUnit="bags" unitLabel="Price per bag" totalLabel="Total cost" note="Fill any two; the third is worked out." onChange={setAmounts} />
-      {errors.bags ?? errors.pricePerBag ?? errors.total ? <Notice tone="alert" compact>{errors.bags ?? errors.pricePerBag ?? errors.total}</Notice> : null}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <MoneyInput label="Transport (separate line)" value={transport} onChange={setTransport} hint="Optional · saved as its own Transport expense" />
-        <TextInput label="Supplier" required value={supplier} onChange={setSupplier} error={errors.supplier} />
-      </div>
-      <DateInput label="Date" value={date} onChange={setDate} error={errors.date} />
-      <AttributionField label="Which Set will eat this?" sets={attributionSets(sets.data ?? [], date)} value={attribution || undefined} onChange={setAttribution} showError={Boolean(errors.setId)} overheadHint="The store, for any Set" />
+    <Sheet wide title="Record a feed purchase" description="Only the feed, the bags and their cost, the day and the Set are needed." onClose={onClose}
+      footer={saved.onPhone ? null : <><Button onClick={onClose}>Cancel</Button><Button variant="primary" icon="check" onClick={save} disabled={add.isPending || !types.data}>{add.isPending ? "Saving…" : "Save purchase"}</Button></>}>
+      {saved.onPhone ? (
+        <SavedOnPhone what={chosen ? `${values.amounts.quantity} bags of ${feedName(chosen)}` : "the feed purchase"} more={{ label: "Close", onClick: onClose }} />
+      ) : (
+        <>
+          {error ? <Notice tone="alert" compact>{error}</Notice> : null}
+          <FeedPurchaseFields value={values} onChange={setValues} errors={errors} sets={sets.data ?? []} feedTypes={types.data ?? []} />
+        </>
+      )}
     </Sheet>
   );
 }

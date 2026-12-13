@@ -1,12 +1,14 @@
 "use client";
-// New sale: Set, date, buyer, birds × price = total, paid now and still owed, method, deposit
+// New sale: Set, date, buyer, birds × price = total, paid now and still owed, method; deposit and note under More details
 import { useState } from "react";
 import { BuyerPicker } from "@/components/sales/buyer-picker";
 import { checkSale, NEW_BUYER, type SaleFormState } from "@/components/sales/sale-form-state";
 import { Button } from "@/components/kotila/button";
-import { MoneyInput } from "@/components/kotila/fields/money-input";
-import { Select } from "@/components/kotila/fields/select";
 import { DateInput } from "@/components/kotila/fields/date-input";
+import { MoneyInput } from "@/components/kotila/fields/money-input";
+import { MoreDetails } from "@/components/kotila/fields/more-details";
+import { Select } from "@/components/kotila/fields/select";
+import { TextInput } from "@/components/kotila/fields/text-input";
 import { LinkedAmounts } from "@/components/kotila/linked-amounts";
 import { Notice } from "@/components/kotila/notice";
 import { Segmented } from "@/components/kotila/segmented";
@@ -27,7 +29,7 @@ export function NewSaleSheet({ onClose, bulkRate, buyerId = "" }: { onClose: () 
   const addBuyer = useAddBuyer();
   // Ids fixed per open form, so a retry can't record the sale (or the new buyer) twice
   const [ids] = useState(() => ({ sale: crypto.randomUUID(), buyer: crypto.randomUUID() }));
-  const [form, setForm] = useState<SaleFormState>({ setId: "", date: todayInZone(FARM_TIMEZONE), buyerId, newBuyer: { name: "", phone: "" }, birds: null, pricePerBird: null, total: null, paidAtSale: null, deposit: null, method: "cash" });
+  const [form, setForm] = useState<SaleFormState>({ setId: "", date: todayInZone(FARM_TIMEZONE), buyerId, newBuyer: { name: "", phone: "" }, birds: null, pricePerBird: null, total: null, paidAtSale: null, deposit: null, method: "cash", note: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (patch: Partial<SaleFormState>) => setForm((f) => ({ ...f, ...patch }));
   const chosenSet = sets.data?.find((s) => s.id === form.setId);
@@ -50,7 +52,7 @@ export function NewSaleSheet({ onClose, bulkRate, buyerId = "" }: { onClose: () 
       {addSale.error ?? addBuyer.error ? <Notice tone="alert" compact>{(addSale.error ?? addBuyer.error)!.message}</Notice> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Set" required placeholder="Choose the Set" options={saleSetOptions(sets.data ?? [])} value={form.setId || undefined} onChange={(setId) => set({ setId })} error={errors.setId} hint={chosenSet ? `${chosenSet.liveBirds} live birds on the books` : undefined} />
-        <DateInput label="Date of sale" value={form.date} onChange={(date) => set({ date })} error={errors.date} />
+        <DateInput label="Date of sale" required value={form.date} onChange={(date) => set({ date })} error={errors.date} />
       </div>
       {chosenSet?.status === "closed" ? <Notice tone="warning" compact title={`You're adding a sale to Set ${chosenSet.number} after it closed.`}>Its profit will be worked out again.</Notice> : null}
       <BuyerPicker buyers={buyers.data ?? []} value={form.buyerId} onChange={(buyerId) => set({ buyerId })} newBuyer={form.newBuyer} onNewBuyer={(newBuyer) => set({ newBuyer })} error={errors.buyerId} />
@@ -59,13 +61,18 @@ export function NewSaleSheet({ onClose, bulkRate, buyerId = "" }: { onClose: () 
         onChange={(v) => set({ birds: v.quantity, pricePerBird: v.unitPrice, total: v.total })} />
       {errors.birds ?? errors.total ?? errors.pricePerBird ? <Notice tone="alert" compact>{errors.birds ?? errors.total ?? errors.pricePerBird}</Notice> : null}
       <div className="grid gap-4 sm:grid-cols-2">
-        <MoneyInput label="Paid now" required value={form.paidAtSale} onChange={(paidAtSale) => set({ paidAtSale })} error={errors.paidAtSale} />
+        <MoneyInput label="Paid now" optional value={form.paidAtSale} onChange={(paidAtSale) => set({ paidAtSale })} error={errors.paidAtSale} hint="Leave empty if nothing was paid yet" />
         <MoneyInput label="Still owed" value={owed} calculated readOnly hint="Sale total less what is paid" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Segmented label="Payment method" options={[...PAYMENT_METHODS]} value={form.method} onChange={(m) => set({ method: m as SaleFormState["method"] })} />
-        <MoneyInput label="Deposit taken earlier" value={form.deposit} onChange={(deposit) => set({ deposit })} hint="Optional · leave empty if none" />
       </div>
+      <MoreDetails summary="Deposit, note" hasError={Boolean(errors.deposit ?? errors.note)}>
+        <div className="grid gap-4 pt-2 sm:grid-cols-2">
+          <MoneyInput label="Deposit taken earlier" optional value={form.deposit} onChange={(deposit) => set({ deposit })} error={errors.deposit} hint="Leave empty if none" />
+          <TextInput label="Note" optional multiline value={form.note} onChange={(note) => set({ note })} placeholder="e.g. Picks up the rest on Friday" error={errors.note} />
+        </div>
+      </MoreDetails>
     </Sheet>
   );
 }

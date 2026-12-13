@@ -1,5 +1,7 @@
-// Health: a Set's vaccines, marking a dose, treatments, and the default schedule
+// Health: a Set's vaccines, marking a dose, treatments (through the outbox), and the default schedule
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCurrentUser } from "@/lib/auth/current-user";
+import { submitViaOutbox } from "@/lib/offline/submit";
 import { apiFetch } from "@/lib/query/fetcher";
 import { qk } from "@/lib/query/query-keys";
 import type { HealthRecordCreateInput, SetSchedule, VaccineMark, VaccineSchedule } from "@/schemas/health";
@@ -24,11 +26,14 @@ export function useHealthRecords() {
   return useQuery({ queryKey: qk.health.all(), queryFn: ({ signal }) => apiFetch<HealthRecordRow[]>("/api/health", { signal }) });
 }
 
+// Treatments go through the outbox, so they save with no signal and can never be recorded twice
 export function useAddHealthRecord() {
   const client = useQueryClient();
+  const user = useCurrentUser();
   return useMutation({
-    mutationFn: (input: HealthRecordCreateInput) => apiFetch<{ id: string }>("/api/health", { method: "POST", body: input }),
-    onSuccess: () => {
+    mutationFn: ({ clientId, ...payload }: HealthRecordCreateInput) => submitViaOutbox({ type: "healthRecord.create", clientId, userId: user.id, payload }),
+    onSuccess: ({ state }) => {
+      if (state !== "sent") return;
       for (const key of [["health"], ["expenses"], ["finance"], qk.sets.all()]) void client.invalidateQueries({ queryKey: key });
     },
   });

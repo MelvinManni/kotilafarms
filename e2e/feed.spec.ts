@@ -28,6 +28,8 @@ test("manager adds a feed, buys it, and is warned before it runs out", async ({ 
   await expect(sheet.getByRole("textbox", { name: "Price per bag" })).toHaveValue("24,800");
   await sheet.getByRole("button", { name: "Save purchase" }).click();
   await expect(sheet.getByText("Choose a Set or farm overhead before saving.")).toBeVisible();
+  // Supplier and transport are optional, under More details
+  await sheet.getByRole("button", { name: "More details" }).click();
   await sheet.getByRole("textbox", { name: "Supplier" }).fill("Breedwell depot");
   await sheet.getByRole("textbox", { name: "Transport (separate line)" }).fill("3000");
   await sheet.getByRole("radio", { name: new RegExp(`^${setName}\\b`) }).click();

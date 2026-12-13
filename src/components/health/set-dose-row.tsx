@@ -15,9 +15,9 @@ export function SetDoseRow({ index, given, register, errors, onRemove }: Props) 
         <CellInput label={`Row ${n}: vaccine`} aria-invalid={Boolean(errors?.item)} {...register(`rows.${index}.item`)} />
         <CellInput numeric label={`Row ${n}: dose`} {...register(`rows.${index}.doseNo`, { valueAsNumber: true })} />
         <CellInput numeric label={`Row ${n}: due on day`} aria-invalid={Boolean(errors?.dueAgeDays)} {...register(`rows.${index}.dueAgeDays`, { valueAsNumber: true })} />
-        {given ? <span className="text-center text-caption font-semibold text-green-700">Given</span> : <IconButton icon="x" label={`Remove row ${n}`} onClick={onRemove} />}
+        {given ? <span className="text-center text-caption font-medium text-success-fg">Given</span> : <IconButton icon="x" label={`Remove row ${n}`} onClick={onRemove} />}
       </div>
-      {message ? <span className="text-caption font-medium text-alert">{message}</span> : null}
+      {message ? <span className="text-caption font-medium text-danger">{message}</span> : null}
     </div>
   );
 }

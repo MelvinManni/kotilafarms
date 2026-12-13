@@ -28,13 +28,13 @@ export function SetScheduleSheet({ setId, setNumber, vaccines, onClose }: Props)
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" icon="check" disabled={save.isPending} onClick={() => void submit()}>{save.isPending ? "Saving…" : "Save schedule"}</Button></>}>
       {save.error ? <Notice tone="alert" compact>{save.error.message}</Notice> : null}
       <div className="flex flex-col gap-2">
-        <div className="grid grid-cols-[1.6fr_0.7fr_0.9fr_44px] gap-2 text-caption font-semibold text-ink-muted">
+        <div className="grid grid-cols-[1.6fr_0.7fr_0.9fr_44px] gap-2 text-caption font-medium text-fg-secondary">
           <span>Vaccine</span><span>Dose</span><span>Due on day</span>
         </div>
         {rows.fields.map((f, i) => (
           <SetDoseRow key={f.key} index={i} given={givenOn(f.id)} register={form.register} errors={form.formState.errors.rows?.[i]} onRemove={() => rows.remove(i)} />
         ))}
-        {rows.fields.length === 0 ? <p className="m-0 text-body text-ink-muted">No doses on this Set’s schedule.</p> : null}
+        {rows.fields.length === 0 ? <p className="m-0 text-body text-fg-secondary">No doses on this Set’s schedule.</p> : null}
       </div>
       <div>
         <Button icon="plus" onClick={() => rows.append({ item: "", doseNo: 1, dueAgeDays: 7 })}>Add a dose</Button>

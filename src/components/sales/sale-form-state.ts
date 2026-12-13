@@ -14,11 +14,12 @@ export type SaleFormState = {
   paidAtSale: number | null;
   deposit: number | null;
   method: "cash" | "transfer" | "pos";
+  note: string;
 };
 
 export const NEW_BUYER = "new";
 
-// Field name → first message, from the shared sale schema
+// Field name → first message, from the shared sale schema; blank paid now and deposit are 0
 export function checkSale(form: SaleFormState, clientId: string, buyerId: string): { body?: SaleCreateInput; errors: Record<string, string> } {
   const body = {
     clientId,
@@ -31,6 +32,7 @@ export function checkSale(form: SaleFormState, clientId: string, buyerId: string
     paidAtSale: form.paidAtSale ?? 0,
     deposit: form.deposit ?? 0,
     method: form.method,
+    note: form.note.trim() || null,
   };
   const result = saleCreateSchema.safeParse(body);
   return result.success ? { body: result.data, errors: {} } : { errors: fieldErrors(result.error) };
@@ -39,7 +41,7 @@ export function checkSale(form: SaleFormState, clientId: string, buyerId: string
 // A saved sale as the form holds it
 export const saleToForm = (sale: SaleRow): SaleFormState => ({
   setId: sale.set.id, date: sale.date, buyerId: sale.buyer.id, newBuyer: { name: "", phone: "" },
-  birds: sale.birds, pricePerBird: sale.pricePerBird, total: sale.total, paidAtSale: sale.paidAtSale, deposit: sale.deposit, method: sale.method,
+  birds: sale.birds, pricePerBird: sale.pricePerBird, total: sale.total, paidAtSale: sale.paidAtSale, deposit: sale.deposit, method: sale.method, note: sale.note ?? "",
 });
 
 const EDITABLE = ["setId", "date", "buyerId", "birds", "pricePerBird", "total", "paidAtSale", "deposit", "method"] as const;

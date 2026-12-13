@@ -26,7 +26,7 @@ export function ChartsPreview() {
           <Sparkline values={[21500, 22000, 22800, 23200, 23800, 24800]} endTone="alert" label="Finisher price up to ₦24,800 a bag" />
         </Panel>
         <Panel title="Set 3 spend by category">
-          <BarList items={[{ label: "Feed", value: 2066412 }, { label: "Day-old chicks", value: 445000 }, { label: "Drugs and vaccines", value: 131600 }, { label: "Brooding", value: 96500 }, { label: "Labour", value: 90000 }]} />
+          <BarList items={[{ label: "Feed", value: 2066412 }, { label: "Birds (day-olds)", value: 445000 }, { label: "Medicine and vaccines", value: 131600 }, { label: "Brooding", value: 96500 }, { label: "Labour", value: 90000 }]} />
         </Panel>
       </div>
     </PreviewSection>

@@ -54,24 +54,24 @@ export function FeedTypeField({ label = "Feed type", feeds, value, onChange, req
               aria-describedby={`${id}-message`}
               className={cn(inputClasses, "pr-12 outline-none")}
             />
-            <Combobox.Trigger aria-label="Show every feed" className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center border-0 bg-transparent text-ink-muted">
+            <Combobox.Trigger aria-label="Show every feed" className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center border-0 bg-transparent text-fg-secondary">
               <ChevronDownIcon className="size-5" aria-hidden />
             </Combobox.Trigger>
           </div>
           <Combobox.Portal>
             <Combobox.Positioner sideOffset={6} align="start" className="isolate z-50">
-              <Combobox.Popup className="max-h-[min(22rem,var(--available-height))] w-(--anchor-width) min-w-64 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-raise outline-none">
-                <Combobox.Empty className="px-3 py-3 text-sm text-ink-muted empty:hidden">{typed ? `No feed matches "${typed}".` : "No feeds yet."}</Combobox.Empty>
+              <Combobox.Popup className="max-h-(--available-height) w-(--anchor-width) min-w-64 overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-float outline-none">
+                <Combobox.Empty className="px-3 py-3 font-reading text-body-dense text-fg-secondary empty:hidden">{typed ? `No feed matches "${typed}".` : "No feeds yet."}</Combobox.Empty>
                 <Combobox.List>
                   {(f: FeedType) => (
-                    <Combobox.Item key={f.id} value={f} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-sm px-3 text-[15px] font-medium text-ink outline-none select-none data-highlighted:bg-green-50 data-highlighted:text-green-800">
+                    <Combobox.Item key={f.id} value={f} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 text-label font-medium text-foreground outline-none select-none data-highlighted:bg-surface-hover">
                       <span className="truncate">{feedName(f)}</span>
-                      <span className="shrink-0 text-caption text-ink-muted">{f.kgPerBag} kg bag</span>
+                      <span className="shrink-0 text-caption text-fg-secondary">{f.kgPerBag} kg bag</span>
                     </Combobox.Item>
                   )}
                 </Combobox.List>
                 {editable ? (
-                  <div className="mt-1 border-t border-line-soft pt-1">
+                  <div className="mt-1 border-t border-border-soft pt-1">
                     <Button variant="quiet" icon="plus" full className="justify-start" onClick={startAdd}>
                       {typed.trim() && !feeds.some((f) => feedName(f) === typed) ? `Add "${typed.trim()}" as a feed` : "Add a new feed type"}
                     </Button>

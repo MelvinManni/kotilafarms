@@ -1,4 +1,4 @@
-// Drugs and supplements given, newest first
+// Medicine and vaccines given (treatments), newest first
 import { LedgerTable } from "@/components/kotila/ledger-table";
 import { Panel } from "@/components/kotila/panel";
 import type { HealthRecordRow } from "@/types/health";
@@ -23,8 +23,8 @@ export function TreatmentsPanel({ rows, onRecord }: { rows: HealthRecordRow[]; o
     by: { value: r.by.split(" ")[0]!, sub: `${shortDate(r.enteredAt.slice(0, 10), false)}, ${clockTime(r.enteredAt)}` },
   }));
   return (
-    <Panel flush title="Drugs and supplements" subtitle={treatmentsSummary(rows)} action={{ label: "Record a treatment", onClick: onRecord }}>
-      {rows.length ? <LedgerTable dense caption="Drugs and supplements given, newest first" columns={columns} rows={table} filters={[{ key: "set", label: "Set" }, { key: "item", label: "Item" }, { key: "by", label: "Entered by" }]} /> : <p className="m-0 px-6 pb-5 text-body text-ink-muted">Record each drug, vaccine booster or supplement with the cost and why; how much is optional. It shows here and on the Set.</p>}
+    <Panel flush title="Medicine and vaccines" subtitle={treatmentsSummary(rows)} action={{ label: "Record a treatment", onClick: onRecord }}>
+      {rows.length ? <LedgerTable dense caption="Medicine and vaccines given, newest first" columns={columns} rows={table} filters={[{ key: "set", label: "Set" }, { key: "item", label: "Item" }, { key: "by", label: "Entered by" }]} /> : <p className="m-0 px-6 pb-5 font-reading text-body-dense text-fg-secondary">No treatments yet. Record each medicine, vaccine booster or supplement; only what was given is needed. It shows here and on the Set.</p>}
     </Panel>
   );
 }
