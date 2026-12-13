@@ -1,11 +1,14 @@
 "use client";
 // Desktop side rail: wordmark, role-filtered nav as pills with badges, the main action, sync status, settings and the signed-in person. Collapses to icons.
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/kotila/button";
 import { Person } from "@/components/kotila/person";
 import { SyncStatus } from "@/components/kotila/sync-status";
 import { Tooltip } from "@/components/kotila/tooltip";
 import { Wordmark } from "@/components/kotila/wordmark";
+import { RailItem, itemClasses } from "@/components/layout/rail-item";
+import type { Badge } from "@/components/layout/rail-item";
 import { useRailCollapsed } from "@/hooks/use-rail-collapsed";
 import { KotilaIcon } from "@/svgs/kotila-icon";
 import { Icon } from "@/svgs/icon";
@@ -16,7 +19,6 @@ import type { SyncSummary } from "@/types/sync-state";
 import { cn } from "@/utils/cn";
 
 type SyncWithAction = SyncSummary & { onClick?: () => void };
-type Badge = number | { count: number; title: string };
 
 type SideRailProps = {
   items: NavItem[];
@@ -29,47 +31,44 @@ type SideRailProps = {
   action?: { label: string; href: string; icon?: IconName };
 };
 
-const itemClasses =
-  "relative flex h-11 w-full items-center gap-3 rounded-full p-3 text-label font-medium text-foreground no-underline outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/15 aria-[current=page]:bg-white";
-
-function RailItem({ href, icon, label, current, badge, collapsed }: { href: string; icon: IconName; label: string; current: boolean; badge?: Badge; collapsed: boolean }) {
-  const count = typeof badge === "object" ? badge.count : badge;
-  const title = typeof badge === "object" ? badge.title : undefined;
-  const link = (
-    <Link href={href} aria-current={current ? "page" : undefined} aria-label={collapsed ? label : undefined} className={cn(itemClasses, collapsed && "justify-center")}>
-      <Icon name={icon} size={20} />
-      {collapsed ? null : label}
-      {count && !collapsed ? (
-        <span title={title} className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warning-bg px-1.5 text-small font-medium text-warning-fg tabular-nums">
-          {count}
-        </span>
-      ) : null}
-      {count && collapsed ? <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-attention" aria-hidden /> : null}
-    </Link>
-  );
-  if (!collapsed) return link;
-  return <Tooltip label={title ? `${label} · ${title}` : label}>{link}</Tooltip>;
-}
-
 export function SideRail({ items, active, badges = {}, user, sync, settingsHref = "/settings", action }: SideRailProps) {
   const { collapsed, toggle } = useRailCollapsed();
+  // No width animation on the very first paint, only once the rail has mounted
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot mount flag, not syncing with anything external
+  useEffect(() => setMounted(true), []);
   const visible = items.filter((it) => !it.roles || !user || it.roles.includes(user.role));
   return (
-    <nav aria-label="Main" className={cn("flex h-full flex-col bg-sidebar px-3 py-7.5 shadow-md transition-width duration-200 ease-out-strong", collapsed ? "w-20" : "w-65")}>
+    <nav
+      aria-label="Main"
+      className={cn(
+        "flex h-full flex-col bg-sidebar px-3 py-7.5 shadow-md",
+        mounted && "transition-width duration-200 ease-out-strong",
+        collapsed ? "w-20" : "w-65",
+      )}
+    >
       <div className={cn("flex items-center gap-2.5 px-2", collapsed && "justify-center px-0")}>
         <KotilaIcon className="w-9 shrink-0" title="Kotila Farms" />
         {collapsed ? null : <Wordmark />}
       </div>
-      <div className="mt-10 flex flex-col gap-0.5">
+      <div className="mt-10 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto scroll-thin">
         {visible.map((it) => (
           <RailItem key={it.id} href={it.href} icon={it.icon} label={it.label} current={active === it.id} badge={badges[it.id]} collapsed={collapsed} />
         ))}
       </div>
       <div className="mt-auto flex flex-col gap-2">
         {action ? (
-          <Button variant="inverse" icon={action.icon} href={action.href} full className={collapsed ? "px-0" : undefined}>
-            {collapsed ? <span className="sr-only">{action.label}</span> : action.label}
-          </Button>
+          collapsed ? (
+            <Tooltip label={action.label}>
+              <Button variant="inverse" icon={action.icon} href={action.href} full className="px-0">
+                <span className="sr-only">{action.label}</span>
+              </Button>
+            </Tooltip>
+          ) : (
+            <Button variant="inverse" icon={action.icon} href={action.href} full>
+              {action.label}
+            </Button>
+          )
         ) : null}
         {sync ? <SyncStatus variant={collapsed ? "pill" : "block"} compact={collapsed} {...sync} /> : null}
         <Tooltip label={collapsed ? "Open the menu (⌘B)" : "Collapse the menu (⌘B)"}>
@@ -80,14 +79,27 @@ export function SideRail({ items, active, badges = {}, user, sync, settingsHref 
         </Tooltip>
         <RailItem href={settingsHref} icon="settings" label="Settings" current={active === "settings"} collapsed={collapsed} />
         {user ? (
-          <Link
-            href="/profile"
-            aria-label={`Your profile: ${user.name}`}
-            aria-current={active === "profile" ? "page" : undefined}
-            className={cn("flex rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/15 aria-[current=page]:bg-white", collapsed && "justify-center")}
-          >
-            <Person name={user.name} role={user.role} hideText={collapsed} />
-          </Link>
+          collapsed ? (
+            <Tooltip label={`Your profile: ${user.name}`}>
+              <Link
+                href="/profile"
+                aria-label={`Your profile: ${user.name}`}
+                aria-current={active === "profile" ? "page" : undefined}
+                className="flex justify-center rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/15 aria-[current=page]:bg-white"
+              >
+                <Person name={user.name} role={user.role} hideText />
+              </Link>
+            </Tooltip>
+          ) : (
+            <Link
+              href="/profile"
+              aria-label={`Your profile: ${user.name}`}
+              aria-current={active === "profile" ? "page" : undefined}
+              className="flex rounded-full p-1.5 outline-none hover-fine:bg-white focus-visible:ring-3 focus-visible:ring-ring/15 aria-[current=page]:bg-white"
+            >
+              <Person name={user.name} role={user.role} />
+            </Link>
+          )
         ) : null}
       </div>
     </nav>

@@ -22,6 +22,7 @@ export function useRailCollapsed() {
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!window.matchMedia("(min-width: 64rem)").matches) return;
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b" && !isTyping(e.target)) {
         e.preventDefault();
         toggle();

@@ -59,10 +59,7 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
           <div className={cn("fixed inset-x-0 top-0 z-30", phoneOnly ? "mx-auto max-w-120" : "lg:hidden")}>
             <TopBar sync={syncWithAction} user={user} onAccount={() => router.push("/profile")} />
           </div>
-          <main
-            data-shell={phoneOnly ? "phone" : "responsive"}
-            className={cn("relative flex min-h-0 flex-col gap-4 px-4 pt-20 pb-28", !phoneOnly && "lg:flex-1 lg:gap-6 lg:overflow-y-auto lg:px-8 lg:pt-8 lg:pb-8 lg:scroll-thin")}
-          >
+          <main className={cn("relative flex min-h-0 flex-col px-4 pt-20 pb-28", !phoneOnly && "lg:flex-1 lg:overflow-y-auto lg:px-8 lg:pt-8 lg:pb-8 lg:scroll-thin")}>
             <ContentEnter>{children}</ContentEnter>
           </main>
           <div className={cn("fixed inset-x-0 bottom-0 z-30", phoneOnly ? "mx-auto max-w-120" : "lg:hidden")}>

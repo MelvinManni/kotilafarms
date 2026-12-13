@@ -35,14 +35,14 @@ export function SyncStatus({ state, pending = 0, lastSynced, variant = "pill", t
   if (state === "syncing") marker = <Icon name="sync" size={16} className="animate-spin-slow motion-reduce:animate-none" />;
   else if (state === "synced" && block) marker = <Icon name="check" size={16} strokeWidth={2.6} />;
   return (
-    <Tooltip label={tip} placement={tooltipPlacement} open={tooltipOpen}>
+    <Tooltip label={compact ? `${text} · ${tip}` : tip} placement={tooltipPlacement} open={tooltipOpen}>
       <button
         type="button"
         aria-label={`${text}. ${tip}`}
         onClick={onClick}
         className={cn(
           "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-transparent text-label font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/15",
-          compact ? "size-10 justify-center p-0" : "pr-3.5 pl-3",
+          compact ? "size-11 justify-center p-0" : "pr-3.5 pl-3",
           TONES[state].box,
           block && !compact && "min-h-11 w-full px-3",
         )}
