@@ -1,21 +1,24 @@
 "use client";
-// /health: the most pressing vaccine, each running Set's schedule, medicine and vaccines given, and vet visits
+// /health: the most pressing vaccine above three views (?view=): each running Set's schedule, medicine given, and vet visits
 import { useState } from "react";
 import { AddExpenseFlow } from "@/components/expenses/add-expense-flow";
+import { HealthActions } from "@/components/health/health-actions";
 import { MarkGivenSheet } from "@/components/health/mark-given-sheet";
 import { RemoveVetVisitSheet } from "@/components/health/remove-vet-visit-sheet";
-import { SchedulePanel } from "@/components/health/schedule-panel";
+import { ScheduleView } from "@/components/health/schedule-view";
 import { SetScheduleSheet } from "@/components/health/set-schedule-sheet";
 import { TreatmentsPanel } from "@/components/health/treatments-panel";
 import { VetVisitDetailSheet } from "@/components/health/vet-visit-detail-sheet";
 import { VetVisitsPanel } from "@/components/health/vet-visits-panel";
-import { Button } from "@/components/kotila/button";
-import { EmptyState } from "@/components/kotila/empty-state";
 import { Notice } from "@/components/kotila/notice";
+import { SectionTabs } from "@/components/kotila/section-tabs";
+import { ViewSwap } from "@/components/kotila/view-swap";
 import { PageHeader } from "@/components/layout/page-header";
 import { OnThisPhone } from "@/components/offline/on-this-phone";
+import { HEALTH_VIEW_LABEL, HEALTH_VIEWS } from "@/constants/health-views";
 import { useHealthRecords, useRunningVaccines, useVetVisits } from "@/hooks/queries/use-health";
 import { useSets } from "@/hooks/queries/use-sets";
+import { useUrlView } from "@/hooks/use-url-view";
 import { useCurrentUser } from "@/lib/auth/current-user";
 import type { MutationType } from "@/schemas/sync";
 import type { SetVaccineRow, VetVisitRow } from "@/types/health";
@@ -24,6 +27,7 @@ import { mostPressingVaccine, vaccineNotice } from "@/utils/metrics/health-headl
 const HEALTH_TYPES: MutationType[] = ["healthRecord.create", "vetVisit.create"];
 
 export function HealthScreen() {
+  const [view, setView] = useUrlView(HEALTH_VIEWS, "schedule");
   const sets = useSets();
   const running = (sets.data ?? []).filter((s) => s.status !== "closed");
   const vaccines = useRunningVaccines(running.map((s) => s.id));
@@ -35,43 +39,49 @@ export function HealthScreen() {
   const [adding, setAdding] = useState<"medicine" | "vet" | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [vet, setVet] = useState<{ kind: "view" | "remove"; visit: VetVisitRow } | null>(null);
-  const recordVetVisit = () => setAdding("vet");
-  const recordTreatment = () => setAdding("medicine");
   const due = running.flatMap((s, i) => (vaccines[i]?.data ?? []).map((vaccine) => ({ setId: s.id, setNumber: s.number, liveBirds: s.liveBirds, vaccine })));
   const pressing = mostPressingVaccine(due);
+  const notice = pressing ? vaccineNotice(pressing) : null;
   const editingIndex = running.findIndex((s) => s.id === editing);
   const editingSet = running[editingIndex];
   const editingVaccines = vaccines[editingIndex]?.data;
-  const notice = pressing ? vaccineNotice(pressing) : null;
-  const failed = sets.error ?? records.error ?? visits.error ?? vaccines.find((q) => q.error)?.error;
+  const onlySet = running.length === 1 && vaccines[0]?.data ? running[0] : undefined;
+  const scheduleError = sets.error ?? vaccines.find((q) => q.error)?.error ?? null;
+  const retrySchedule = () => {
+    void sets.refetch();
+    for (const q of vaccines) if (q.error) void q.refetch();
+  };
+  const tabs = HEALTH_VIEWS.map((v) => ({ value: v, label: HEALTH_VIEW_LABEL[v], count: v === "medicine" ? records.data?.length : v === "vet-visits" ? visits.data?.length : undefined }));
   return (
     <>
       <PageHeader
         eyebrow={sets.data ? `${running.length} running ${running.length === 1 ? "Set" : "Sets"}` : undefined}
         title="Health and vaccines"
-        actions={
-          <>
-            <Button icon="edit" href="/settings/vaccines">Edit vaccine schedule</Button>
-            <Button icon="health" onClick={recordVetVisit}>Record a vet visit</Button>
-            <Button variant="primary" icon="syringe" onClick={recordTreatment} disabled={running.length === 0}>Record a treatment</Button>
-          </>
-        }
+        actions={<HealthActions view={view} canTreat={running.length > 0} onChangeSchedule={onlySet ? () => setEditing(onlySet.id) : undefined} onTreat={() => setAdding("medicine")} onVetVisit={() => setAdding("vet")} />}
       />
-      {failed ? <Notice tone="alert">{failed.message}</Notice> : null}
       <OnThisPhone types={HEALTH_TYPES} />
       {notice && pressing ? (
         <Notice tone={pressing.vaccine.state === "late" ? "alert" : "warning"} icon="syringe" title={notice.title} action={{ label: "Mark as given", onClick: () => setMarking(pressing) }}>{notice.body}</Notice>
       ) : null}
-      {sets.data && running.length === 0 ? (
-        <EmptyState title="No Sets running" icon="health" action={{ label: "Start a new Set", icon: "plus", href: "/sets" }}>Each Set gets the vaccine schedule when it starts. Its doses and treatments show here.</EmptyState>
-      ) : null}
-      <div className="grid gap-5 xl:grid-cols-2">
-        {running.map((s, i) => (
-          <SchedulePanel key={s.id} set={s} vaccines={vaccines[i]?.data} onOpen={(vaccine) => setMarking({ setId: s.id, setNumber: s.number, vaccine })} onEdit={() => setEditing(s.id)} />
-        ))}
-      </div>
-      {records.data ? <TreatmentsPanel rows={records.data} onRecord={recordTreatment} /> : null}
-      {visits.error ? null : <VetVisitsPanel rows={visits.data} loading={visits.isPending} onRecord={recordVetVisit} onOpen={(visit) => setVet({ kind: "view", visit })} />}
+      <SectionTabs ariaLabel="Health" items={tabs} value={view} onChange={setView} />
+      <ViewSwap viewKey={view} className="flex flex-col gap-4 lg:gap-6">
+        {view === "schedule" ? (
+          <ScheduleView
+            running={sets.data ? running : undefined}
+            vaccines={vaccines.map((q) => q.data)}
+            error={scheduleError}
+            onRetry={retrySchedule}
+            onOpen={(s, vaccine) => setMarking({ setId: s.id, setNumber: s.number, vaccine })}
+            onEdit={setEditing}
+          />
+        ) : null}
+        {view === "medicine" ? (
+          records.error ? <Notice tone="alert" action={{ label: "Try again", onClick: () => void records.refetch() }}>{records.error.message}</Notice> : <TreatmentsPanel rows={records.data} loading={records.isPending} onRecord={() => setAdding("medicine")} />
+        ) : null}
+        {view === "vet-visits" ? (
+          visits.error ? <Notice tone="alert" action={{ label: "Try again", onClick: () => void visits.refetch() }}>{visits.error.message}</Notice> : <VetVisitsPanel rows={visits.data} loading={visits.isPending} onRecord={() => setAdding("vet")} onOpen={(visit) => setVet({ kind: "view", visit })} />
+        ) : null}
+      </ViewSwap>
       {marking ? <MarkGivenSheet {...marking} onClose={() => setMarking(null)} /> : null}
       {editingSet && editingVaccines ? <SetScheduleSheet setId={editingSet.id} setNumber={editingSet.number} vaccines={editingVaccines} onClose={() => setEditing(null)} /> : null}
       <AddExpenseFlow open={adding !== null} start={adding ?? undefined} onClose={() => setAdding(null)} />

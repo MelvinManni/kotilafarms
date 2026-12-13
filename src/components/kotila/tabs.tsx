@@ -6,12 +6,12 @@ import { cn } from "@/utils/cn";
 
 type TabItem = string | { value: string; label: string; count?: number };
 
-type TabsProps = { items: TabItem[]; active?: string; onChange?: (value: string) => void };
+type TabsProps = { items: TabItem[]; active?: string; onChange?: (value: string) => void; ariaLabel?: string };
 
-export function Tabs({ items, active, onChange }: TabsProps) {
+export function Tabs({ items, active, onChange, ariaLabel }: TabsProps) {
   return (
     <TabsPrimitive.Root value={active} onValueChange={(v) => onChange?.(String(v))} className="min-w-0">
-      <TabsPrimitive.List className="flex w-full gap-1 overflow-x-auto scrollbar-none py-0.5">
+      <TabsPrimitive.List aria-label={ariaLabel} className="flex w-full gap-1 overflow-x-auto scrollbar-none py-0.5">
         {items.map((item) => {
           const opt = toOption(typeof item === "string" ? item : { value: item.value, label: item.label });
           const itemCount = typeof item === "string" ? undefined : item.count;

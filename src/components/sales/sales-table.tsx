@@ -34,9 +34,10 @@ type SalesTableProps = {
   hideBuyer?: boolean;
   caption?: string;
   footer?: Parameters<typeof LedgerTable>[0]["footer"];
+  loading?: boolean;
 };
 
-export function SalesTable({ sales, onOpen, hideBuyer, caption = "Sales, newest first", footer }: SalesTableProps) {
+export function SalesTable({ sales, onOpen, hideBuyer, caption = "Sales, newest first", footer, loading }: SalesTableProps) {
   const rows = sales.map((s) =>
     s.kind === "manure"
       ? { id: s.id, kind: "Manure", owing: "Paid in full", date: farmDay(s.date), buyer: { value: "Manure and droppings", sub: "Other sale" }, set: `Set ${s.set.number}`, birds: none, per: none, total: naira(s.amount), paid: naira(s.amount), bal: none, method: none }
@@ -63,6 +64,7 @@ export function SalesTable({ sales, onOpen, hideBuyer, caption = "Sales, newest 
       footer={footer}
       rows={rows}
       filters={FILTERS}
+      loading={loading}
       onRowClick={(r) => {
         const sale = sales.find((s) => s.id === r.id);
         if (sale?.kind === "birds") onOpen(sale);

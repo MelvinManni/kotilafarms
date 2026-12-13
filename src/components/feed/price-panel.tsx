@@ -7,6 +7,7 @@ import { Figure } from "@/components/kotila/figure";
 import { Notice } from "@/components/kotila/notice";
 import { Panel } from "@/components/kotila/panel";
 import { Segmented } from "@/components/kotila/segmented";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useFeedPrices } from "@/hooks/queries/use-feed";
 import type { FeedStockRow } from "@/types/feed";
 import { count } from "@/utils/format/count";
@@ -30,7 +31,7 @@ export function PricePanel({ feeds, bagsPer500Birds }: PricePanelProps) {
   const h = trend ? priceHeadline(kind!, trend) : { title: `${feed.feed} price per bag`, note: "" };
   const latest = prices.data?.at(-1);
   return (
-    <Panel headline title={h.title} subtitle={trend ? `${brand}, ${points.length === 1 ? "one purchase" : `last ${points.length} purchases`}. ${h.note}`.trim() : "Loading prices…"}>
+    <Panel headline title={h.title} subtitle={trend ? `${brand}, ${points.length === 1 ? "one purchase" : `last ${points.length} purchases`}. ${h.note}`.trim() : undefined}>
       {bought.length > 1 ? <Segmented label="Feed" options={bought.map((f) => ({ value: f.feedTypeId, label: f.feed }))} value={chosen} onChange={setChosen} /> : null}
       {trend && latest ? (
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
@@ -47,6 +48,8 @@ export function PricePanel({ feeds, bagsPer500Birds }: PricePanelProps) {
             {bagsPer500Birds ? <Figure label="What a ₦1,000 rise costs a Set" value={naira(bagsPer500Birds * 1000)} sub={`about ${count(bagsPer500Birds)} bags per 500-bird Set`} /> : null}
           </div>
         </div>
+      ) : prices.isPending ? (
+        <Skeleton aria-hidden className="h-48 w-full rounded-lg" />
       ) : null}
     </Panel>
   );

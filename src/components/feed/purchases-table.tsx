@@ -25,7 +25,9 @@ const FILTERS = [
 
 const first = (name: string) => name.split(" ")[0]!;
 
-export function PurchasesTable({ purchases, ingredients }: { purchases: FeedPurchaseRow[]; ingredients: IngredientRow[] }) {
+type PurchasesTableProps = { purchases: FeedPurchaseRow[]; ingredients: IngredientRow[]; loading?: boolean };
+
+export function PurchasesTable({ purchases, ingredients, loading }: PurchasesTableProps) {
   const rose = latestRises(purchases);
   const rows = [
     ...purchases.map((p) => ({
@@ -41,5 +43,5 @@ export function PurchasesTable({ purchases, ingredients }: { purchases: FeedPurc
       total: { value: naira(g.total), figure: true }, transport: { value: "—", tone: "muted" as const }, supplier: { value: "—", tone: "muted" as const }, by: first(g.by),
     })),
   ].sort((a, b) => b.sort.localeCompare(a.sort));
-  return <LedgerTable dense caption="Feed purchases, newest first" columns={columns} rows={rows.map(({ sort: _s, ...r }) => r)} filters={FILTERS} />;
+  return <LedgerTable dense caption="Feed purchases, newest first" columns={columns} rows={rows.map(({ sort: _s, ...r }) => r)} filters={FILTERS} loading={loading} />;
 }
