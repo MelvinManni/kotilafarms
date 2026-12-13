@@ -12,24 +12,28 @@ import type { SessionUser } from "@/types/session";
 
 export type EditMeta = { deviceId?: string | null; enteredOfflineAt?: Date | null };
 
-// `correction`: the person fixing their own entry before it reached the server, so who-may-edit and the late reason don't apply
-export async function editDailyLog(db: Executor, id: string, input: DailyLogEdit, actor: SessionUser, today: string, meta: EditMeta = {}, { correction = false } = {}) {
+const changedSince = () => conflict("Someone changed this log since you opened it. Reload to see the latest, then try again.");
+
+// `correctionOf`: the person's own unsent entry this change fixes (offline sync), so who-may-edit and the late reason don't apply
+export async function editDailyLog(db: Executor, id: string, input: DailyLogEdit, actor: SessionUser, today: string, meta: EditMeta = {}, { correctionOf }: { correctionOf?: string } = {}) {
   return db.transaction(async (tx) => {
     const [before] = await tx.select().from(dailyLogs).where(and(eq(dailyLogs.id, id), isNull(dailyLogs.deletedAt)));
     if (!before) throw notFound("That log");
-    if (before.version !== input.baseVersion) throw conflict("Someone changed this log since you opened it. Reload to see the latest, then try again.");
+    if (before.version !== input.baseVersion) throw changedSince();
     const { baseVersion, reason: typed, ...changes } = input;
-    if (!correction) {
+    if (!correctionOf) {
       assertCanEdit(actor, before, today);
       assertReasonIfLate(before, changes, today, typed);
     }
-    const reason = correction ? correctionReason(typed) : typed;
+    const reason = correctionOf ? correctionReason(correctionOf, typed) : typed;
+    // Only the version that was checked: a change saved in between leaves no row to update
     const [after] = await tx
       .update(dailyLogs)
       .set({ ...changes, version: sql`${dailyLogs.version} + 1` })
-      .where(eq(dailyLogs.id, id))
+      .where(and(eq(dailyLogs.id, id), eq(dailyLogs.version, baseVersion), isNull(dailyLogs.deletedAt)))
       .returning();
+    if (!after) throw changedSince();
     await recordChange(tx, { table: "daily_logs", rowId: id, before, after: changes, reason: reason ?? null, userId: actor.id, ...meta });
-    return after!;
+    return after;
   });
 }

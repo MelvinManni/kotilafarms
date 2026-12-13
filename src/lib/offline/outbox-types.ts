@@ -23,7 +23,7 @@ export type OutboxItem = {
   sentAt?: string;
   // Has left the phone at least once, so the server may already hold this mutationId (read through wasHandedOff)
   handedOff?: boolean;
-  // A later change to a daily log: its baseVersion comes from the version the server gave this earlier change
+  // A daily-log change made before this earlier change was confirmed: its baseVersion comes from the version the server gives that change
   follows?: string;
   // Set when claimed: the person's own earlier change this one fixes, so the server can judge it as part of that entry
   amends?: string;

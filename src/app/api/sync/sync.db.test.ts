@@ -1,17 +1,20 @@
 // Offline sync, server side: every entry arrives exactly once (docs/07-offline-sync.md › Tests that must exist)
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { POST as addFeedType } from "@/app/api/feed/types/route";
 import { PATCH as editLog } from "@/app/api/logs/[id]/route";
 import { POST } from "@/app/api/sync/route";
-import { auditEvents, dailyLogConflicts, dailyLogs, devices, expenseCategories, expenses, feedPurchases, healthRecords, ingredientPurchases, sets, setVaccines, syncMutations, users, vetVisits } from "@/db/schema";
-import { CORRECTION_REASON } from "@/server/services/daily-logs/own-correction";
+import { auditEvents, dailyLogConflicts, dailyLogs, devices, expenseCategories, expenses, feedPurchases, healthRecords, ingredientPurchases, syncMutations, vetVisits } from "@/db/schema";
+import { editDailyLog } from "@/server/services/daily-logs/edit";
+import { correctionReason } from "@/server/services/daily-logs/own-correction";
 import { processSync } from "@/server/services/sync/process";
 import { apiState, signInAs } from "@test/api/state";
 import { call, withApi } from "@test/api/with-api";
+import { committedFarm } from "@test/db/committed-farm";
 import { readyFarm } from "@test/db/farm";
 import { makeSet } from "@test/db/sets";
 import { testDb } from "@test/db/test-db";
+import { waitForLockWait } from "@test/db/wait-for-lock";
 
 const device = crypto.randomUUID();
 const pending = { count: 0, summary: [] };
@@ -19,7 +22,8 @@ const logMutation = (userId: string, setId: string, over: Record<string, unknown
   mutationId: crypto.randomUUID(), clientId, type: "dailyLog.upsert" as const, userId, enteredOfflineAt: "2026-09-26T17:40:00.000Z",
   payload: { setId, date: "2026-09-26", deaths: 2, tags: ["wet_litter"], ...over },
 });
-const send = (mutations: unknown[]) => call(POST, { method: "POST", body: { deviceId: device, pending, mutations } });
+const sendFrom = (deviceId: string, mutations: unknown[]) => call(POST, { method: "POST", body: { deviceId, pending, mutations } });
+const send = (mutations: unknown[]) => sendFrom(device, mutations);
 
 describe("sync API", () => {
   it("applies an entry once, however often it is sent (lost reply, retry)", async () => {
@@ -209,7 +213,9 @@ describe("sync: a fix of your own entry made before it arrived", () => {
         const [log] = await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id));
         expect(log).toMatchObject({ deaths: 3, version: 2 });
         const [change] = await tx.select().from(auditEvents).where(and(eq(auditEvents.rowId, log!.id), eq(auditEvents.field, "deaths")));
-        expect(change).toMatchObject({ oldValue: 2, newValue: 3, reason: CORRECTION_REASON, userId: person.id });
+        // The history names the entry that was fixed
+        expect(change).toMatchObject({ oldValue: 2, newValue: 3, reason: `Corrected before it reached the farm records (entry ${first.mutationId.slice(0, 8)})`, userId: person.id });
+        expect(change!.reason).toBe(correctionReason(first.mutationId));
       }
     });
   });
@@ -233,6 +239,55 @@ describe("sync: a fix of your own entry made before it arrived", () => {
     });
   });
 
+  it("never lets a recorder change someone else's log by naming their own resend of it", async () => {
+    await withApi(async (tx) => {
+      const { owner, manager, recorder } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      apiState.today = "2026-09-29";
+      signInAs(manager);
+      const clientId = crypto.randomUUID();
+      await send([logMutation(manager.id, set.id, {}, clientId)]);
+      // The log's clientId is in every Set's log list; sent again with no version it only answers "duplicate"
+      signInAs(recorder);
+      const resend = logMutation(recorder.id, set.id, { deaths: 0 }, clientId);
+      expect((await send([resend])).body.results[0]).toMatchObject({ status: "duplicate" });
+      expect((await send([fixOf(resend, recorder.id, set.id, clientId, { deaths: 9 })])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "forbidden" } });
+      expect((await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id)))[0]).toMatchObject({ deaths: 2, version: 1 });
+      expect(await tx.select().from(auditEvents).where(and(eq(auditEvents.table, "daily_logs"), eq(auditEvents.action, "update")))).toHaveLength(0);
+    });
+  });
+
+  it("follows the usual rules when the fix comes from another phone or browser", async () => {
+    await withApi(async (tx) => {
+      const { owner, recorder } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      apiState.today = "2026-09-27";
+      signInAs(recorder);
+      const clientId = crypto.randomUUID();
+      const first = logMutation(recorder.id, set.id, {}, clientId);
+      await send([first]);
+      expect((await sendFrom(crypto.randomUUID(), [fixOf(first, recorder.id, set.id, clientId)])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "forbidden" } });
+      expect((await tx.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id)))[0]).toMatchObject({ deaths: 2, version: 1 });
+    });
+  });
+
+  it("follows the usual rules when the entry it names arrived more than 7 days ago", async () => {
+    await withApi(async (tx) => {
+      const { owner, recorder } = await readyFarm(tx);
+      const set = await makeSet(tx, owner);
+      apiState.today = "2026-09-27";
+      signInAs(recorder);
+      const clientId = crypto.randomUUID();
+      const first = logMutation(recorder.id, set.id, {}, clientId);
+      await send([first]);
+      const arrived = (days: number) => tx.update(syncMutations).set({ receivedAt: sql`now() - make_interval(days => ${days})` }).where(eq(syncMutations.mutationId, first.mutationId));
+      await arrived(8);
+      expect((await send([fixOf(first, recorder.id, set.id, clientId)])).body.results[0]).toMatchObject({ status: "rejected", error: { code: "forbidden" } });
+      await arrived(6);
+      expect((await send([fixOf(first, recorder.id, set.id, clientId)])).body.results[0]).toMatchObject({ status: "applied", version: 2 });
+    });
+  });
+
   it("follows the usual rules when the entry it names is someone else's", async () => {
     await withApi(async (tx) => {
       const { owner, manager, recorder } = await readyFarm(tx);
@@ -252,32 +307,66 @@ describe("sync: a fix of your own entry made before it arrived", () => {
 describe("sync under a race", () => {
   it("two copies of one request at the same moment make one row: one applied, one duplicate", async () => {
     const db = testDb();
-    const email = `race-${crypto.randomUUID()}@example.com`;
-    const [owner] = await db.insert(users).values({ name: "Race Owner", email, role: "owner", passwordHash: "x" }).returning();
-    const user = { id: owner!.id, name: owner!.name, email, role: "owner" as const };
-    const { insertReferenceData } = await import("@/db/setup/insert-reference-data");
-    await insertReferenceData(db, owner!.id);
-    const { startSet } = await import("@/server/services/sets/start");
-    const { set } = await startSet(db, { clientId: crypto.randomUUID(), pen: "Back pen", startDate: "2026-09-02", intake: 500, dayOldSupplier: "Chi Farms", dayOldUnitCost: 950 }, user);
-    const m = logMutation(owner!.id, set.id);
+    const farm = await committedFarm(db);
+    const m = logMutation(farm.owner.id, farm.set.id);
     const req = { deviceId: crypto.randomUUID(), pending, mutations: [m] };
     try {
-      const [a, b] = await Promise.all([processSync(db, req, user, "2026-09-26"), processSync(db, { ...req, deviceId: req.deviceId }, user, "2026-09-26")]);
+      const [a, b] = await Promise.all([processSync(db, req, farm.owner, "2026-09-26"), processSync(db, { ...req, deviceId: req.deviceId }, farm.owner, "2026-09-26")]);
       expect([a[0]!.status, b[0]!.status].sort()).toEqual(["applied", "duplicate"]);
-      expect(await db.select().from(dailyLogs).where(eq(dailyLogs.setId, set.id))).toHaveLength(1);
+      expect(await db.select().from(dailyLogs).where(eq(dailyLogs.setId, farm.set.id))).toHaveLength(1);
     } finally {
-      // Committed rows: remove them so other tests see a clean database
-      await db.delete(syncMutations).where(eq(syncMutations.userId, owner!.id));
-      await db.delete(dailyLogs).where(eq(dailyLogs.setId, set.id));
-      await db.delete(setVaccines).where(eq(setVaccines.setId, set.id));
-      await db.delete(expenses).where(eq(expenses.setId, set.id));
-      await db.delete(sets).where(eq(sets.id, set.id));
-      await db.delete(devices).where(eq(devices.userId, owner!.id));
-      await db.delete(auditEvents).where(eq(auditEvents.userId, owner!.id));
-      const { breedCurves, stockTypes, vaccineScheduleDefaults, settings } = await import("@/db/schema");
-      await db.delete(settings);
-      for (const t of [vaccineScheduleDefaults, breedCurves, stockTypes, expenseCategories]) await db.delete(t).where(eq(t.createdBy, owner!.id));
-      await db.delete(users).where(inArray(users.id, [owner!.id]));
+      await farm.remove();
+    }
+  });
+
+  // A manager's change to the log, saved but not yet committed while `during` runs
+  async function whileManagerEdits(db: ReturnType<typeof testDb>, farm: Awaited<ReturnType<typeof committedFarm>>, logId: string, during: () => Promise<unknown>) {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    let editing!: Promise<unknown>;
+    await new Promise<void>((locked) => {
+      editing = db.transaction(async (tx) => {
+        await editDailyLog(tx, logId, { baseVersion: 1, deaths: 4, reason: "Counted again" }, farm.manager, "2026-09-27");
+        locked();
+        await held;
+      });
+    });
+    const other = during();
+    // Commit the manager's change only once the other write is waiting on it
+    await waitForLockWait(db);
+    release();
+    await editing;
+    return other;
+  }
+
+  it("makes a fix a conflict when a manager's change lands between its checks and its write", async () => {
+    const db = testDb();
+    const farm = await committedFarm(db);
+    const deviceId = crypto.randomUUID();
+    const clientId = crypto.randomUUID();
+    const first = logMutation(farm.recorder.id, farm.set.id, {}, clientId);
+    try {
+      const [sent] = await processSync(db, { deviceId, pending, mutations: [first] }, farm.recorder, "2026-09-26");
+      const fix = { ...logMutation(farm.recorder.id, farm.set.id, { deaths: 3, baseVersion: 1 }, clientId), amends: first.mutationId };
+      const [result] = (await whileManagerEdits(db, farm, sent!.id!, () => processSync(db, { deviceId, pending, mutations: [fix] }, farm.recorder, "2026-09-27"))) as Awaited<ReturnType<typeof processSync>>;
+      expect(result).toMatchObject({ status: "conflict" });
+      expect((await db.select().from(dailyLogs).where(eq(dailyLogs.setId, farm.set.id)))[0]).toMatchObject({ deaths: 4, version: 2 });
+    } finally {
+      await farm.remove();
+    }
+  });
+
+  it("refuses an edit when a manager's change lands between its version check and its write", async () => {
+    const db = testDb();
+    const farm = await committedFarm(db);
+    const first = logMutation(farm.owner.id, farm.set.id);
+    try {
+      const [sent] = await processSync(db, { deviceId: crypto.randomUUID(), pending, mutations: [first] }, farm.owner, "2026-09-26");
+      const ownerEdit = () => editDailyLog(db, sent!.id!, { baseVersion: 1, deaths: 7, reason: "Recount" }, farm.owner, "2026-09-27").then(() => "saved", (e: Error) => e.message);
+      expect(await whileManagerEdits(db, farm, sent!.id!, ownerEdit)).toBe("Someone changed this log since you opened it. Reload to see the latest, then try again.");
+      expect((await db.select().from(dailyLogs).where(eq(dailyLogs.setId, farm.set.id)))[0]).toMatchObject({ deaths: 4, version: 2 });
+    } finally {
+      await farm.remove();
     }
   });
 });

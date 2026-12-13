@@ -1,21 +1,34 @@
 // A log change that fixes the person's own entry made before that entry reached the server (docs/07-offline-sync.md › Corrections)
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import type { Executor } from "@/db";
 import { type dailyLogs, syncMutations } from "@/db/schema";
+import type { SyncResult } from "@/schemas/sync";
 import type { SessionUser } from "@/types/session";
 
 // Kept in the edit history, so it is clear why the usual edit rules didn't apply
 export const CORRECTION_REASON = "Corrected before it reached the farm records";
 
-export const correctionReason = (typed?: string) => (typed?.trim() ? `${CORRECTION_REASON}: ${typed.trim()}` : CORRECTION_REASON);
+// As long as a phone keeps a sent entry, so a fix can only name an entry the phone may still hold
+export const CORRECTION_WINDOW_DAYS = 7;
+
+// Names the entry that was fixed (first 8 characters of its id), then the person's own reason if they gave one
+export function correctionReason(amends: string, typed?: string) {
+  const base = `${CORRECTION_REASON} (entry ${amends.slice(0, 8)})`;
+  return typed?.trim() ? `${base}: ${typed.trim()}` : base;
+}
 
 type LogRow = typeof dailyLogs.$inferSelect;
 
-// `amends` is this person's own entry that saved this log (the caller has checked the log's clientId), and nobody changed the log since
-export async function isOwnCorrection(db: Executor, amends: string, actor: SessionUser, log: LogRow): Promise<boolean> {
-  const [entry] = await db.select().from(syncMutations).where(eq(syncMutations.mutationId, amends));
-  if (!entry || entry.userId !== actor.id || entry.type !== "dailyLog.upsert" || entry.status !== "applied") return false;
-  const result = entry.result as { id?: string; version?: number };
-  return entry.entityId === log.id && result.version === log.version;
+// `amends` is an entry this person sent from this device in the last 7 days that really saved this log, and nobody changed the log since
+export async function isOwnCorrection(db: Executor, amends: string, actor: SessionUser, deviceId: string | null | undefined, log: LogRow): Promise<boolean> {
+  if (!deviceId) return false;
+  const [entry] = await db
+    .select()
+    .from(syncMutations)
+    .where(and(eq(syncMutations.mutationId, amends), gte(syncMutations.receivedAt, sql`now() - make_interval(days => ${CORRECTION_WINDOW_DAYS})`)));
+  if (!entry || entry.userId !== actor.id || entry.deviceId !== deviceId || entry.type !== "dailyLog.upsert") return false;
+  // The outcome it got, not the ledger status: a resend answered "duplicate" is kept as applied but saved nothing
+  const result = entry.result as Partial<SyncResult>;
+  return result.status === "applied" && entry.entityId === log.id && result.version === log.version;
 }

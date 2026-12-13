@@ -22,6 +22,9 @@ const fresh = (entry: NewEntry, now: number): OutboxItem => ({
   handedOff: false,
 });
 
+// Keep the form's baseVersion (from the server's copy); with none, use `fallback`
+const withBase = (payload: OutboxItem["payload"], fallback: unknown) => (payload.baseVersion !== undefined || fallback === undefined ? payload : { ...payload, baseVersion: fallback });
+
 // The same values again, not built on a newer server copy than the earlier change was (that copy holds someone else's change)
 const repeats = (last: OutboxItem, payload: OutboxItem["payload"]) =>
   samePayload(last.payload, payload) && (payload.baseVersion === undefined || payload.baseVersion === (last.serverVersion ?? last.payload.baseVersion));
@@ -29,15 +32,21 @@ const repeats = (last: OutboxItem, payload: OutboxItem["payload"]) =>
 // `same`: earlier entries for this record and type, oldest first
 function nextItem(same: OutboxItem[], entry: NewEntry, now: number): { item: OutboxItem; write: boolean } {
   const open = same.find((i) => i.status === "pending" && !wasHandedOff(i));
-  // Never left the phone: same mutationId, new payload, so it can still only arrive once
-  if (open) return { item: { ...open, payload: entry.payload, enteredOfflineAt: entry.enteredOfflineAt ?? open.enteredOfflineAt, error: undefined }, write: true };
+  // Never left the phone: same mutationId, new payload, so it can still only arrive once (keeping the version it was based on)
+  if (open) return { item: { ...open, payload: withBase(entry.payload, open.payload.baseVersion), enteredOfflineAt: entry.enteredOfflineAt ?? open.enteredOfflineAt, error: undefined }, write: true };
   // A turned-down entry saved nothing, so only the others may already be on the server
   const last = same.filter((i) => wasHandedOff(i) && i.status !== "rejected").at(-1);
   if (!last) return { item: fresh(entry, now), write: true };
   // The same entry again: nothing new to send
   if (repeats(last, entry.payload)) return { item: last, write: false };
   if (entry.type === "dailyLog.upsert") {
-    // Built on a change not yet confirmed, or sent with no version: take the version that change gets
+    // Already confirmed: an ordinary edit of the version the server gave, never a fix of that entry
+    if (last.status === "sent") {
+      const payload = withBase(entry.payload, last.serverVersion);
+      if (payload.baseVersion === undefined) return { item: { ...fresh(entry, now), status: "rejected", error: { ...ALREADY_SENT } }, write: true };
+      return { item: fresh({ ...entry, payload }, now), write: true };
+    }
+    // Changed before the phone knew the earlier change arrived (or it clashed, with no version given): take the version it gets
     const unconfirmed = last.status === "pending" || last.status === "sending";
     return { item: { ...fresh(entry, now), follows: unconfirmed || entry.payload.baseVersion === undefined ? last.mutationId : undefined }, write: true };
   }

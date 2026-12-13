@@ -32,9 +32,9 @@ describe("claimBatch", () => {
     await applyResults([{ mutationId: posted!.mutationId, status: "applied", id: "log1", version: 1 }]);
     const items = await listOutbox(user);
     expect(items.map((i) => [i.status, i.payload.deaths])).toEqual([["sent", 2], ["pending", 3]]);
-    // The edit goes next, as an edit of the version the server just gave
+    // The edit goes next, on the version the server just gave, as a fix of the entry that was on its way when it was made
     const [next] = await claimBatch(user);
-    expect(next).toMatchObject({ mutationId: edit.mutationId, payload: { deaths: 3, baseVersion: 1 } });
+    expect(next).toMatchObject({ mutationId: edit.mutationId, amends: posted!.mutationId, payload: { deaths: 3, baseVersion: 1 } });
   });
 
   it("never marks sent a payload that wasn't posted, whichever runs first", async () => {

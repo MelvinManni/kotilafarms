@@ -68,6 +68,29 @@ describe("enqueue after the entry has left the phone", () => {
     expect(await claimBatch(user)).toMatchObject([{ payload: { baseVersion: 5 } }]);
   });
 
+  it("edits a log the phone knows has arrived as an ordinary change: the server's version, never a fix", async () => {
+    await enqueue(log(2));
+    const [first] = await claimBatch(user);
+    await applyResults([{ mutationId: first!.mutationId, status: "applied", id: "log1", version: 1 }]);
+    // Opened again from the phone's copy, which has no version
+    const edit = await enqueue(log(3));
+    expect(edit).toMatchObject({ status: "pending", payload: { deaths: 3, baseVersion: 1 } });
+    expect(edit.follows).toBeUndefined();
+    // Changed again before it goes: still based on that version
+    expect(await enqueue(log(4))).toMatchObject({ mutationId: edit.mutationId, payload: { deaths: 4, baseVersion: 1 } });
+    const [sent] = await claimBatch(user);
+    expect(sent).toMatchObject({ mutationId: edit.mutationId, payload: { deaths: 4, baseVersion: 1 } });
+    expect(sent!.amends).toBeUndefined();
+  });
+
+  it("turns a change down at once when the entry that arrived left no version", async () => {
+    await enqueue(log(2));
+    const [first] = await claimBatch(user);
+    await applyResults([{ mutationId: first!.mutationId, status: "applied", id: "log1" }]);
+    expect(await enqueue(log(3))).toMatchObject({ status: "rejected", error: { code: "ALREADY_SENT" } });
+    expect(await claimBatch(user)).toEqual([]);
+  });
+
   it("turns a log change down on the phone when there is no version to base it on", async () => {
     await enqueue(log(2));
     const first = await handOff();

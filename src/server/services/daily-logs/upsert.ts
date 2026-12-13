@@ -26,7 +26,12 @@ export async function upsertDailyLog(db: Executor, setId: string, input: DailyLo
     assertLoggableDay(set, input.date, today);
     const { clientId, date, baseVersion, reason, enteredOfflineAt, ...fields } = input;
     const offlineAt = enteredOfflineAt ? new Date(enteredOfflineAt) : null;
-    const [existing] = await tx.select().from(dailyLogs).where(and(eq(dailyLogs.setId, setId), eq(dailyLogs.date, date), isNull(dailyLogs.deletedAt)));
+    // Locked, so nobody else can change the log between the checks below and the write
+    const [existing] = await tx
+      .select()
+      .from(dailyLogs)
+      .where(and(eq(dailyLogs.setId, setId), eq(dailyLogs.date, date), isNull(dailyLogs.deletedAt)))
+      .for("update");
 
     if (!existing) {
       const [log] = await tx.insert(dailyLogs).values({ ...fields, clientId, setId, date, createdBy: actor.id, enteredOfflineAt: offlineAt }).returning();
@@ -38,8 +43,9 @@ export async function upsertDailyLog(db: Executor, setId: string, input: DailyLo
       if (baseVersion === undefined) return { status: "duplicate", log: existing };
       if (baseVersion === existing.version) {
         // A fix of the person's own unsent entry is judged as if it had arrived with that entry
-        const correction = options.amends ? await isOwnCorrection(tx, options.amends, actor, existing) : false;
-        const log = await editDailyLog(tx, existing.id, { ...fields, baseVersion, reason }, actor, today, { deviceId: options.deviceId, enteredOfflineAt: offlineAt }, { correction });
+        const correction = options.amends ? await isOwnCorrection(tx, options.amends, actor, options.deviceId, existing) : false;
+        const meta = { deviceId: options.deviceId, enteredOfflineAt: offlineAt };
+        const log = await editDailyLog(tx, existing.id, { ...fields, baseVersion, reason }, actor, today, meta, { correctionOf: correction ? options.amends : undefined });
         return { status: "applied", log };
       }
     }
