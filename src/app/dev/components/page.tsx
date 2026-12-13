@@ -10,6 +10,7 @@ import { NavigationPreview } from "@/components/dev/navigation-preview";
 import { NoticesPreview } from "@/components/dev/notices-preview";
 import { PeoplePreview } from "@/components/dev/people-preview";
 import { SheetPreview } from "@/components/dev/sheet-preview";
+import { StepFlowPreview } from "@/components/dev/step-flow-preview";
 import { TablePreview } from "@/components/dev/table-preview";
 
 export const metadata: Metadata = { title: "Components · Kotila Farm" };
@@ -21,7 +22,7 @@ export default async function DevComponentsPage({ searchParams }: PageProps<"/de
   const initialSheet = sheet === "modal" || sheet === "sheet" ? sheet : null;
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-10">
-      <h1 className="m-0 font-display text-display font-semibold tracking-[-0.02em]">Kotila components</h1>
+      <h1 className="m-0 font-display text-page-title font-normal">Kotila components</h1>
       <ActionsPreview />
       <FieldsPreview />
       <EntryPreview />
@@ -32,6 +33,7 @@ export default async function DevComponentsPage({ searchParams }: PageProps<"/de
       <NavigationPreview />
       <ChartsPreview />
       <SheetPreview initial={initialSheet} />
+      <StepFlowPreview />
     </main>
   );
 }
