@@ -17,7 +17,7 @@ export const kotilaButtonVariants = cva(
         secondary: "bg-secondary text-foreground hover-fine:bg-secondary/80 aria-expanded:bg-secondary/80",
         outline: "border-border bg-background text-foreground hover-fine:bg-muted aria-expanded:bg-muted",
         quiet: "px-3 text-foreground hover-fine:bg-secondary/70 aria-expanded:bg-secondary/70",
-        inverse: "bg-white text-foreground hover-fine:bg-white/80",
+        inverse: "bg-white text-foreground hover-fine:bg-white/80 aria-expanded:bg-white/80",
         danger: "bg-danger-bg text-danger hover-fine:bg-danger-bg/90",
         dangerSolid: "bg-danger text-white hover-fine:bg-danger/90",
         owed: "bg-warning-bg text-warning-fg hover-fine:bg-warning-bg/90",

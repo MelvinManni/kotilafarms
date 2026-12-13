@@ -22,7 +22,7 @@ export function QuickActionsMenu({ actions, collapsed }: QuickActionsMenuProps) 
   const trigger = (
     <Menu.Trigger
       aria-label={collapsed ? LABEL : undefined}
-      className={cn(kotilaButtonVariants({ variant: "inverse", full: true }), "aria-expanded:bg-white/80", collapsed && "px-0")}
+      className={cn(kotilaButtonVariants({ variant: "inverse", full: true }), collapsed && "px-0")}
     >
       <Icon name="plus" size={18} strokeWidth={2.4} />
       {collapsed ? null : LABEL}

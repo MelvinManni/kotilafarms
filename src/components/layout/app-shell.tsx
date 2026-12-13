@@ -6,6 +6,7 @@ import { SyncRunner } from "@/components/offline/sync-runner";
 import { SyncSheet } from "@/components/offline/sync-sheet";
 import { ContentEnter } from "@/components/layout/content-enter";
 import { MoreSheet } from "@/components/layout/more-sheet";
+import { QuickActionsSheet } from "@/components/layout/quick-actions-sheet";
 import { SideRail } from "@/components/layout/side-rail";
 import { TabBar } from "@/components/layout/tab-bar";
 import { TopBar } from "@/components/layout/top-bar";
@@ -19,15 +20,19 @@ import { can } from "@/lib/auth/roles";
 import { rememberUser } from "@/lib/offline/remembered-user";
 import type { SessionUser } from "@/types/session";
 import { cn } from "@/utils/cn";
-import { addExpenseHref } from "@/utils/expenses/add-expense-start";
+import { backHref, backLabel } from "@/utils/nav/back-href";
+import { sectionTitle } from "@/utils/nav/section-title";
 
 export function AppShell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const conflicts = useConflicts(can.manageOperations(user.role));
   const sync = useSyncSummary(user.id, conflicts.data?.length ?? 0);
-  const [sheet, setSheet] = useState<"more" | "sync" | null>(null);
+  const [sheet, setSheet] = useState<"quick" | "more" | "sync" | null>(null);
   const phoneOnly = user.role === "recorder";
+  const tabs = phoneOnly ? RECORDER_TABS : MANAGER_TABS;
+  const parent = backHref(pathname);
+  const back = parent ? { href: parent, label: backLabel(pathname) ?? "Back" } : undefined;
   const active = activeNavId(pathname);
   // Owed balances show as a badge on Sales for people who see money
   const owed = useOutstanding(can.seeMoney(user.role));
@@ -59,24 +64,24 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
         )}
         <div className={cn("relative flex min-w-0 grow flex-col", phoneOnly && "mx-auto w-full max-w-120")}>
           <div className={cn("fixed inset-x-0 top-0 z-30", phoneOnly ? "mx-auto max-w-120" : "lg:hidden")}>
-            <TopBar sync={syncWithAction} user={user} onAccount={() => router.push("/profile")} />
+            <TopBar title={sectionTitle(pathname)} back={back} sync={syncWithAction} user={user} onAccount={() => router.push("/profile")} />
           </div>
           <main className={cn("relative flex min-h-0 flex-col px-4 pt-20 pb-28", !phoneOnly && "lg:flex-1 lg:overflow-y-auto lg:px-8 lg:pt-8 lg:pb-8 lg:scroll-thin")}>
             <ContentEnter>{children}</ContentEnter>
           </main>
           <div className={cn("fixed inset-x-0 bottom-0 z-30", phoneOnly ? "mx-auto max-w-120" : "lg:hidden")}>
             <TabBar
-              items={phoneOnly ? RECORDER_TABS : MANAGER_TABS}
+              items={tabs}
               active={active}
               onPress={(id) => {
-                if (id === "more") setSheet("more");
-                // Quick actions sheet lands later in this plan; for now jump straight to Add an expense
-                if (id === "quick") router.push(addExpenseHref());
+                if (id === "quick" || id === "more") setSheet(id);
               }}
             />
           </div>
         </div>
-        {sheet === "more" ? <MoreSheet role={user.role} onClose={() => setSheet(null)} /> : null}
+        <QuickActionsSheet role={user.role} open={sheet === "quick"} onClose={() => setSheet(null)} />
+        {/* Recorders have no More tab, so they never get the sheet */}
+        {phoneOnly ? null : <MoreSheet user={user} tabs={tabs} active={active} open={sheet === "more"} onClose={() => setSheet(null)} />}
         {sheet === "sync" ? <SyncSheet user={user} onClose={() => setSheet(null)} /> : null}
       </div>
     </CurrentUserProvider>
