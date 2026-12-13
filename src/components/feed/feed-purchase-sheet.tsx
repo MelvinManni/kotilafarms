@@ -13,6 +13,7 @@ import { useFeedTypes } from "@/hooks/queries/use-feed-types";
 import { useSets } from "@/hooks/queries/use-sets";
 import { useOutboxResult } from "@/hooks/use-outbox-result";
 import { todayInZone } from "@/utils/dates/today-in-zone";
+import { bags } from "@/utils/format/bags";
 import { feedName } from "@/utils/format/feed-name";
 
 export function FeedPurchaseSheet({ onClose }: { onClose: () => void }) {
@@ -39,7 +40,7 @@ export function FeedPurchaseSheet({ onClose }: { onClose: () => void }) {
     <Sheet wide title="Record a feed purchase" description="Only the feed, the bags and their cost, the day and the Set are needed." onClose={onClose}
       footer={saved.onPhone ? null : <><Button onClick={onClose}>Cancel</Button><Button variant="primary" icon="check" onClick={save} disabled={add.isPending || !types.data}>{add.isPending ? "Saving…" : "Save purchase"}</Button></>}>
       {saved.onPhone ? (
-        <SavedOnPhone what={chosen ? `${values.amounts.quantity} bags of ${feedName(chosen)}` : "the feed purchase"} more={{ label: "Close", onClick: onClose }} />
+        <SavedOnPhone what={chosen && values.amounts.quantity ? `${bags(values.amounts.quantity)} of ${feedName(chosen)}` : "the feed purchase"} more={{ label: "Close", onClick: onClose }} />
       ) : (
         <>
           {error ? <Notice tone="alert" compact>{error}</Notice> : null}
