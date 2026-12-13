@@ -1,7 +1,8 @@
 "use client";
-// Dev preview: text, money, select, checkbox, linked amounts
+// Dev preview: text, money, select, checkbox, linked amounts, more details
 import { Checkbox } from "@/components/kotila/fields/checkbox";
 import { MoneyInput } from "@/components/kotila/fields/money-input";
+import { MoreDetails } from "@/components/kotila/fields/more-details";
 import { Select } from "@/components/kotila/fields/select";
 import { TextInput } from "@/components/kotila/fields/text-input";
 import { LinkedAmounts } from "@/components/kotila/linked-amounts";
@@ -20,6 +21,12 @@ export function FieldsPreview() {
       </div>
       <Checkbox label="Capital item (lasts more than one Set)" />
       <LinkedAmounts quantityLabel="Bags" quantityUnit="bags" unitLabel="Price per bag" defaultQuantity={10} defaultUnitPrice={24800} />
+      <MoreDetails summary="Supplier, delivery note">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextInput label="Supplier" optional placeholder="Honeywell Feeds" />
+          <TextInput label="Delivery note" optional placeholder="Waybill or receipt number" />
+        </div>
+      </MoreDetails>
     </PreviewSection>
   );
 }
