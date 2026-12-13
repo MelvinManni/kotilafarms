@@ -88,7 +88,8 @@ test("the rail button opens the picker, and Feed records a purchase on a laptop"
   const feed = await page.request.post("/api/feed/types", { data: { kind: "starter", brand: "Railfeed", kgPerBag: 25 } });
   expect(feed.ok()).toBe(true);
 
-  await page.getByRole("link", { name: "Add an expense" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Quick actions" }).click();
+  await page.getByRole("menuitem", { name: "Add an expense" }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: "Add an expense", exact: true })).toBeVisible();
   // Back returns to the three picks

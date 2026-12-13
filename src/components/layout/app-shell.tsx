@@ -9,7 +9,8 @@ import { MoreSheet } from "@/components/layout/more-sheet";
 import { SideRail } from "@/components/layout/side-rail";
 import { TabBar } from "@/components/layout/tab-bar";
 import { TopBar } from "@/components/layout/top-bar";
-import { MANAGER_TABS, RAIL_NAV, RECORDER_TABS, activeNavId } from "@/constants/nav";
+import { MANAGER_TABS, RAIL_GROUPS, RECORDER_TABS, activeNavId } from "@/constants/nav";
+import { quickActionsFor } from "@/constants/quick-actions";
 import { useConflicts } from "@/hooks/queries/use-conflicts";
 import { useOutstanding } from "@/hooks/queries/use-sales";
 import { useSyncSummary } from "@/hooks/use-sync-summary";
@@ -46,12 +47,12 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
         {phoneOnly ? null : (
           <div className="hidden h-full shrink-0 lg:block">
             <SideRail
-              items={RAIL_NAV}
+              groups={RAIL_GROUPS}
               active={active}
               user={user}
               sync={syncWithAction}
               badges={badges}
-              action={can.seeMoney(user.role) ? { label: "Add an expense", href: "/expenses?add=1", icon: "plus" } : undefined}
+              quickActions={quickActionsFor(user.role)}
             />
           </div>
         )}

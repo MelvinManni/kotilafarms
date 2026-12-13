@@ -5,7 +5,8 @@ import { SideRail } from "@/components/layout/side-rail";
 import { TabBar } from "@/components/layout/tab-bar";
 import { TopBar } from "@/components/layout/top-bar";
 import { Tabs } from "@/components/kotila/tabs";
-import { RAIL_NAV, RECORDER_TABS } from "@/constants/nav";
+import { RAIL_GROUPS, RECORDER_TABS } from "@/constants/nav";
+import { quickActionsFor } from "@/constants/quick-actions";
 import { PreviewSection } from "@/components/dev/preview-section";
 
 export function NavigationPreview() {
@@ -14,7 +15,7 @@ export function NavigationPreview() {
     <PreviewSection title="Navigation">
       <div className="flex flex-wrap gap-6">
         <div className="h-230 overflow-hidden rounded-xl border border-line">
-          <SideRail items={RAIL_NAV} active="today" badges={{ sales: { count: 3, title: "3 buyers owe money" } }} user={{ name: "Kosi", role: "owner" }} sync={{ state: "synced", lastSynced: "2 min ago" }} />
+          <SideRail groups={RAIL_GROUPS} quickActions={quickActionsFor("owner")} active="today" badges={{ sales: { count: 3, title: "3 buyers owe money" } }} user={{ name: "Kosi", role: "owner" }} sync={{ state: "synced", lastSynced: "2 min ago" }} />
         </div>
         <div className="flex w-97.5 flex-col gap-4 rounded-xl bg-primary p-4">
           <TopBar title="Set 4 · day 24" sync={{ state: "offline", pending: 3 }} user={{ name: "Chinedu Okafor", role: "recorder" }} />
