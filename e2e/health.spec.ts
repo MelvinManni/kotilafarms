@@ -37,9 +37,7 @@ test("manager marks Gumboro given and records a treatment", async ({ page }) => 
   await expect(treat.getByRole("textbox", { name: "What was given" })).toHaveValue("Glucose");
   await treat.getByRole("textbox", { name: "Amount / dose" }).fill("2 kg in water on arrival");
   await treat.getByRole("textbox", { name: "Cost" }).fill("2400");
-  await treat.getByRole("button", { name: "Save treatment" }).click();
-  await expect(treat.getByText("Say why it was given.")).toBeVisible();
-  await treat.getByRole("textbox", { name: "Why" }).fill("Travel stress");
+  // Why it was given is optional
   await treat.getByRole("button", { name: "Save treatment" }).click();
   await expect(treat).toHaveCount(0);
   await expect(page.getByRole("row", { name: /Glucose/ }).first()).toContainText("₦2,400");

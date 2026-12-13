@@ -19,7 +19,9 @@ export async function createExpense(db: Executor, input: ExpenseCreate, actor: S
     const [category] = await tx.select().from(expenseCategories).where(and(eq(expenseCategories.id, input.categoryId), isNull(expenseCategories.deletedAt)));
     if (!category) throw unprocessable("Choose a category.");
     if (input.capitalItem && !category.isCapitalEligible) throw unprocessable(`${category.name} can't be a capital item.`);
-    const { enteredOfflineAt, setIds, ...fields } = input;
+    const { enteredOfflineAt, setIds, ...rest } = input;
+    // A blank description is saved as the category name
+    const fields = { ...rest, description: rest.description?.trim() || category.name };
     const send: InsertMeta = { deviceId: meta.deviceId, enteredOfflineAt };
     if (setIds?.length) return createSharedExpense(tx, { ...fields, setIds }, actor, send);
     if (fields.setId) await requireSets(tx, [fields.setId]);

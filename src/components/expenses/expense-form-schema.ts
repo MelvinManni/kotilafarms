@@ -1,13 +1,14 @@
 // The expense sheet's values: attribution is "overhead", one Set id, or several Set ids sharing the bill
 import * as z from "zod/mini";
 import { OVERHEAD } from "@/constants/attribution";
-import { whole } from "@/schemas/checks";
+import { text, whole } from "@/schemas/checks";
 import { farmDateSchema } from "@/schemas/set";
 
 export const expenseFormSchema = z.object({
   amount: z.number({ error: "Enter the amount." }).check(whole("Whole naira only."), z.positive("Enter the amount.")),
   categoryId: z.string().check(z.minLength(1, "Choose a category.")),
-  description: z.string().check(z.trim(), z.minLength(1, "Say what it was for.")),
+  // Optional: a blank one is saved as the category name
+  description: text(200),
   attribution: z.array(z.string()).check(z.minLength(1, "Choose a Set or farm overhead before saving.")),
   date: farmDateSchema,
   capitalItem: z.boolean(),

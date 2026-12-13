@@ -13,15 +13,16 @@ export async function editExpense(db: Executor, id: string, input: ExpenseEdit, 
     const [before] = await tx.select().from(expenses).where(and(eq(expenses.id, id), isNull(expenses.deletedAt)));
     if (!before) throw notFound("That expense");
     if (before.version !== input.baseVersion) throw conflict("Someone changed this expense since you opened it. Reload, then try again.");
-    const { baseVersion, reason, ...changes } = input;
-    if (before.date < today && changes.amount !== undefined && changes.amount !== before.amount && !reason?.trim())
+    const { baseVersion, reason, description, ...rest } = input;
+    if (before.date < today && rest.amount !== undefined && rest.amount !== before.amount && !reason?.trim())
       throw unprocessable("Say why you're changing the amount after the day.");
-    const categoryId = changes.categoryId ?? before.categoryId;
-    const capital = changes.capitalItem ?? before.capitalItem;
-    if (capital) {
-      const [category] = await tx.select().from(expenseCategories).where(eq(expenseCategories.id, categoryId));
-      if (!category?.isCapitalEligible) throw unprocessable(`${category?.name ?? "This category"} can't be a capital item.`);
-    }
+    const categoryId = rest.categoryId ?? before.categoryId;
+    const capital = rest.capitalItem ?? before.capitalItem;
+    const blank = description !== undefined && !description?.trim();
+    const [category] = capital || blank ? await tx.select().from(expenseCategories).where(eq(expenseCategories.id, categoryId)) : [];
+    if (capital && !category?.isCapitalEligible) throw unprocessable(`${category?.name ?? "This category"} can't be a capital item.`);
+    // A description cleared to blank is saved as the category name
+    const changes = description === undefined ? rest : { ...rest, description: description?.trim() || category?.name || before.description };
     // Moving one share to another Set or to overhead takes it out of the shared bill
     const leaves = before.splitGroupId && ((changes.setId !== undefined && changes.setId !== before.setId) || changes.overhead);
     const [after] = await tx.update(expenses).set({ ...changes, ...(leaves ? { splitGroupId: null } : {}), version: sql`${expenses.version} + 1` }).where(eq(expenses.id, id)).returning();

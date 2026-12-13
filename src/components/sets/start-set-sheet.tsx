@@ -45,15 +45,15 @@ export function StartSetSheet({ onClose }: { onClose: () => void }) {
         {start.error ? <Notice tone="alert" compact>{start.error.message}</Notice> : null}
         <Controller control={form.control} name="pen" render={({ field, fieldState }) => (
           <div className="flex flex-col gap-2">
-            <TextInput label="Pen" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
-            <ChipGroup multiple={false} size="sm" options={PENS} value={PENS.includes(field.value) ? field.value : null} onChange={(v) => field.onChange(typeof v === "string" ? v : "")} />
+            <TextInput label="Pen" value={field.value ?? ""} onChange={field.onChange} error={fieldState.error?.message} />
+            <ChipGroup multiple={false} size="sm" options={PENS} value={field.value && PENS.includes(field.value) ? field.value : null} onChange={(v) => field.onChange(typeof v === "string" ? v : "")} />
           </div>
         )} />
         <Controller control={form.control} name="startDate" render={({ field, fieldState }) => <DateInput label="Day-olds arrived" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />} />
         <Controller control={form.control} name="intake" render={({ field, fieldState }) => (
           <TextInput label="Day-olds" inputMode="numeric" suffix="birds" value={field.value?.toString() ?? ""} onChange={(t) => field.onChange(parseNumber(t) ?? undefined)} error={fieldState.error?.message} />
         )} />
-        <Controller control={form.control} name="dayOldSupplier" render={({ field, fieldState }) => <TextInput label="Supplier" placeholder="Chi Farms" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />} />
+        <Controller control={form.control} name="dayOldSupplier" render={({ field, fieldState }) => <TextInput label="Supplier" placeholder="Chi Farms" value={field.value ?? ""} onChange={field.onChange} error={fieldState.error?.message} />} />
         <Controller control={form.control} name="dayOldUnitCost" render={({ field, fieldState }) => (
           <MoneyInput label="Price per day-old" required value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} error={fieldState.error?.message}
             hint={intake && unit ? `${naira(intake * unit)} in all, saved as a Day-old chicks expense` : undefined} />

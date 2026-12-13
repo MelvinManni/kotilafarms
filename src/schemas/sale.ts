@@ -19,9 +19,10 @@ export const saleFieldsSchema = z.object({
   birds: z.number({ error: "How many birds?" }).check(whole(), z.positive("How many birds?")),
   pricePerBird: money("the price per bird"),
   total: moneyAbove0("the sale total"),
-  paidAtSale: money("what was paid now"),
+  // Paid now and method are optional: left out means 0 and cash
+  paidAtSale: z._default(money("what was paid now"), 0),
   deposit: z._default(money("the deposit"), 0),
-  method,
+  method: z._default(method, "cash"),
   note: z.optional(z.nullable(text(500))),
 });
 
@@ -32,7 +33,10 @@ export const saleCreateSchema = z
     z.refine<Amounts>(notOverpaid, { message: "More is paid than the sale total.", path: ["paidAtSale"] }),
   );
 
-export const saleEditSchema = z.extend(z.partial(z.extend(z.omit(saleFieldsSchema, { deposit: true }), { deposit: money("the deposit") })), {
+// Edits drop the defaults, so a field left out stays as it was
+const saleEditFields = z.extend(z.omit(saleFieldsSchema, { paidAtSale: true, deposit: true, method: true }), { paidAtSale: money("what was paid now"), deposit: money("the deposit"), method });
+
+export const saleEditSchema = z.extend(z.partial(saleEditFields), {
   baseVersion: z.number().check(whole(), z.positive()),
   reason: z.optional(text(500)),
 });

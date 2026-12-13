@@ -7,7 +7,8 @@ import { recordCreate } from "@/server/audit";
 import type { ExpenseCreate } from "@/schemas/expense";
 import type { SessionUser } from "@/types/session";
 
-export type ExpenseValues = Omit<ExpenseCreate, "enteredOfflineAt" | "setIds"> & { splitGroupId?: string | null };
+// The description is always filled in by here (create.ts falls back to the category name)
+export type ExpenseValues = Omit<ExpenseCreate, "enteredOfflineAt" | "setIds" | "description"> & { description: string; splitGroupId?: string | null };
 export type InsertMeta = { deviceId?: string | null; enteredOfflineAt?: string };
 
 export async function insertExpense(tx: Tx, values: ExpenseValues, actor: SessionUser, meta: InsertMeta) {

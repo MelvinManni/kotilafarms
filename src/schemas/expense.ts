@@ -13,7 +13,8 @@ const attributionIssue = { message: "Choose a Set or farm overhead before saving
 export const expenseFieldsSchema = z.object({
   date: farmDateSchema,
   categoryId: z.uuid({ error: "Choose a category." }),
-  description: text(200, { length: 1, message: "Say what it was for." }),
+  // Optional: a blank one is saved as the category name
+  description: z.optional(z.nullable(text(200))),
   amount: z.number({ error: "Enter the amount." }).check(whole("Whole naira only."), z.positive("Enter the amount.")),
   setId: z.nullable(z.uuid()),
   overhead: z.boolean(),

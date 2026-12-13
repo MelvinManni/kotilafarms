@@ -17,7 +17,7 @@ export const healthRecordCreateSchema = z.object({
   item: text(80, { length: 2, message: "What was given?" }),
   dose: z.optional(z.nullable(text(120))),
   cost: z.optional(z.nullable(z.number().check(whole("Whole naira only."), z.gte(0)))),
-  reason: text(300, { length: 3, message: "Say why it was given." }),
+  reason: z.optional(z.nullable(text(300))),
 });
 
 const dose = {

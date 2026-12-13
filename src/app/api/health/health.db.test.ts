@@ -52,7 +52,9 @@ describe("health API", () => {
       expect(noDose.status).toBe(201);
       expect((await call(records, { query: `?setId=${set.id}` })).body.find((r: { item: string }) => r.item === "Vitalyte")).toMatchObject({ dose: null, cost: 1_200 });
       expect((await tx.select().from(expenses).where(eq(expenses.amount, 1_200)))[0]).toMatchObject({ description: "Vitalyte" });
-      expect((await call(record, { method: "POST", body: { ...body, clientId: crypto.randomUUID(), reason: "" } })).status).toBe(422);
+      // Why it was given is optional; what was given is not
+      expect((await call(record, { method: "POST", body: { ...body, clientId: crypto.randomUUID(), item: "Amprolium", cost: null, reason: "" } })).status).toBe(201);
+      expect((await call(record, { method: "POST", body: { ...body, clientId: crypto.randomUUID(), item: "" } })).status).toBe(422);
     });
   });
 

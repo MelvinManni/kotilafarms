@@ -18,11 +18,12 @@ export const feedPurchaseCreateSchema = z
     date: farmDateSchema,
     feedTypeId: z.uuid({ error: "Choose the feed." }),
     bags: amount("the number of bags"),
-    kgPerBag: bagKg,
+    // Optional: a blank one uses the feed type's weight per bag
+    kgPerBag: z.optional(bagKg),
     pricePerBag: naira("the price per bag"),
     total: naira("the total cost"),
     transportCost: z._default(z.number().check(whole("Whole naira only."), z.gte(0)), 0),
-    supplier: text(120, { length: 2, message: "Who sold it?" }),
+    supplier: z.optional(z.nullable(text(120))),
     setId: z.nullable(z.uuid()),
     overhead: z.boolean(),
   })

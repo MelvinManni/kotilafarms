@@ -19,13 +19,17 @@ export async function createFeedPurchase(db: Executor, input: FeedPurchaseCreate
     const [type] = await tx.select().from(feedTypes).where(and(eq(feedTypes.id, input.feedTypeId), isNull(feedTypes.deletedAt)));
     if (!type) throw unprocessable("That feed wasn't found. Choose another.");
     const name = feedName(type).toLowerCase();
+    // No supplier is saved as blank text and left off the expense line; no weight per bag uses the feed type's
+    const supplier = input.supplier?.trim() || "";
+    const kgPerBag = input.kgPerBag ?? type.kgPerBag;
     const attribution = { setId: input.setId, overhead: input.overhead, date: input.date, capitalItem: false };
-    const { expense } = await createExpense(tx, { ...attribution, clientId: crypto.randomUUID(), categoryId: await categoryIdByKey(tx, "feed"), description: `${input.bags} bags ${name} · ${input.supplier}`, amount: input.total }, actor);
+    const description = supplier ? `${input.bags} bags ${name} · ${supplier}` : `${input.bags} bags ${name}`;
+    const { expense } = await createExpense(tx, { ...attribution, clientId: crypto.randomUUID(), categoryId: await categoryIdByKey(tx, "feed"), description, amount: input.total }, actor);
     const transport = input.transportCost > 0
       ? (await createExpense(tx, { ...attribution, clientId: crypto.randomUUID(), categoryId: await categoryIdByKey(tx, "transport"), description: `Transport for ${input.bags} bags ${name}`, amount: input.transportCost }, actor)).expense
       : null;
     const { setId: _s, overhead: _o, ...fields } = input;
-    const [purchase] = await tx.insert(feedPurchases).values({ ...fields, expenseId: expense.id, transportExpenseId: transport?.id ?? null, createdBy: actor.id }).returning();
+    const [purchase] = await tx.insert(feedPurchases).values({ ...fields, supplier, kgPerBag, expenseId: expense.id, transportExpenseId: transport?.id ?? null, createdBy: actor.id }).returning();
     await recordCreate(tx, "feed_purchases", purchase!.id, { userId: actor.id });
     return { purchase: purchase!, created: true };
   });

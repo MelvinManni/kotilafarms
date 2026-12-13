@@ -27,7 +27,6 @@ test("manager adds a feed, buys it, and is warned before it runs out", async ({ 
   await sheet.getByRole("textbox", { name: "Total cost" }).fill("99200");
   await expect(sheet.getByRole("textbox", { name: "Price per bag" })).toHaveValue("24,800");
   await sheet.getByRole("button", { name: "Save purchase" }).click();
-  await expect(sheet.getByText("Who sold it?")).toBeVisible();
   await expect(sheet.getByText("Choose a Set or farm overhead before saving.")).toBeVisible();
   await sheet.getByRole("textbox", { name: "Supplier" }).fill("Breedwell depot");
   await sheet.getByRole("textbox", { name: "Transport (separate line)" }).fill("3000");

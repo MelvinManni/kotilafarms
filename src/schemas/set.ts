@@ -7,11 +7,12 @@ export const farmDateSchema = z.iso.date({ error: "Choose a date." });
 export const setCreateSchema = z.object({
   clientId: z.uuid(),
   name: z.optional(text(60)),
-  pen: text(40, { length: 1, message: "Which pen are they in?" }),
+  pen: z.optional(z.nullable(text(40))),
   startDate: farmDateSchema,
   intake: z.number({ error: "How many day-olds arrived?" }).check(whole(), z.positive("How many day-olds arrived?")),
-  dayOldSupplier: z.string().check(z.trim(), z.minLength(1, "Who supplied the day-olds?")),
-  dayOldUnitCost: z.number({ error: "Enter the price per day-old." }).check(whole(), z.gte(0, "Enter the price per day-old.")),
+  dayOldSupplier: z.optional(z.nullable(text(120))),
+  // Optional: with no price (or 0) no day-olds expense is saved
+  dayOldUnitCost: z.optional(z.nullable(z.number({ error: "Enter the price per day-old." }).check(whole("Whole naira only."), z.gte(0, "Enter the price per day-old.")))),
 });
 
 export const setStatusSchema = z.object({

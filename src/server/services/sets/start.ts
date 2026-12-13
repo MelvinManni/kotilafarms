@@ -1,4 +1,4 @@
-// Start a Set: the Set, its vaccine schedule from the farm defaults, and the day-olds expense (one transaction)
+// Start a Set: the Set, its vaccine schedule from the farm defaults, and the day-olds expense when there is a price (one transaction)
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { eq, isNull } from "drizzle-orm";
@@ -19,21 +19,25 @@ export async function startSet(db: Executor, input: SetCreateInput, actor: Sessi
     const [dayOlds] = await tx.select().from(expenseCategories).where(eq(expenseCategories.key, "day_olds"));
     if (!stock || !curve || !dayOlds) throw unprocessable("The farm lists aren't set up. Run pnpm db:setup.");
     const made = () => ({ clientId: randomUUID(), createdBy: actor.id });
+    // Pen, supplier and price per day-old are optional; a blank one is saved as null
+    const supplier = input.dayOldSupplier?.trim() || null;
+    const unitCost = input.dayOldUnitCost ?? null;
     const [set] = await tx
       .insert(sets)
-      .values({ ...input, name: input.name || null, clientId: input.clientId, createdBy: actor.id, stockTypeId: stock.id, breedCurveId: curve.id })
+      .values({ ...input, name: input.name || null, pen: input.pen?.trim() || null, dayOldSupplier: supplier, dayOldUnitCost: unitCost, clientId: input.clientId, createdBy: actor.id, stockTypeId: stock.id, breedCurveId: curve.id })
       .returning();
     const defaults = await tx.select().from(vaccineScheduleDefaults).where(isNull(vaccineScheduleDefaults.deletedAt));
     if (defaults.length) {
       await tx.insert(setVaccines).values(defaults.map((d) => ({ ...made(), setId: set!.id, item: d.item, doseNo: d.doseNo, dueAgeDays: d.dueAgeDays })));
     }
-    const cost = input.intake * input.dayOldUnitCost;
+    // No price (or 0): no day-olds expense
+    const cost = input.intake * (unitCost ?? 0);
     if (cost > 0) {
       await tx.insert(expenses).values({
         ...made(),
         date: input.startDate,
         categoryId: dayOlds.id,
-        description: `${input.intake} day-olds from ${input.dayOldSupplier}`,
+        description: supplier ? `${input.intake} day-olds from ${supplier}` : `${input.intake} day-olds`,
         amount: cost,
         setId: set!.id,
         paidByUserId: actor.id,
