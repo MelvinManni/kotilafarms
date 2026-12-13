@@ -7,7 +7,7 @@ test("manager starts a Set and moves it to growing", async ({ page }) => {
   await signIn(page, E2E.manager.email, E2E.manager.password);
   await page.goto("/sets");
   await page.getByRole("button", { name: "Start a new Set" }).first().click();
-  await page.getByLabel("Day-olds", { exact: true }).fill("500");
+  await page.getByRole("textbox", { name: "Day-olds", exact: true }).fill("500");
   // Pen, supplier and price are optional, under More details
   await page.getByRole("button", { name: "More details" }).click();
   await page.getByRole("button", { name: "Back pen" }).click();

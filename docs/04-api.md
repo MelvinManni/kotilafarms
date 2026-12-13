@@ -27,7 +27,7 @@ All JSON. All require a session except `auth/*` and `invites/accept`. Roles: **O
 | `GET /api/feed/prices?feedTypeId=` | O M | Price-per-bag history |
 | `GET/POST /api/feed/types`, `PATCH /api/feed/types/:id` | GET all; O M to add, change or retire | Feed types (`?all=1` includes retired) |
 | `GET/PATCH /api/sets/:id/vaccines` | O M | Schedule; mark given |
-| `GET/POST /api/health` | O M | Medicine and supplement records |
+| `GET/POST /api/health` | O M | Medicine and supplement records; only Set, date and item are required (dose, cost and reason are optional). A cost becomes a Medicine and vaccines expense |
 | `GET/POST /api/health/vet-visits` | O M | Vet visits to one Set or the whole farm (`?setId=` filters); a cost becomes a Vet visits expense on the same Set or overhead. Once per clientId |
 | `DELETE /api/health/vet-visits/:id` | O | Remove a vet visit and its expense; needs `{ reason }`; audited |
 | `GET/POST /api/buyers`, `GET /api/buyers/:id` | O M | Buyers; buyer page with analytics |
@@ -57,3 +57,6 @@ All JSON. All require a session except `auth/*` and `invites/accept`. Roles: **O
 - Every create accepts a client-generated `clientId`; repeating a request with the same `clientId` returns the existing row (idempotent).
 - List endpoints: `?cursor=&limit=` pagination, default 50.
 - Dates as `YYYY-MM-DD` strings for farm days; ISO timestamps for events.
+- **Sectioned categories.** Feed, Medicine and vaccines and Vet visits (keys `feed`, `drugs`, `vet`) are written only by feed purchases, treatments and vet visits. `POST /api/expenses`, the `expense.create` sync type and a `PATCH` that moves an expense into one of them answer 422 with "Record feed under Feed." or "Record medicine and vet visits under Health.". Moving a saved feed expense out to another category is still allowed (a follow-up for Melvin).
+- **Optional fields** can be left out or sent blank. On feed purchases, treatments, vet visits and Sets, blank text is saved as null. A blank expense description is saved as the category name. A Set started with no day-old price gets no day-old expense. A sale with no paid-now amount counts as 0 paid.
+- `POST /api/sync` applies the same services, so the rules above hold offline too (see `docs/07-offline-sync.md` for the types).

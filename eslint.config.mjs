@@ -19,6 +19,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Reference-only design files, ported into src in P0.5
     "design/**",
+    // Playwright output (traces hold bundled JS)
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

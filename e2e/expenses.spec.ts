@@ -1,7 +1,10 @@
-// Expenses: Set-or-overhead can't be skipped; an expense shows in the list and totals; two Sets can share one bill; the + tab adds one on a phone
+// Add an expense: Others needs a Set or overhead and never lists Feed or Health costs; two Sets can share one bill; the + tab opens the Feed / Health / Others picker on a phone
 import { expect, test } from "@playwright/test";
 import { E2E } from "./e2e-env";
 import { signIn, startSetViaApi } from "./helpers";
+
+// Feed, medicine and vet costs are recorded under Feed and Health, never on the Others form
+const SECTIONED = ["Feed", "Medicine and vaccines", "Vet visits"];
 
 test("manager must choose a Set or overhead, then the expense counts", async ({ page }) => {
   await signIn(page, E2E.manager.email, E2E.manager.password);
@@ -12,10 +15,14 @@ test("manager must choose a Set or overhead, then the expense counts", async ({ 
   await page.goto("/expenses");
   await page.getByRole("button", { name: "Add expense" }).first().click();
   const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("heading", { name: "Add an expense", exact: true })).toBeVisible();
   await sheet.getByRole("radio", { name: /^Others/ }).click();
+  await expect(sheet.getByRole("heading", { name: "Other expense", exact: true })).toBeVisible();
   await sheet.getByRole("textbox", { name: "Amount" }).fill("18500");
   await sheet.getByRole("combobox", { name: "Category" }).click();
-  await page.getByRole("option", { name: "Litter (sawdust)" }).click();
+  await expect(page.getByRole("option", { name: "Litter", exact: true })).toBeVisible();
+  for (const name of SECTIONED) await expect(page.getByRole("option", { name, exact: true })).toHaveCount(0);
+  await page.getByRole("option", { name: "Litter", exact: true }).click();
   await sheet.getByRole("textbox", { name: "What for" }).fill("12 bags of sawdust");
   await sheet.getByRole("button", { name: "Save expense" }).click();
   await expect(sheet.getByText("Choose a Set or farm overhead before saving.")).toBeVisible();
@@ -47,7 +54,7 @@ test("one bill shared by two Sets is split evenly between them", async ({ page }
   await sheet.getByRole("radio", { name: /^Others/ }).click();
   await sheet.getByRole("textbox", { name: "Amount" }).fill("30001");
   await sheet.getByRole("combobox", { name: "Category" }).click();
-  await page.getByRole("option", { name: "Other" }).click();
+  await page.getByRole("option", { name: "Misc", exact: true }).click();
   await sheet.getByRole("textbox", { name: "What for" }).fill("Diesel shared by two pens");
   await sheet.getByRole("checkbox", { name: new RegExp(`^${names[0]}`) }).click();
   await sheet.getByRole("checkbox", { name: new RegExp(`^${names[1]}`) }).click();
@@ -63,14 +70,14 @@ test("one bill shared by two Sets is split evenly between them", async ({ page }
   await expect(page.getByText("₦115,001").first()).toBeVisible();
 });
 
-test("the + tab adds an overhead expense on a phone @phone", async ({ page }) => {
+test("the + tab opens the picker, and Others adds an overhead expense on a phone @phone", async ({ page }) => {
   await signIn(page, E2E.manager.email, E2E.manager.password);
   await page.getByRole("link", { name: "Add an expense" }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("radio", { name: /^Others/ }).click();
   await sheet.getByRole("textbox", { name: "Amount" }).fill("12000");
   await sheet.getByRole("combobox", { name: "Category" }).click();
-  await page.getByRole("option", { name: "Other" }).click();
+  await page.getByRole("option", { name: "Misc", exact: true }).click();
   await sheet.getByRole("textbox", { name: "What for" }).fill("Diesel for the generator");
   await sheet.getByRole("checkbox", { name: /Farm overhead/ }).click();
   await sheet.getByRole("button", { name: "Save expense" }).click();

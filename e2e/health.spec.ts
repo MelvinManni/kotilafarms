@@ -31,6 +31,8 @@ test("manager marks Gumboro given and records a treatment", async ({ page }) => 
 
   await page.getByRole("button", { name: "Record a treatment" }).first().click();
   const treat = page.getByRole("dialog");
+  // Health opens Add an expense straight on the medicine form
+  await expect(treat.getByRole("heading", { name: "Medicine or vaccine", exact: true })).toBeVisible();
   await treat.getByRole("combobox", { name: "Set" }).click();
   await page.getByRole("option", { name: new RegExp(`^${setName} ·`) }).click();
   await treat.getByRole("button", { name: "Glucose" }).click();

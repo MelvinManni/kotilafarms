@@ -72,9 +72,10 @@ Two halves: what was bought, and what was used.
 
 **Purchases** capture — and this is where the paper records failed — every one of:
 - Feed type and brand (starter, grower, finisher; brands in use include Ultima and Breedwell)
-- Number of bags **and** weight per bag
+- Number of bags **and** weight per bag (left empty, the feed type's usual bag weight is used)
 - Total cost **and** price per bag, each calculated from the other so neither can be left blank
-- Supplier, date, and transport cost as a separate line
+- Date and which Set (or the farm store)
+- Optional, under More details: supplier, and transport cost as a separate line
 
 **Raw ingredient purchases** are a separate entry type, because the farm sometimes buys maize, soya, red oil, ginger and garlic to mix on site. These need: ingredient, quantity, unit cost, and which Set they feed.
 
@@ -98,7 +99,9 @@ The **growth chart** is the centrepiece of this module: bird age in days on the 
 
 ### 4.4 Health and medication
 
-Records vaccines, drugs and supplements: what, how much, cost, which Set, and why.
+Records vaccines, medicine and supplements: what, how much, cost, which Set, and why. Only the Set, the day and what was given are required; dose, cost and why are optional. A cost is saved as a Medicine and vaccines expense on the Set.
+
+**Vet visits** are their own record: which Set (or the whole farm), the day and the vet's name, plus optional why they came, what they found or advised, and cost. A cost is saved as a Vet visits expense on the same Set or as farm overhead. Owners and managers add visits; owners remove one with a reason, and its expense goes with it.
 
 The vaccine schedule matters — Gumboro and Lasota are given on specific days of age. The system should hold a default schedule per Set, show what's due, and mark what was given and when. A missed Gumboro is the kind of thing that shows up three weeks later as mortality.
 
@@ -123,11 +126,15 @@ An **outstanding balances** view lists everything owed across all buyers. It sho
 The most extensive module. Five sub-areas.
 
 **Expenses** — every naira out, categorised:
-Feed · Day-old chicks · Drugs and vaccines · Transport · Brooding (charcoal, kerosene, fuel) · Litter (sawdust) · Labour · Processing · Equipment and structures · Other
+Feed · Birds (day-olds) · Medicine and vaccines · Vet visits · Transportation · Brooding (charcoal, kerosene, fuel) · Litter · Labour · Defeathering and gutting · Equipment · Misc
+
+Adding an expense starts with one question: **Feed, Health or Others?** Feed opens the feed purchase or ingredients form (§4.2). Health opens the medicine form or the vet visit form (§4.4). Others opens the plain expense form, which lists every category except Feed, Medicine and vaccines and Vet visits. Those three are written only by their own forms, and the server refuses them from the plain form, so every bag and every dose is counted once.
 
 Each expense: date, category, description, amount, Set or overhead, who paid, and optional receipt photo. The **Set-or-overhead** field is required.
 
-Equipment and structures should be flaggable as a **capital item** rather than a running cost, so it can be spread across batches instead of distorting one cycle's profit.
+**Only important fields are required.** A field is required only when the record means nothing, or the money is wrong, without it. Everything else is marked "Optional" and the less-used ones sit under **More details**, so every form starts short. For example, an expense needs its amount, category, Set or overhead and date; "what for" is optional and a blank one is saved as the category name.
+
+Equipment should be flaggable as a **capital item** rather than a running cost, so it can be spread across batches instead of distorting one cycle's profit.
 
 **Partner capital** — tracks each shareholder's equity. Shows contributed, withdrawn, and net position. The company is incorporated with 1,000,000 shares held Kosi 633,858 / Queen 122,985 / ThankGod 122,984 / Emeka 120,173, and the ownership percentages should be visible and fixed here.
 
@@ -188,7 +195,7 @@ Calibration (Set 3, last completed cycle): 500 intake, 465 sold, 7.0% mortality,
 **Weight sample entry** — enter a list of weights, see the average and the standard comparison immediately.
 **Feed** — purchases, stock levels, consumption, price trend.
 **Sales** — sales list, new sale entry, buyer pages, outstanding balances.
-**Expenses** — list with filters by Set, category and date; quick-add entry.
+**Expenses** — list with filters by Set, category and date; Add an expense starts with Feed, Health or Others.
 **Finance** — capital, loans, cash position, Set P&L.
 **Reports** — build a report, view weekly reviews, compare Sets.
 **Settings** — users and roles, feed types, expense categories, buyer list, vaccine schedule defaults, breed standard curve.

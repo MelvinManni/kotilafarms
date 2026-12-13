@@ -73,7 +73,8 @@ The result is `applied` with `possibleDuplicateOf`. A manager sees *Looks like a
 type OutboxItem = {
   mutationId: string;          // primary key
   clientId: string;            // the record this mutation creates or edits
-  type: 'dailyLog.upsert' | 'weightSample.create' | 'expense.create';
+  type: 'dailyLog.upsert' | 'weightSample.create' | 'expense.create'
+      | 'feedPurchase.create' | 'ingredientPurchase.create' | 'healthRecord.create' | 'vetVisit.create';
   payload: unknown;            // already valid against the shared zod schema
   baseVersion?: number;        // version the edit was based on (edits only)
   userId: string;              // who entered it
@@ -89,7 +90,7 @@ type OutboxItem = {
 
 Rules:
 
-- **One write path.** These three types always go through the outbox, online or not. Online, the worker sends at once. There is no second "online" code path to drift out of step.
+- **One write path.** These seven types always go through the outbox, online or not. Online, the worker sends at once. There is no second "online" code path to drift out of step.
 - **Validate before queueing** with the same zod schema the server uses, so rejections are rare.
 - **Edit a pending create in place.** If the item is still `pending`, change its payload (the `mutationId` stays; nothing was sent yet). If it is `sending` or `sent`, queue a new mutation with the same `clientId` and a `baseVersion`.
 - **Order per record.** A mutation is not sent until earlier mutations for the same `clientId` are `sent`.
@@ -135,7 +136,7 @@ Response: `{ results: [{ mutationId, status: 'applied' | 'duplicate' | 'conflict
 
 ## Other writes
 
-Online-only creates (sales, feed purchases, payments, …) still send a `clientId` made when the form opens, so a double submit or a retry returns the existing row. Money-sensitive writes (capital, loans, reconciliations) are never queued; those screens show "Needs a connection".
+Online-only creates (sales, payments, …) still send a `clientId` made when the form opens, so a double submit or a retry returns the existing row. Sales stay online because balances need the server. Money-sensitive writes (capital, loans, reconciliations) are never queued; those screens show "Needs a connection".
 
 ## UI states (design: `SyncStatus` component)
 
@@ -161,6 +162,16 @@ Online-only creates (sales, feed purchases, payments, …) still send a `clientI
 - Managers settle clashes from the sync sheet: both versions side by side, keep one; the choice is audited.
 - The React Query cache is kept in IndexedDB for 7 days and refreshed as soon as the app opens; signing out clears it and the cached pages.
 - Weight samples (P2.1) use the same path: `weightSample.create`, payload carries `setId`; the phone warns before saving the same weights twice on one day, and the server flags a match with `possibleDuplicateOf`.
+- Every form in Add an expense saves through the outbox (revamp project 3), so Feed, Health and Others behave the same with no signal. Four types joined `expense.create`:
+
+  | Type | Server service | What it writes |
+  | --- | --- | --- |
+  | `feedPurchase.create` | feed purchases | the purchase, its Feed expense, and a Transportation expense when transport was entered |
+  | `ingredientPurchase.create` | ingredient purchases | the purchase and its Feed expense |
+  | `healthRecord.create` | treatments | the treatment, and a Medicine and vaccines expense when it has a cost |
+  | `vetVisit.create` | vet visits | the visit, and a Vet visits expense when it has a cost |
+
+  Each service is once per `clientId`, so a resend returns the same rows. `expense.create` refuses the three sectioned categories (Feed, Medicine and vaccines, Vet visits) the same way `POST /api/expenses` does. The sync sheet names them "Feed purchase · Fri 25 Sep", "Ingredients · Fri 25 Sep", "Medicine · Glucose" and "Vet visit · Fri 25 Sep" (`src/lib/offline/describe-item.ts`), and the Feed and Health pages list their own unsent entries ("On this phone").
 - Code: `src/lib/offline/*` (outbox, worker, submit), `src/server/services/sync/*`, `src/app/api/sync`, `src/app/api/conflicts`, `src/components/offline/*`.
 
 ## Tests that must exist

@@ -24,7 +24,8 @@ invites          id, email, role, tokenHash, expiresAt, acceptedAt, createdBy
 stock_types      id, key ('broiler'), name                      -- only broiler seeded in v1
 breed_curves     id, name, points jsonb [{day, grams}]           -- editable in Settings
 sets             id, number (unique, sequential), name?, stockTypeId, pen?, status enum(brooding|growing|selling|closed),
-                 startDate date, intake int, dayOldSupplier, dayOldUnitCost int, breedCurveId, closedOn date?
+                 startDate date, intake int, dayOldSupplier?, dayOldUnitCost int?, breedCurveId, closedOn date?
+                 -- supplier and price are optional (0006); no price → no day-old expense
 
 daily_logs       id, setId, date, deaths int, deathCause enum?(unknown|disease|heat|culled|predator|crush),
                  feedTypeId?, feedQty numeric, feedUnit enum(bags|kg), waterLevel enum?(low|normal|high), waterLitres int?,
@@ -36,12 +37,14 @@ daily_log_conflicts id, setId, date, incoming jsonb, existingId, mutationId uuid
 weight_samples   id, setId, date, ageDays int, weightsGrams int[], possibleDuplicateOf uuid?   -- avg, cv, uniformity computed
 feed_types       id, kind enum(starter|grower|finisher), brand, kgPerBag numeric default 25, active
 feed_purchases   id, date, feedTypeId, bags numeric, kgPerBag numeric, pricePerBag int, total int,
-                 transportCost int default 0, supplier, setId? , overhead bool   -- CHECK bags*pricePerBag ≈ total (±1)
+                 transportCost int default 0, supplier?, setId? , overhead bool   -- CHECK bags*pricePerBag ≈ total (±1); supplier optional (0007)
 ingredient_purchases id, date, setId, ingredient, quantity numeric, unit, unitCost int, total int
 
 vaccine_schedule_defaults id, item, doseNo, dueAgeDays, method
 set_vaccines     id, setId, item, doseNo, dueAgeDays, givenOn date?, givenBy?, note?
-health_records   id, setId, date, item, dose text?, cost int?, reason text, setVaccineId?
+health_records   id, setId, date, item, dose text?, cost int?, reason text?, setVaccineId?   -- reason optional (0007)
+vet_visits       id, setId uuid?, overhead bool, date, vetName, reason text?, findings text?, cost int?, expenseId uuid? (unique),
+                 CHECK ((setId IS NOT NULL) <> overhead), CHECK (cost IS NULL OR cost >= 0)   -- cost > 0 → a Vet visits expense (0006)
 
 buyers           id, name, phone?, note?
 sales            id, setId, date, buyerId, birds int, pricePerBird int, total int, paidAtSale int, deposit int default 0,
@@ -49,7 +52,7 @@ sales            id, setId, date, buyerId, birds int, pricePerBird int, total in
 sale_payments    id, saleId, date, amount int, method
 other_sales      id, setId, date, kind enum(manure), amount int
 
-expense_categories id, key, name, isCapitalEligible bool       -- the 10 categories from the spec
+expense_categories id, key, name, isCapitalEligible bool       -- the 11 categories from the spec (see below)
 expenses         id, date, categoryId, description, amount int, setId uuid?, overhead bool, paidByUserId?,
                  receiptKey?, capitalItem bool default false, spreadOverSets int?, possibleDuplicateOf uuid?, splitGroupId uuid?,
                  CHECK ((setId IS NOT NULL) <> overhead)   -- receiptKey = S3 object key, never a public URL
@@ -77,10 +80,30 @@ farm_loans       id, lender text, amount int, receivedOn date, annualRate numeri
 farm_loan_payments id, loanId, date, amount int, note   -- each repayment made; they settle the schedule oldest first
 ```
 
+## Expense categories
+
+`key` is fixed; `name` can be renamed in Settings. Migration `0006` renamed the defaults (only where the old default name was still there) and added `vet`.
+
+| key | name | capital item allowed |
+| --- | --- | --- |
+| `feed` | Feed | no |
+| `day_olds` | Birds (day-olds) | no |
+| `drugs` | Medicine and vaccines | no |
+| `vet` | Vet visits | no |
+| `transport` | Transportation | no |
+| `brooding` | Brooding | no |
+| `litter` | Litter | no |
+| `labour` | Labour | no |
+| `processing` | Defeathering and gutting | no |
+| `equipment` | Equipment | yes |
+| `other` | Misc | no |
+
+`feed`, `drugs` and `vet` are **sectioned** (`SECTIONED_CATEGORY_KEYS` in `src/constants/expense-categories.ts`): only feed purchases, treatments and vet visits write them. The plain expense form never lists them. `POST /api/expenses` (and the `expense.create` sync type) refuses them with 422, and so does a `PATCH` that moves an expense into one of them.
+
 ## Decisions made while building (P0.6)
 
 - **A bill shared by several Sets is one row per Set.** `POST /api/expenses` with `setIds` splits the amount evenly in whole naira (the lowest-numbered Sets carry any naira left over), one row per Set with the same `splitGroupId` (the clientId the form sent) and a per-row `clientId` derived from it, so a resend returns the same rows. P&L, cash and reports keep reading plain rows. Changing a row's Set takes it out of the group.
-- **Every naira out is an `expenses` row.** Feed purchases, ingredient purchases and health records with a cost each point at their expense (`expenseId`, unique), and a feed purchase's transport is a second expense (`transportExpenseId`). Set-or-overhead lives on the expense. P&L and cash read only `expenses`, so nothing is counted twice.
+- **Every naira out is an `expenses` row.** Feed purchases, ingredient purchases, health records and vet visits with a cost each point at their expense (`expenseId`, unique), and a feed purchase's transport is a second expense (`transportExpenseId`). Set-or-overhead lives on the expense. P&L and cash read only `expenses`, so nothing is counted twice.
 - **Amounts agree, allowing for a worked-out value.** `sales`: `|total − birds × price| × 2 ≤ max(birds, 2)` (price rounded to the naira from the total). `feed_purchases`: `|total − bags × price| ≤ max(1, bags ÷ 2, price × 0.005)`. A flat ±1 would refuse real entries (465 birds for ₦3,563,550 → ₦7,664 each).
 - `daily_log_conflicts`, `devices`, `sync_mutations`, `audit_events`, `settings`, `users`, `invites` do not use the common columns.
 - Every unique constraint has an explicit snake_case name (`<table>_client_id_unique` …), so errors name it plainly.
@@ -89,6 +112,7 @@ farm_loan_payments id, loanId, date, amount int, note   -- each repayment made; 
 ## Rules enforced in the database
 
 - `expenses`: exactly one of `setId` / `overhead` (CHECK). This is the core rule of the product.
+- `vet_visits`: exactly one of `setId` / `overhead` (CHECK); `cost` is null or 0 and up.
 - `sales`: `total = birds × pricePerBird` (CHECK, tolerance ±1 for rounding if price was derived).
 - `feed_purchases`: bags, pricePerBag, total all NOT NULL.
 - `daily_logs`: one live row per Set per day (partial unique index).

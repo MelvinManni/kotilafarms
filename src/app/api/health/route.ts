@@ -1,4 +1,4 @@
-// GET /api/health?setId= — drugs and supplements given, newest first; POST — record one (owners and managers)
+// GET /api/health?setId= — medicine and supplements given, newest first; POST — record one (owners and managers)
 import * as z from "zod/mini";
 import { OWNER_MANAGER } from "@/lib/auth/roles";
 import { healthRecordCreateSchema } from "@/schemas/health";
