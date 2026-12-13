@@ -15,7 +15,7 @@ export function ExpensesOnPhone() {
       {items.map((i) => (
         <div key={i.mutationId} className="flex items-center justify-between gap-3 border-t border-line-soft py-2.5 first:border-t-0">
           <span className="flex flex-col">
-            <strong className="text-body">{String(i.payload.description)}</strong>
+            <strong className="text-body">{String(i.payload.description ?? "").trim() || "Expense"}</strong>
             <span className="text-caption text-ink-muted">{farmDay(String(i.payload.date))}</span>
           </span>
           <span className="flex items-center gap-3">

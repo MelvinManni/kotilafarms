@@ -1,24 +1,27 @@
 "use client";
 // /health: the most pressing vaccine, each running Set's schedule, medicine and vaccines given, and vet visits
 import { useState } from "react";
+import { AddExpenseFlow } from "@/components/expenses/add-expense-flow";
 import { MarkGivenSheet } from "@/components/health/mark-given-sheet";
 import { RemoveVetVisitSheet } from "@/components/health/remove-vet-visit-sheet";
 import { SchedulePanel } from "@/components/health/schedule-panel";
 import { SetScheduleSheet } from "@/components/health/set-schedule-sheet";
-import { TreatmentSheet } from "@/components/health/treatment-sheet";
 import { TreatmentsPanel } from "@/components/health/treatments-panel";
 import { VetVisitDetailSheet } from "@/components/health/vet-visit-detail-sheet";
-import { VetVisitSheet } from "@/components/health/vet-visit-sheet";
 import { VetVisitsPanel } from "@/components/health/vet-visits-panel";
 import { Button } from "@/components/kotila/button";
 import { EmptyState } from "@/components/kotila/empty-state";
 import { Notice } from "@/components/kotila/notice";
 import { PageHeader } from "@/components/layout/page-header";
+import { OnThisPhone } from "@/components/offline/on-this-phone";
 import { useHealthRecords, useRunningVaccines, useVetVisits } from "@/hooks/queries/use-health";
 import { useSets } from "@/hooks/queries/use-sets";
 import { useCurrentUser } from "@/lib/auth/current-user";
+import type { MutationType } from "@/schemas/sync";
 import type { SetVaccineRow, VetVisitRow } from "@/types/health";
 import { mostPressingVaccine, vaccineNotice } from "@/utils/metrics/health-headlines";
+
+const HEALTH_TYPES: MutationType[] = ["healthRecord.create", "vetVisit.create"];
 
 export function HealthScreen() {
   const sets = useSets();
@@ -28,10 +31,12 @@ export function HealthScreen() {
   const visits = useVetVisits();
   const isOwner = useCurrentUser().role === "owner";
   const [marking, setMarking] = useState<{ setId: string; setNumber: number; vaccine: SetVaccineRow } | null>(null);
-  const [treating, setTreating] = useState(false);
+  // Add an expense, opened straight on medicine or a vet visit
+  const [adding, setAdding] = useState<"medicine" | "vet" | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [vet, setVet] = useState<{ kind: "add" } | { kind: "view" | "remove"; visit: VetVisitRow } | null>(null);
-  const recordVetVisit = () => setVet({ kind: "add" });
+  const [vet, setVet] = useState<{ kind: "view" | "remove"; visit: VetVisitRow } | null>(null);
+  const recordVetVisit = () => setAdding("vet");
+  const recordTreatment = () => setAdding("medicine");
   const due = running.flatMap((s, i) => (vaccines[i]?.data ?? []).map((vaccine) => ({ setId: s.id, setNumber: s.number, liveBirds: s.liveBirds, vaccine })));
   const pressing = mostPressingVaccine(due);
   const editingIndex = running.findIndex((s) => s.id === editing);
@@ -48,11 +53,12 @@ export function HealthScreen() {
           <>
             <Button icon="edit" href="/settings/vaccines">Edit vaccine schedule</Button>
             <Button icon="health" onClick={recordVetVisit}>Record a vet visit</Button>
-            <Button variant="primary" icon="syringe" onClick={() => setTreating(true)} disabled={running.length === 0}>Record a treatment</Button>
+            <Button variant="primary" icon="syringe" onClick={recordTreatment} disabled={running.length === 0}>Record a treatment</Button>
           </>
         }
       />
       {failed ? <Notice tone="alert">{failed.message}</Notice> : null}
+      <OnThisPhone types={HEALTH_TYPES} />
       {notice && pressing ? (
         <Notice tone={pressing.vaccine.state === "late" ? "alert" : "warning"} icon="syringe" title={notice.title} action={{ label: "Mark as given", onClick: () => setMarking(pressing) }}>{notice.body}</Notice>
       ) : null}
@@ -64,12 +70,11 @@ export function HealthScreen() {
           <SchedulePanel key={s.id} set={s} vaccines={vaccines[i]?.data} onOpen={(vaccine) => setMarking({ setId: s.id, setNumber: s.number, vaccine })} onEdit={() => setEditing(s.id)} />
         ))}
       </div>
-      {records.data ? <TreatmentsPanel rows={records.data} onRecord={() => setTreating(true)} /> : null}
+      {records.data ? <TreatmentsPanel rows={records.data} onRecord={recordTreatment} /> : null}
       {visits.error ? null : <VetVisitsPanel rows={visits.data} loading={visits.isPending} onRecord={recordVetVisit} onOpen={(visit) => setVet({ kind: "view", visit })} />}
       {marking ? <MarkGivenSheet {...marking} onClose={() => setMarking(null)} /> : null}
       {editingSet && editingVaccines ? <SetScheduleSheet setId={editingSet.id} setNumber={editingSet.number} vaccines={editingVaccines} onClose={() => setEditing(null)} /> : null}
-      {treating ? <TreatmentSheet sets={running} onClose={() => setTreating(false)} /> : null}
-      {vet?.kind === "add" ? <VetVisitSheet sets={sets.data ?? []} onClose={() => setVet(null)} /> : null}
+      <AddExpenseFlow open={adding !== null} start={adding ?? undefined} onClose={() => setAdding(null)} />
       {vet?.kind === "view" ? <VetVisitDetailSheet visit={vet.visit} canRemove={isOwner} onRemove={() => setVet({ kind: "remove", visit: vet.visit })} onClose={() => setVet(null)} /> : null}
       {vet?.kind === "remove" ? <RemoveVetVisitSheet visit={vet.visit} onRemoved={() => setVet(null)} onClose={() => setVet({ kind: "view", visit: vet.visit })} /> : null}
     </>

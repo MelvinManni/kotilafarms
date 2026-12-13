@@ -1,8 +1,7 @@
 "use client";
 // /feed: what is in the store and when it runs out, the price per bag, and every purchase
 import { useState } from "react";
-import { FeedPurchaseSheet } from "@/components/feed/feed-purchase-sheet";
-import { IngredientSheet } from "@/components/feed/ingredient-sheet";
+import { AddExpenseFlow } from "@/components/expenses/add-expense-flow";
 import { PricePanel } from "@/components/feed/price-panel";
 import { PurchasesTable } from "@/components/feed/purchases-table";
 import { StockPanels } from "@/components/feed/stock-panels";
@@ -11,22 +10,27 @@ import { EmptyState } from "@/components/kotila/empty-state";
 import { Notice } from "@/components/kotila/notice";
 import { Panel } from "@/components/kotila/panel";
 import { PageHeader } from "@/components/layout/page-header";
+import { OnThisPhone } from "@/components/offline/on-this-phone";
 import { FARM_TIMEZONE } from "@/constants/farm";
 import { useFeedPurchases, useFeedStock, useIngredientPurchases } from "@/hooks/queries/use-feed";
+import type { MutationType } from "@/schemas/sync";
 import { todayInZone } from "@/utils/dates/today-in-zone";
 import { runOutNotice, soonestRunOut } from "@/utils/metrics/feed-headlines";
 import { storeSummary } from "@/utils/metrics/feed-store";
+
+const FEED_TYPES: MutationType[] = ["feedPurchase.create", "ingredientPurchase.create"];
 
 export function FeedScreen() {
   const stock = useFeedStock();
   const purchases = useFeedPurchases();
   const ingredients = useIngredientPurchases();
-  const [sheet, setSheet] = useState<"purchase" | "ingredients" | null>(null);
+  // Add an expense, opened straight on feed bags or ingredients
+  const [adding, setAdding] = useState<"feed" | "ingredients" | null>(null);
   const failed = stock.error ?? purchases.error ?? ingredients.error;
   const soon = stock.data ? soonestRunOut(stock.data.rows) : null;
   const warn = soon ? runOutNotice(soon, todayInZone(FARM_TIMEZONE)) : null;
   const nothing = purchases.data?.length === 0 && ingredients.data?.length === 0;
-  const buy = () => setSheet("purchase");
+  const buy = () => setAdding("feed");
   return (
     <>
       <PageHeader
@@ -34,12 +38,13 @@ export function FeedScreen() {
         title="Feed"
         actions={
           <>
-            <Button icon="bag" onClick={() => setSheet("ingredients")}>Record ingredients</Button>
+            <Button icon="bag" onClick={() => setAdding("ingredients")}>Record ingredients</Button>
             <Button variant="primary" icon="plus" onClick={buy}>Record a feed purchase</Button>
           </>
         }
       />
       {failed ? <Notice tone="alert">{failed.message}</Notice> : null}
+      <OnThisPhone types={FEED_TYPES} />
       {warn ? <Notice tone="warning" title={warn.title} action={{ label: "Record a feed purchase", onClick: buy }}>{warn.body}</Notice> : null}
       {!stock.data || !purchases.data || !ingredients.data ? (
         failed ? null : <p className="text-body text-on-deep-muted lg:text-ink-muted">Loading feed…</p>
@@ -56,8 +61,7 @@ export function FeedScreen() {
           </Panel>
         </>
       )}
-      {sheet === "purchase" ? <FeedPurchaseSheet onClose={() => setSheet(null)} /> : null}
-      {sheet === "ingredients" ? <IngredientSheet onClose={() => setSheet(null)} /> : null}
+      <AddExpenseFlow open={adding !== null} start={adding ?? undefined} onClose={() => setAdding(null)} />
     </>
   );
 }

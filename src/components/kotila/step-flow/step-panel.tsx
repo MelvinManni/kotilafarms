@@ -4,7 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { Direction } from "@/components/kotila/step-flow/step-state";
 import { cn } from "@/utils/cn";
 
-type StepPanelProps = { step: string; direction: Direction; children: ReactNode; className?: string };
+const FOCUSABLE = "input, select, textarea, button, [tabindex]";
+
+type StepPanelProps ={ step: string; direction: Direction; children: ReactNode; className?: string };
 
 export function StepPanel({ step, direction, children, className }: StepPanelProps) {
   const inner = useRef<HTMLDivElement>(null);
@@ -20,9 +22,10 @@ export function StepPanel({ step, direction, children, className }: StepPanelPro
     return () => watcher.disconnect();
   }, [step]);
 
-  // Focus the new step's first field, or its heading (give headings tabIndex={-1})
+  // Focus the new step's first field (inside `data-step-focus` when the step marks where its fields start), or its heading (give headings tabIndex={-1})
   useEffect(() => {
-    const target = inner.current?.querySelector<HTMLElement>("input, select, textarea, button, [tabindex]");
+    const scope = inner.current?.querySelector<HTMLElement>("[data-step-focus]") ?? inner.current;
+    const target = scope?.querySelector<HTMLElement>(FOCUSABLE) ?? inner.current?.querySelector<HTMLElement>(FOCUSABLE);
     target?.focus({ preventScroll: true });
   }, [step]);
 

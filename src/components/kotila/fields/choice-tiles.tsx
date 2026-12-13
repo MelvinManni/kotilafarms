@@ -17,6 +17,8 @@ type ChoiceTilesProps<V extends string> = {
   options: ChoiceTileOption<V>[];
   value?: V;
   onChange: (value: V) => void;
+  // A click, Space or Enter on a tile, even the chosen one; arrow keys only move the choice
+  onPick?: (value: V) => void;
   // 3 tiles side by side from `sm:` up; 1 always stacks (a short list with long hints)
   columns?: 1 | 3;
   ariaLabel: string;
@@ -27,7 +29,7 @@ export function choiceTilesGridClass(columns: 1 | 3): string {
   return cn("grid grid-cols-1 gap-3", columns === 3 && "sm:grid-cols-3");
 }
 
-export function ChoiceTiles<V extends string>({ options, value, onChange, columns = 3, ariaLabel }: ChoiceTilesProps<V>) {
+export function ChoiceTiles<V extends string>({ options, value, onChange, onPick, columns = 3, ariaLabel }: ChoiceTilesProps<V>) {
   return (
     <RadioGroup value={value ?? null} onValueChange={(next) => onChange(next as V)} aria-label={ariaLabel} className={choiceTilesGridClass(columns)}>
       {options.map((opt) => (
@@ -36,6 +38,8 @@ export function ChoiceTiles<V extends string>({ options, value, onChange, column
           value={opt.value}
           render={<button type="button" />}
           nativeButton
+          onClick={() => onPick?.(opt.value)}
+          onKeyDown={(event) => event.key === "Enter" && onPick?.(opt.value)}
           className="group/tile flex min-h-16 flex-col items-start gap-1 rounded-2xl border border-border bg-background p-4 text-left text-foreground outline-none hover-fine:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:bg-foreground data-checked:text-background data-checked:hover-fine:bg-foreground"
         >
           {opt.icon ? <Icon name={opt.icon} size={24} strokeWidth={2} /> : null}

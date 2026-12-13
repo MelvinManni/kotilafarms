@@ -8,6 +8,8 @@ import { toOption, type Option } from "@/types/option";
 
 type SegmentedProps = {
   label?: string;
+  // Names the group when there is no visible label
+  ariaLabel?: string;
   options: Option[];
   value?: string;
   defaultValue?: string;
@@ -15,7 +17,7 @@ type SegmentedProps = {
   optional?: boolean;
 };
 
-export function Segmented({ label, options, value, defaultValue, onChange, optional }: SegmentedProps) {
+export function Segmented({ label, ariaLabel, options, value, defaultValue, onChange, optional }: SegmentedProps) {
   const labelId = useId();
   const [current, setCurrent] = useControlled<string | undefined>(value, defaultValue, (v) => v !== undefined && onChange?.(v));
   return (
@@ -25,6 +27,7 @@ export function Segmented({ label, options, value, defaultValue, onChange, optio
         value={current ? [current] : []}
         onValueChange={(next) => next[0] !== undefined && setCurrent(next[0])}
         aria-labelledby={label ? labelId : undefined}
+        aria-label={label ? undefined : ariaLabel}
         spacing={1}
         className="grid w-full auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-secondary p-1"
       >

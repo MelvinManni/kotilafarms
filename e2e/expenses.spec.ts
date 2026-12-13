@@ -12,6 +12,7 @@ test("manager must choose a Set or overhead, then the expense counts", async ({ 
   await page.goto("/expenses");
   await page.getByRole("button", { name: "Add expense" }).first().click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByRole("radio", { name: /^Others/ }).click();
   await sheet.getByRole("textbox", { name: "Amount" }).fill("18500");
   await sheet.getByRole("combobox", { name: "Category" }).click();
   await page.getByRole("option", { name: "Litter (sawdust)" }).click();
@@ -43,6 +44,7 @@ test("one bill shared by two Sets is split evenly between them", async ({ page }
   await page.goto("/expenses");
   await page.getByRole("button", { name: "Add expense" }).first().click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByRole("radio", { name: /^Others/ }).click();
   await sheet.getByRole("textbox", { name: "Amount" }).fill("30001");
   await sheet.getByRole("combobox", { name: "Category" }).click();
   await page.getByRole("option", { name: "Other" }).click();
@@ -65,6 +67,7 @@ test("the + tab adds an overhead expense on a phone @phone", async ({ page }) =>
   await signIn(page, E2E.manager.email, E2E.manager.password);
   await page.getByRole("link", { name: "Add an expense" }).click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByRole("radio", { name: /^Others/ }).click();
   await sheet.getByRole("textbox", { name: "Amount" }).fill("12000");
   await sheet.getByRole("combobox", { name: "Category" }).click();
   await page.getByRole("option", { name: "Other" }).click();
