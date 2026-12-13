@@ -296,6 +296,10 @@
 @utility transition-height {
   transition-property: height;
 }
+/* The rail's width follows its collapsed state */
+@utility transition-width {
+  transition-property: width;
+}
 @utility mask-fade-y {
   mask-image: linear-gradient(to bottom, transparent, black 24px, black calc(100% - 24px), transparent);
 }
@@ -309,15 +313,11 @@
   scrollbar-color: rgb(0 0 0 / 0.25) transparent;
   scrollbar-gutter: stable;
 }
-/* Kept until Task 9 rewrites the phone bars; no blur any more */
-@utility glass {
-  background: var(--glass);
-  border: 1px solid var(--glass-line);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .animate-breathe,
   .animate-sharpen-in,
   .animate-progress { animation: none; }
-  .transition-height { transition: none; }
+  .transition-height,
+  .transition-width { transition: none; }
 }

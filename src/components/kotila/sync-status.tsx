@@ -15,6 +15,8 @@ type SyncStatusProps = {
   tooltipOpen?: boolean;
   tooltipPlacement?: "above" | "below";
   onClick?: () => void;
+  // Icon only, no label text (still read by screen readers); for the collapsed rail
+  compact?: boolean;
 };
 
 const TONES: Record<SyncState, { box: string; dot: string }> = {
@@ -25,7 +27,7 @@ const TONES: Record<SyncState, { box: string; dot: string }> = {
   rejected: { box: "bg-danger-bg text-danger", dot: "bg-danger" },
 };
 
-export function SyncStatus({ state, pending = 0, lastSynced, variant = "pill", tooltip, tooltipOpen, tooltipPlacement, onClick }: SyncStatusProps) {
+export function SyncStatus({ state, pending = 0, lastSynced, variant = "pill", tooltip, tooltipOpen, tooltipPlacement, onClick, compact }: SyncStatusProps) {
   const text = syncText(state, pending, lastSynced);
   const tip = tooltip ?? SYNC_TIPS[state];
   const block = variant === "block";
@@ -39,13 +41,14 @@ export function SyncStatus({ state, pending = 0, lastSynced, variant = "pill", t
         aria-label={`${text}. ${tip}`}
         onClick={onClick}
         className={cn(
-          "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-transparent pr-3.5 pl-3 text-label font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/15",
+          "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-transparent text-label font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/15",
+          compact ? "size-10 justify-center p-0" : "pr-3.5 pl-3",
           TONES[state].box,
-          block && "min-h-11 w-full px-3",
+          block && !compact && "min-h-11 w-full px-3",
         )}
       >
         {marker}
-        <span>{text}</span>
+        <span className={compact ? "sr-only" : undefined}>{text}</span>
       </button>
     </Tooltip>
   );

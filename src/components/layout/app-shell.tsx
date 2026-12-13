@@ -1,11 +1,11 @@
 "use client";
-// App frame: side rail on desktop; green band, top bar and tab bar on phones (recorders always get the phone frame)
+// App frame: grey rail and a white canvas that scrolls inside on desktop; white top bar and tab bar on phones (recorders always get the phone frame)
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { SyncRunner } from "@/components/offline/sync-runner";
 import { SyncSheet } from "@/components/offline/sync-sheet";
+import { ContentEnter } from "@/components/layout/content-enter";
 import { MoreSheet } from "@/components/layout/more-sheet";
-import { PhoneBand } from "@/components/layout/phone-band";
 import { SideRail } from "@/components/layout/side-rail";
 import { TabBar } from "@/components/layout/tab-bar";
 import { TopBar } from "@/components/layout/top-bar";
@@ -42,21 +42,30 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
   return (
     <CurrentUserProvider user={user}>
       <SyncRunner userId={user.id} />
-      <div className="relative flex min-h-dvh bg-ground">
+      <div className={cn("relative flex min-h-dvh bg-background", !phoneOnly && "lg:h-dvh lg:overflow-hidden")}>
         {phoneOnly ? null : (
-          <div className="sticky top-0 hidden h-dvh shrink-0 lg:block">
-            <SideRail items={RAIL_NAV} active={active} user={user} sync={syncWithAction} badges={badges} />
+          <div className="hidden h-full shrink-0 lg:block">
+            <SideRail
+              items={RAIL_NAV}
+              active={active}
+              user={user}
+              sync={syncWithAction}
+              badges={badges}
+              action={can.seeMoney(user.role) ? { label: "Add an expense", href: "/expenses?add=1", icon: "plus" } : undefined}
+            />
           </div>
         )}
-        <div className={cn("relative min-w-0 grow", phoneOnly && "mx-auto max-w-120")}>
-          <PhoneBand className={phoneOnly ? undefined : "lg:hidden"} />
-          <div className={cn("fixed inset-x-3 top-3 z-30", phoneOnly ? "mx-auto max-w-114" : "lg:hidden")}>
+        <div className={cn("relative flex min-w-0 grow flex-col", phoneOnly && "mx-auto w-full max-w-120")}>
+          <div className={cn("fixed inset-x-0 top-0 z-30", phoneOnly ? "mx-auto max-w-120" : "lg:hidden")}>
             <TopBar sync={syncWithAction} user={user} onAccount={() => router.push("/profile")} />
           </div>
-          <main data-shell={phoneOnly ? "phone" : "responsive"} className={cn("relative flex flex-col gap-4 px-4 pt-24 pb-30", !phoneOnly && "lg:gap-6 lg:px-10 lg:pt-8 lg:pb-10")}>
-            {children}
+          <main
+            data-shell={phoneOnly ? "phone" : "responsive"}
+            className={cn("relative flex min-h-0 flex-col gap-4 px-4 pt-20 pb-28", !phoneOnly && "lg:flex-1 lg:gap-6 lg:overflow-y-auto lg:px-8 lg:pt-8 lg:pb-8 lg:scroll-thin")}
+          >
+            <ContentEnter>{children}</ContentEnter>
           </main>
-          <div className={cn("fixed inset-x-3 bottom-3 z-30", phoneOnly ? "mx-auto max-w-114" : "lg:hidden")}>
+          <div className={cn("fixed inset-x-0 bottom-0 z-30", phoneOnly ? "mx-auto max-w-120" : "lg:hidden")}>
             <TabBar items={phoneOnly ? RECORDER_TABS : MANAGER_TABS} active={active} onPress={(id) => id === "more" && setSheet("more")} />
           </div>
         </div>
