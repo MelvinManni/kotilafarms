@@ -54,7 +54,7 @@ export function GrowthChart({ samples, standard = DEFAULT_STANDARD_KG, today, pr
       {actual.map((s, i) => {
         const isLast = i === actual.length - 1;
         return (
-          <circle key={s.day} cx={x(s.day)} cy={y(s.weight)} r={isLast ? 8 : 5.5} strokeWidth={3} className={isLast ? `${t.actualFill} stroke-current ${theme === "deep" ? "text-green-900" : "text-white"}` : `${t.ground} ${t.actualStroke}`}>
+          <circle key={s.day} cx={x(s.day)} cy={y(s.weight)} r={isLast ? 8 : 5.5} strokeWidth={3} className={isLast ? `${t.actualFill} stroke-current ${theme === "deep" ? "text-foreground" : "text-white"}` : `${t.ground} ${t.actualStroke}`}>
             <title>{`Day ${s.day}: ${s.weight.toFixed(2)} kg`}</title>
           </circle>
         );

@@ -22,7 +22,7 @@ export function GrowthChartProjection({ scale, theme, previous, last, standard, 
     <g>
       <line x1={x(last.day)} y1={y(last.weight)} x2={x(toDay)} y2={y(projected)} strokeWidth={3} strokeDasharray="1 8" strokeLinecap="round" className={theme.actualStroke} />
       <line x1={x(toDay)} x2={x(toDay)} y1={y(standardKg) + 4} y2={y(projected) - 5} strokeWidth={2} className={theme.gapStroke} />
-      <circle cx={x(toDay)} cy={y(standardKg)} r={5} className="fill-yellow-500" />
+      <circle cx={x(toDay)} cy={y(standardKg)} r={5} className={theme.standard.replace("stroke-", "fill-")} />
       <circle cx={x(toDay)} cy={y(projected)} r={6} strokeWidth={2.5} strokeDasharray="3 3" className={`${theme.ground} ${theme.actualStroke}`} />
       <text x={textX} y={midY - 2} fontSize={13} fontWeight={700} textAnchor={anchor} className={theme.gapText}>
         At this rate: {projected.toFixed(2)} kg by day {toDay}

@@ -1,4 +1,4 @@
-// Small trend line; the endpoint is the emphasis, red-orange when the latest move is bad
+// Small trend line in ink; the endpoint is the emphasis, red when the latest move is bad
 import { cn } from "@/utils/cn";
 
 type SparklineProps = { values: number[]; width?: number; height?: number; tone?: "default" | "alert"; endTone?: "alert"; label?: string };
@@ -15,9 +15,9 @@ export function Sparkline({ values, width = 120, height = 56, tone = "default", 
   const alert = tone === "alert";
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
-      <path d={area} className={cn(alert ? "fill-alert" : "fill-green-600", "opacity-8")} />
-      <polyline points={line} fill="none" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" className="stroke-green-600" />
-      <circle cx={lastX} cy={lastY} r={4.5} className={alert || endTone === "alert" ? "fill-alert" : "fill-green-600"} />
+      <path d={area} className={cn(alert ? "fill-danger" : "fill-foreground", "opacity-8")} />
+      <polyline points={line} fill="none" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" className="stroke-foreground" />
+      <circle cx={lastX} cy={lastY} r={4.5} className={alert || endTone === "alert" ? "fill-danger" : "fill-foreground"} />
     </svg>
   );
 }

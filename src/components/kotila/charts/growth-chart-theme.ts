@@ -1,4 +1,4 @@
-// Growth chart colours as Tailwind classes: deep (on green-900) or light (in a white panel)
+// Ink for the Set's own line, a quiet grey for the standard, the warning tint for the late zone, red only for the gap
 export type ChartTheme = {
   grid: string; axis: string; label: string; text: string; ground: string; zone: string;
   actualStroke: string; actualFill: string; gapStroke: string; gapText: string; gapSub: string;
@@ -7,15 +7,15 @@ export type ChartTheme = {
 
 export const CHART_THEMES: Record<"deep" | "light", ChartTheme> = {
   deep: {
-    grid: "stroke-white/9", axis: "stroke-white/28", label: "fill-[#b9d3a6]", text: "fill-white", ground: "fill-green-900",
-    zone: "fill-white/[0.045]", actualStroke: "stroke-green-300", actualFill: "fill-green-300", gapStroke: "stroke-[#ffb38a]",
-    gapText: "fill-[#ffb38a]", gapSub: "fill-[#ffd9c4]", band: "fill-yellow-500/14", standard: "stroke-yellow-500",
-    today: "stroke-white/40", calloutBox: "fill-white", calloutTitle: "fill-ink", calloutSub: "fill-ink-muted",
+    grid: "stroke-white/10", axis: "stroke-white/30", label: "fill-white/70", text: "fill-white", ground: "fill-foreground",
+    zone: "fill-white/5", actualStroke: "stroke-white", actualFill: "fill-white", gapStroke: "stroke-danger-on-dark",
+    gapText: "fill-danger-on-dark", gapSub: "fill-white/70", band: "fill-white/10", standard: "stroke-white/50",
+    today: "stroke-white/40", calloutBox: "fill-white", calloutTitle: "fill-foreground", calloutSub: "fill-fg-secondary",
   },
   light: {
-    grid: "stroke-line-soft", axis: "stroke-line-strong", label: "fill-ink-muted", text: "fill-ink", ground: "fill-white",
-    zone: "fill-surface-sunken", actualStroke: "stroke-green-600", actualFill: "fill-green-600", gapStroke: "stroke-alert",
-    gapText: "fill-alert", gapSub: "fill-alert-ink", band: "fill-yellow-500/22", standard: "stroke-[#c99a00]",
-    today: "stroke-ink-faint", calloutBox: "fill-ink", calloutTitle: "fill-white", calloutSub: "fill-on-deep-muted",
+    grid: "stroke-border-soft", axis: "stroke-border", label: "fill-fg-secondary", text: "fill-foreground", ground: "fill-white",
+    zone: "fill-warning-bg", actualStroke: "stroke-foreground", actualFill: "fill-foreground", gapStroke: "stroke-danger",
+    gapText: "fill-danger", gapSub: "fill-danger", band: "fill-chart-1/50", standard: "stroke-fg-disabled",
+    today: "stroke-fg-disabled", calloutBox: "fill-foreground", calloutTitle: "fill-white", calloutSub: "fill-white/70",
   },
 };
