@@ -17,7 +17,7 @@ export function NoMatches({ search, onClear }: NoMatchesProps) {
 
 export function NoMatchesRow({ span, ...props }: NoMatchesProps & { span: number }) {
   return (
-    <TableRow className="hover:bg-transparent">
+    <TableRow className="hover-fine:bg-transparent">
       <TableCell colSpan={span} className="p-0 whitespace-normal">
         <NoMatches {...props} />
       </TableCell>

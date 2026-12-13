@@ -3,7 +3,7 @@ import { test } from "@playwright/test";
 import { E2E } from "./e2e-env";
 import { signIn } from "./helpers";
 
-const OUT = process.env.SCREENSHOTS_DIR ?? "/private/tmp/claude-501/-Users-melvin-Developer-kotila-farm-record/ca2a49e4-9ef9-439b-beec-b37f9f8d3e27/scratchpad/screens";
+const OUT = process.env.SCREENSHOTS_DIR ?? "test-results/screens";
 const SIZES = [{ name: "phone", width: 375, height: 812 }, { name: "laptop", width: 1280, height: 800 }];
 const PAGES = ["/sign-in", "/today", "/sets", "/expenses?add=1", "/sales"];
 
@@ -17,7 +17,8 @@ for (const size of SIZES) {
     await signIn(page, E2E.owner.email, E2E.owner.password);
     for (const path of PAGES.slice(1)) {
       await page.goto(path);
-      await page.waitForLoadState("networkidle");
+      await page.waitForLoadState("load");
+      await page.locator("h1").first().waitFor();
       await page.screenshot({ path: `${OUT}/${path.replace(/[/?=]/g, "-").replace(/^-/, "")}-${size.name}.png`, fullPage: true });
     }
   });

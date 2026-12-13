@@ -46,7 +46,7 @@ export function LedgerTable<R extends LedgerRow>({ columns, rows, footer, dense,
         >
           {caption ? <TableCaption className="sr-only">{caption}</TableCaption> : null}
           <TableHeader>
-            <TableRow className="border-b border-border-soft hover:bg-transparent">
+            <TableRow className="border-b border-border-soft hover-fine:bg-transparent">
               {columns.map((c, i) => (
                 <TableHead key={c.key} scope="col" style={c.width ? { width: c.width } : undefined} className={cn(HEAD_CELL, EDGE, ALIGN[c.align ?? "left"], i === 0 && cn(PINNED, "z-2"))}>
                   {c.label}
@@ -65,7 +65,7 @@ export function LedgerTable<R extends LedgerRow>({ columns, rows, footer, dense,
           {/* Totals are for every row, so they hide while the rows are narrowed */}
           {footer && !query.active ? (
             <TableFooter className="border-t border-foreground bg-transparent font-bold">
-              <TableRow className="hover:bg-transparent">
+              <TableRow className="hover-fine:bg-transparent">
                 {columns.map((c, i) => (
                   <TableCell key={c.key} className={cn("bg-card px-4 py-3", EDGE, ALIGN[c.align ?? "left"], i === 0 && cn(PINNED, "z-1"))}>
                     <LedgerCell cell={footer[c.key]} />

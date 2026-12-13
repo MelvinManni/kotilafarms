@@ -32,7 +32,7 @@ export function Segmented({ label, options, value, defaultValue, onChange, optio
           <ToggleGroupItem
             key={opt.value}
             value={opt.value}
-            className="h-auto min-h-11 rounded-full border-0 bg-transparent px-3.5 text-label font-medium text-fg-secondary hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/15 data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-soft-sm data-pressed:hover-fine:text-foreground"
+            className="h-auto min-h-11 rounded-full border-0 bg-transparent px-3.5 text-label font-medium text-fg-secondary hover-fine:text-foreground focus-visible:ring-3 focus-visible:ring-ring/15 data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-soft-sm data-pressed:hover-fine:bg-background data-pressed:hover-fine:text-foreground"
           >
             {opt.label}
           </ToggleGroupItem>
