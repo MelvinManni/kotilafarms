@@ -19,7 +19,7 @@ export function useAddExpenseUrl() {
   }
   return {
     adding,
-    openAdd: () => setAdding({ start: "picker" }),
+    openAdd: () => setAdding({ start: "picker", presetSet: params.get("set") ?? undefined }),
     // Closes at once; the URL catches up (no wait on the network, so it closes offline too)
     closeAdd: () => {
       setAdding(null);

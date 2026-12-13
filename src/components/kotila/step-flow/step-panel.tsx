@@ -6,7 +6,7 @@ import { cn } from "@/utils/cn";
 
 const FOCUSABLE = "input, select, textarea, button, [tabindex]";
 
-type StepPanelProps ={ step: string; direction: Direction; children: ReactNode; className?: string };
+type StepPanelProps = { step: string; direction: Direction; children: ReactNode; className?: string };
 
 export function StepPanel({ step, direction, children, className }: StepPanelProps) {
   const inner = useRef<HTMLDivElement>(null);
