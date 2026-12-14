@@ -16,7 +16,7 @@ A new git repository at `/Users/melvin/Developer/kotila/farm-record-mobile` (sib
 - **Expenses**: list grouped by month with search; **Add** = the same Feed / Health / Others step flow as the web (feed bags, ingredients, medicine, vet visit, other expense), through the outbox; receipt photo (camera or library) uploaded when online.
 - **Health**: per running Set the vaccine schedule with "Mark as given"; medicine list; vet visits list; the two forms.
 - **Sales** (owners/managers): outstanding balances first, every sale, sale detail with payments, New sale and Record a payment (online only; offline shows "Needs a connection").
-- **Quick actions**: a floating ink button on every tab that fans out to Log today · Add an expense · Medicine or vaccine · Vet visit · New sale (recorders: Log today only). Same list as the web (`QUICK_ACTIONS`), copied.
+- **Quick actions**: a floating ink button on every tab that fans out to Log today · Add an expense · Medicine or vaccine · Vet visit · New sale · Weigh birds (website) (recorders: Log today and Weigh birds (website)). Same list as the web (`QUICK_ACTIONS`), copied; weighing opens the website because weights aren't in the app.
 - Tabs: Today · Log · Expenses · Health · Sales (recorders: Today · Log). Settings is one small screen: who is signed in, farm website link, pending entries, sign out (refuses while entries are unsent, like the web).
 
 Not in v1: weights, Sets management, finance, reports, settings edits, editing saved records. Those stay on the website; the app links to it.
