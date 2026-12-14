@@ -49,3 +49,13 @@ docker compose up -d db                       # local Postgres only, for develop
 ```
 
 To run everything locally in containers, also start the `localdb` profile and set `CONTAINER_DATABASE_URL=postgres://kotila:<password>@db:5432/kotila` (inside a container, `localhost` is the container itself).
+
+## Phone app
+
+The phone app (the `farm-record-mobile` repo, next to this one) uses this site's API. Nothing extra runs for it.
+
+- Its builds point at the live site with `EXPO_PUBLIC_API_URL`: the public `https://…` address, the same as `NEXTAUTH_URL`. The address is fixed when the app is built, so a new address needs a new build.
+- No CORS settings are needed. The app is not a browser, so it sends no `Origin` and nothing checks one.
+- It signs in at `POST /api/mobile/sign-in` and sends the token as `Authorization: Bearer …`. A token lasts 30 days. It stops working sooner when the person is deactivated, changes their password, or has it reset by an owner. Changing `NEXTAUTH_SECRET` signs out every phone, as well as every browser.
+- Migration `0008_tokens_valid_after.sql` must be live before anyone uses the phone app, because every sign-in reads the column it adds. The app migrates on start; with `DB_SETUP_ON_START=false`, run `node db-migrate.cjs` first.
+- To try the app against a local copy of this site (never the live database), follow "Try it against a local copy of the website" in the phone app's `README.md`.
