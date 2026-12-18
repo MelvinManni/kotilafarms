@@ -30,9 +30,10 @@ export function StepPanel({ step, direction, children, className }: StepPanelPro
   }, [step]);
 
   // The clip box reaches 4px past the content on every side (-m-1 outside, p-1 inside), so focus rings aren't cut
+  // shrink-0: a clipping flex child would squash to fit the sheet and hide the rest; at full height the sheet scrolls instead
   return (
     <div
-      className={cn("-m-1 h-(--step-height) overflow-hidden transition-height duration-300 ease-in-out-strong", className)}
+      className={cn("-m-1 h-(--step-height) shrink-0 overflow-hidden transition-height duration-300 ease-in-out-strong", className)}
       style={{ "--step-height": height === null ? "auto" : `${height}px` } as CSSProperties}
     >
       <div

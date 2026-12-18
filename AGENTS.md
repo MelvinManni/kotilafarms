@@ -170,6 +170,14 @@ Append a new entry at the **top** of the list below after every change (feature,
 
 ## Change log
 
+### 2026-12-18 — Add an expense scrolls when the form is taller than the screen
+- **Agent:** Claude Code (Opus 5.5) · **Task:** follow-up (P1.5)
+- **Summary:** Melvin found the expense modal didn't scroll. The step panel inside it hides overflow, so as a flex child it shrank to fit the sheet and cut off the bottom of the form (on a 480px-high laptop window, the Others form's Save button was 236px out of reach). It now keeps its full height (`shrink-0`), so the sheet's body scrolls. This fixes every step flow (Add an expense, and the Feed and Health forms that open it).
+- **Files:** `src/components/kotila/step-flow/step-panel.tsx`, `e2e/expenses.spec.ts`
+- **Packages:** none
+- **Migrations:** none
+- **Follow-ups:** none. Checked with Docker on: lint 0 errors (1 old warning), typecheck clean, `pnpm test` 675/675, `pnpm design:audit:strict` 0 errors, e2e expenses, feed, health and vet-visits 13/13; the new e2e test fails without the fix.
+
 ### 2026-12-14 — Native phone app (separate repo, farm-record-mobile)
 - **Agent:** Claude Code (Opus 5.5) · **Task:** revamp project 5 of 5 (spec: docs/superpowers/specs/2026-12-13-native-app-design.md, plan: docs/superpowers/plans/2026-12-13-native-app.md)
 - **Summary:** A separate Expo app at `/Users/melvin/Developer/kotila/farm-record-mobile` for the jobs done most: Today, the daily log (fully offline), Expenses with the Feed / Health / Others picker and receipt photos, Health (vaccine schedule, medicine, vet visits) and Sales (online only), with a floating Quick actions button and the monochrome design. It signs in with the phone token from `POST /api/mobile/sign-in` and sends offline entries through the same `/api/sync` outbox as the web, kept in step with the web's offline fixes. Checked in the iPhone simulator against a local copy of the site: sign-in, every tab, and a daily log that arrived once.

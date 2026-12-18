@@ -141,6 +141,32 @@ test("the first tile's focus ring isn't cut off by the step panel", async ({ pag
   await expect.poll(room).toBeGreaterThanOrEqual(3);
 });
 
+test("a form taller than the screen scrolls inside the sheet, with nothing cut off", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await signIn(page, E2E.manager.email, E2E.manager.password);
+  await page.goto("/expenses?add=1");
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("radio", { name: /^Others/ }).click();
+  const save = sheet.getByRole("button", { name: "Save expense" });
+  // Scroll the sheet to its end, then measure how much of Save any clipping box between them still hides
+  const hidden = () =>
+    save.evaluate((el) => {
+      let scroller = el.parentElement;
+      while (scroller && getComputedStyle(scroller).overflowY !== "auto") scroller = scroller.parentElement;
+      scroller!.scrollTop = scroller!.scrollHeight;
+      const button = el.getBoundingClientRect();
+      let worst = 0;
+      for (let clip = el.parentElement; clip; clip = clip.parentElement) {
+        if (getComputedStyle(clip).overflowY === "visible") continue;
+        const box = clip.getBoundingClientRect();
+        worst = Math.max(worst, button.bottom - box.bottom, box.top - button.top);
+        if (clip === scroller) break;
+      }
+      return Math.round(worst);
+    });
+  await expect.poll(hidden).toBeLessThanOrEqual(0);
+});
+
 test("Settings tags the categories recorded under Feed and Health", async ({ page }) => {
   await signIn(page, E2E.owner.email, E2E.owner.password);
   await page.goto("/settings/categories");
